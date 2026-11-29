@@ -400,6 +400,28 @@ std::string joinNames(const Names& names) {
   return joinNames(notRead);
 }
 
+// The names of the meshes of the document with a nonzero default morph-target weight, in their own
+// `weights` or in the `weights` of a node that instantiates them, separated by commas. Momentum has
+// no default blend shape weights: a blend shape coefficient of 0 gives the base shape.
+[[maybe_unused]] std::string meshesWithDefaultMorphWeights(const fx::gltf::Document& model) {
+  const auto nonzero = [](const std::vector<float>& weights) {
+    return std::ranges::any_of(weights, [](float weight) { return weight != 0.0f; });
+  };
+  std::set<std::string> names;
+  for (const auto& mesh : model.meshes) {
+    if (nonzero(mesh.weights)) {
+      names.insert("'" + mesh.name + "'");
+    }
+  }
+  for (const auto& node : model.nodes) {
+    if (node.mesh >= 0 && static_cast<size_t>(node.mesh) < model.meshes.size() &&
+        nonzero(node.weights)) {
+      names.insert("'" + model.meshes[node.mesh].name + "'");
+    }
+  }
+  return joinNames(names);
+}
+
 // The mesh nodes of the document whose skin momentum cannot read, separated by commas: nodes with a
 // skin index outside the skins, or with a skin without joints. No character loads their meshes.
 [[maybe_unused]] std::string meshesWithUnreadableSkins(const fx::gltf::Document& model) {
@@ -655,6 +677,11 @@ std::vector<CharacterWithNodeMap> loadGltfCharactersInternal(
         !unreadAttributes(model).empty(),
         "glTF file has vertex attributes that momentum does not read: {}.",
         unreadAttributes(model));
+    MT_LOGW_IF(
+        !meshesWithDefaultMorphWeights(model).empty(),
+        "glTF file has meshes with default morph-target weights, which momentum does not apply, so "
+        "they load in their base shape: {}.",
+        meshesWithDefaultMorphWeights(model));
     MT_LOGW_IF(
         !meshesWithUnreadableSkins(model).empty(),
         "glTF file has meshes whose skin momentum cannot read, which are not loaded: {}.",
