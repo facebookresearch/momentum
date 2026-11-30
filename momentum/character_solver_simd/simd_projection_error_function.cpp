@@ -469,7 +469,7 @@ double SimdProjectionErrorFunction::getJacobian(
       },
       dispensoOptions);
 
-  usedRows = gsl::narrow_cast<int>(jacobian.rows());
+  usedRows = gsl::narrow_cast<int>(jacobianSize_);
 
   const double error =
       kProjectionWeight * weight_ * std::accumulate(jointErrors.begin(), jointErrors.end(), 0.0);
@@ -478,6 +478,7 @@ double SimdProjectionErrorFunction::getJacobian(
 
 size_t SimdProjectionErrorFunction::getJacobianSize() const {
   if (constraints_ == nullptr) {
+    jacobianSize_ = 0;
     return 0;
   }
 
@@ -489,6 +490,7 @@ size_t SimdProjectionErrorFunction::getJacobianSize() const {
     const auto numPackets = (count + kSimdPacketSize - 1) / kSimdPacketSize;
     num += numPackets * kSimdPacketSize * kConstraintDim;
   }
+  jacobianSize_ = num;
   return num;
 }
 

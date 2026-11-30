@@ -123,6 +123,9 @@ class SimdFixedAxisErrorFunction : public SkeletonErrorFunction {
   static constexpr float kFixedAxisWeight = 1e-1f;
 
   mutable std::vector<size_t> jacobianOffset_;
+  /// Total rows of the layout in `jacobianOffset_`, including SIMD padding; set with it by
+  /// getJacobianSize().
+  mutable size_t jacobianSize_ = 0;
 
   const SimdFixedAxisConstraints* constraints_;
 

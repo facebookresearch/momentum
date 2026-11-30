@@ -410,7 +410,7 @@ double SimdOrientationErrorFunction::getJacobian(
       },
       dispensoOptions);
 
-  usedRows = gsl::narrow_cast<int>(jacobian.rows());
+  usedRows = gsl::narrow_cast<int>(jacobianSize_);
 
   const double error =
       kOrientationWeight * weight_ * std::accumulate(jointErrors.begin(), jointErrors.end(), 0.0);
@@ -419,6 +419,7 @@ double SimdOrientationErrorFunction::getJacobian(
 
 size_t SimdOrientationErrorFunction::getJacobianSize() const {
   if (constraints_ == nullptr) {
+    jacobianSize_ = 0;
     return 0;
   }
 
@@ -430,6 +431,7 @@ size_t SimdOrientationErrorFunction::getJacobianSize() const {
     const auto numPackets = (count + kSimdPacketSize - 1) / kSimdPacketSize;
     num += numPackets * kSimdPacketSize * kConstraintDim;
   }
+  jacobianSize_ = num;
   return num;
 }
 
