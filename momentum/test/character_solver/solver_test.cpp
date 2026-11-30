@@ -232,6 +232,49 @@ TYPED_TEST(TrustRegionTest, SanityCheck) {
   }
 }
 
+// Constraining only a few joints leaves many parameters with (nearly) zero Jacobian columns, which
+// makes the unregularized trust region subproblem singular.
+TYPED_TEST(TrustRegionTest, RankDeficient) {
+  using T = typename TestFixture::Type;
+
+  const Character character = createTestCharacter(26);
+  const ParameterTransformT<T> castedParameterTransform = character.parameterTransform.cast<T>();
+  const Skeleton& skeleton = character.skeleton;
+  const auto nParams = character.parameterTransform.numAllModelParameters();
+  const Eigen::VectorX<T> parametersInit = Eigen::VectorX<T>::Zero(nParams);
+
+  for (size_t iFrame = 0; iFrame < 10; ++iFrame) {
+    SkeletonSolverFunctionT<T> solverFunction(character, castedParameterTransform);
+
+    const ModelParametersT<T> targetParams =
+        this->rng.template uniform<VectorX<T>>(nParams, T(-1), T(1));
+    const SkeletonStateT<T> targetState(castedParameterTransform.apply(targetParams), skeleton);
+
+    auto positionErrorFunction =
+        std::make_shared<PositionErrorFunctionT<T>>(skeleton, character.parameterTransform);
+    for (size_t iJoint = 0; iJoint < skeleton.joints.size(); iJoint += 6) {
+      positionErrorFunction->addConstraint(
+          PositionDataT<T>(
+              Eigen::Vector3<T>::Zero(),
+              targetState.jointState[iJoint].translation(),
+              iJoint,
+              1.0));
+    }
+    solverFunction.addErrorFunction(positionErrorFunction);
+    solverFunction.addErrorFunction(std::make_shared<LimitErrorFunctionT<T>>(character));
+
+    const double errInit = solverFunction.getError(parametersInit);
+    TrustRegionQRT<T> solver(test::defaultSolverOptions(), &solverFunction);
+    solver.setEnabledParameters(allParams());
+    Eigen::VectorX<T> parameters = parametersInit;
+    solver.solve(parameters);
+    const double errFinal = solverFunction.getError(parameters);
+
+    EXPECT_TRUE(parameters.allFinite());
+    EXPECT_LT(errFinal, 0.01 * errInit);
+  }
+}
+
 template <typename T>
 struct TransformPoseTest : testing::Test {
   using Type = T;

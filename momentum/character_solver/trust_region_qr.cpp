@@ -13,7 +13,8 @@
 #include "momentum/common/profile.h"
 #include "momentum/solver/solver_function.h"
 
-#include <cfloat>
+#include <cmath>
+#include <limits>
 
 namespace momentum {
 
@@ -146,83 +147,63 @@ void TrustRegionQRT<T>::doIteration() {
     return result;
   };
 
-  // TODO what is a good value for nu?
-  const T nu = 0;
+  // Minimum ratio of actual to predicted decrease for accepting a step.
+  const T nu = 1e-4;
+
+  // Upper bound on the lambda that solves the trust region subproblem: since
+  // ||(J^T*J + lambda*I)^-1 * J^T*r|| <= ||J^T*r|| / lambda, any lambda >= ||J^T*r|| / delta
+  // gives a step within the trust region.  Used to safeguard the Newton iteration below.
+  const T JtrNorm = T(0.5) * this->gradientSub_.norm();
 
   for (size_t iTrustStep = 0; iTrustStep < 10; ++iTrustStep) {
     Eigen::VectorX<T> searchDir_sub = this->qrSolver_.result();
-
-    // If even our most optimistic guess of how much we can decrease the error
-    // suggests that it's not going to change by a measurable amount (FLT_EPS times its current
-    // value), then stop trying to iterate.  If we don't do that we run into issues below where the
-    // rho value is just capturing noise and our trust region will drop to 0.
-    if (searchDir_sub.dot(gradientSub_) < FLT_EPSILON * (T(1.0) + this->error_)) {
-      break;
-    }
 
     // We use a standard Newton approach for quickly converging to the lambda that limits
     // the step size to the trust region.  This is described in section 4.3 of Nocedal/Wright,
     // "Iterative solution of the subproblem."
     //
     // We will only allow the value of lambda to _increase_, which corresponds to shrinking the
-    // trust region.  That is, we start with a trust region that is too large, and then we
-    // iteratively shrink it until it's close enough to the desired delta.  This is because (1) in
-    // practice, this is what seems to happen anyways, given that we start from 0 and (2) it's a lot
-    // easier to add to lambda than subtract from lambda; the former can always be done by just
-    // adding some additional rows to the Jacobian while the latter requires "backing out" to a
-    // previous version of the QR solver.  This is okay because it's always more acceptable (within
-    // reason) to take a too-small step than a too-large one:
-    for (size_t iIter = 0; iIter < 3; ++iIter) {
-      if (searchDir_sub.norm() < T(1.05) * this->curTrustRegionRadius_) {
+    // step.  This is easy to do because adding to lambda just appends rows to the QR
+    // factorization, while decreasing it would require refactoring.  Newton's method on
+    // 1/||p(lambda)|| approaches the root from below without overshooting, so starting from
+    // lambda ~ 0 is consistent with only increasing lambda.
+    for (size_t iIter = 0; iIter < 10; ++iIter) {
+      const T stepNorm = searchDir_sub.norm();
+      if (stepNorm <= T(1.1) * this->curTrustRegionRadius_) {
         break;
       }
 
+      // This is equation 4.44 in Nocedal/Wright.  Our error function is r^T*r, but the QR
+      // solver works with J^T*J and J^T*r, so we stay in that convention here; the current
+      // search direction is the solution of (J^T*J + lambda*I) * p = J^T*r.
       const Eigen::MatrixX<T>& Rmat = this->qrSolver_.R();
-      // This is equation 4.44 in Nocedal/Wright.  Note that our error function is actually
-      // r^T*r which means gradientSub_ is 2*J^T*r, but the Hessian approximated inside the QR
-      // solver is J^T*J.  Since we're applying the lambda within the QR solver also, we'll stay
-      // consistent with the J^T*J/J^T*r version of the world and multiply our gradientSub_ by 0.5
-      // on its way in.
-      Eigen::VectorX<T> p_l = Rmat.template triangularView<Eigen::Upper>().solve(
-          Rmat.template triangularView<Eigen::Upper>().transpose().solve(-T(0.5) * gradientSub_));
-      Eigen::VectorX<T> q_l = Rmat.template triangularView<Eigen::Upper>().transpose().solve(p_l);
-
-      const T p_l_norm2 = p_l.squaredNorm();
+      const Eigen::VectorX<T> q_l =
+          Rmat.template triangularView<Eigen::Upper>().transpose().solve(searchDir_sub);
       const T q_l_norm2 = q_l.squaredNorm();
 
-      if (q_l_norm2 < FLT_EPSILON) {
+      const T maxDeltaLambda = JtrNorm / this->curTrustRegionRadius_ - lambda;
+      T deltaLambda = std::numeric_limits<T>::quiet_NaN();
+      if (std::isfinite(q_l_norm2) && q_l_norm2 > 0) {
+        deltaLambda = (stepNorm * stepNorm / q_l_norm2) *
+            ((stepNorm - this->curTrustRegionRadius_) / this->curTrustRegionRadius_);
+      }
+      // A non-finite or non-positive Newton step happens when J^T*J is (nearly) singular;
+      // fall back to the bound, which is guaranteed to produce a step inside the region.
+      if (!std::isfinite(deltaLambda) || deltaLambda <= 0) {
+        deltaLambda = maxDeltaLambda;
+      }
+      deltaLambda = std::min(deltaLambda, maxDeltaLambda);
+      if (!(deltaLambda > 0)) {
         break;
       }
 
-      const T p_l_norm = std::sqrt(p_l_norm2);
-      const T deltaLambda = (p_l_norm2 / q_l_norm2) *
-          ((p_l_norm - this->curTrustRegionRadius_) / (this->curTrustRegionRadius_));
-
-      // We can only easily _increase_ the lambda value, so stop if the change is negative:
-      if (deltaLambda <= 0) {
-        break;
-      }
-
-      {
-        // We want to find a y such that:
-        //   lambda + y^2 = (lambda + deltaLambda)
-        //   y = sqrt((lambda + deltaLambda) - lambda)
-        const T lambdaNew = lambda + deltaLambda;
-        const T y = std::sqrt(lambdaNew - lambda);
-
-        // Add the lambda terms:
-        // TODO make this faster than O(n^2):
-        this->lambdaDiag_.resize(nSubsetParams, nSubsetParams);
-        this->lambdaDiag_.setZero();
-        this->lambdaDiag_.diagonal().setConstant(y);
-
-        this->lambdaZero_.resize(nSubsetParams);
-        this->lambdaZero_.setZero();
-
-        this->qrSolver_.addMutating(this->lambdaDiag_, this->lambdaZero_);
-
-        lambda = lambdaNew;
-      }
+      // Adding the rows sqrt(deltaLambda)*I to the system adds deltaLambda*I to J^T*J.
+      // TODO make this faster than O(n^2):
+      this->lambdaDiag_.setZero(nSubsetParams, nSubsetParams);
+      this->lambdaDiag_.diagonal().setConstant(std::sqrt(deltaLambda));
+      this->lambdaZero_.setZero(nSubsetParams);
+      this->qrSolver_.addMutating(this->lambdaDiag_, this->lambdaZero_);
+      lambda += deltaLambda;
 
       searchDir_sub = this->qrSolver_.result();
 
@@ -235,14 +216,21 @@ void TrustRegionQRT<T>::doIteration() {
           lambda);
     }
 
+    // If the model predicts no measurable decrease, the step is noise; stop instead of letting
+    // rho capture rounding error and drive the trust region to zero.
+    const T quadraticModelEval = evalQuadraticModel(searchDir_sub);
+    const T predictedDecrease = T(this->error_) - quadraticModelEval;
+    if (!(predictedDecrease > std::numeric_limits<T>::epsilon() * T(this->error_))) {
+      break;
+    }
+
     const Eigen::VectorX<T> parameters_orig = this->parameters_;
     this->solverFunction_->updateParameters(this->parameters_, subsetToFullVector(searchDir_sub));
     const double error_new = this->solverFunction_->getError(this->parameters_);
 
     // This is the decrease of the function relative to what we _expected_ the function to
     // decrease by.  It is eq. 4.4 in Nocedal and Wright.
-    const T quadraticModelEval = evalQuadraticModel(searchDir_sub);
-    const T rho = (this->error_ - error_new) / (this->error_ - quadraticModelEval);
+    const T rho = T(this->error_ - error_new) / predictedDecrease;
     MT_LOGI_IF(
         this->verbose_,
         "Error orig: {}; error new: {}; quadratic model: {}; rho: {}",
@@ -251,21 +239,23 @@ void TrustRegionQRT<T>::doIteration() {
         quadraticModelEval,
         rho);
 
-    if (rho < T(0.25)) {
-      // Model is no good, decrease the radius:
-      this->curTrustRegionRadius_ = T(0.25) * this->curTrustRegionRadius_;
-    } else if (rho > T(0.75) && lambda > 0) {
-      // Model seems good and we're pushing up against the trust region boundary, so increase it:
+    const T stepNorm = searchDir_sub.norm();
+    if (!(rho >= T(0.25))) {
+      // Model is no good; shrink the region below the step we just took so the next attempt
+      // differs from it even when the step was well inside the region.
+      this->curTrustRegionRadius_ = T(0.25) * std::min(this->curTrustRegionRadius_, stepNorm);
+    } else if (rho > T(0.75) && stepNorm >= T(0.9) * this->curTrustRegionRadius_) {
+      // Model is good and the step was limited by the trust region, so increase it:
       this->curTrustRegionRadius_ =
           std::min(T(2) * this->curTrustRegionRadius_, this->maxTrustRegionRadius_);
     }
 
     if (rho > nu) {
       break;
-    } else {
-      // Reject the step, reduce the trust region size and try again:
-      this->parameters_ = parameters_orig;
     }
+
+    // Reject the step and try again with the smaller trust region:
+    this->parameters_ = parameters_orig;
   }
 }
 
