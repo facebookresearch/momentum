@@ -141,6 +141,30 @@ void testGradientAndJacobian(
   const double jacobianError = errorFunction.getJacobian(
       referenceParameters, referenceSkelStates, referenceMeshStates, jacobian, residual, rows);
 
+  // Rows past the reported count must stay untouched, even in a block larger than
+  // getJacobianSize():
+  {
+    constexpr Eigen::Index kExtraRows = 16;
+    const T kSentinel(-12345.0);
+    Eigen::MatrixX<T> jacobianPadded =
+        Eigen::MatrixX<T>::Constant(jacobianSize + kExtraRows, np * nFrames, kSentinel);
+    Eigen::VectorX<T> residualPadded =
+        Eigen::VectorX<T>::Constant(jacobianSize + kExtraRows, kSentinel);
+    int rowsPadded = 0;
+    errorFunction.getJacobian(
+        referenceParameters,
+        referenceSkelStates,
+        referenceMeshStates,
+        jacobianPadded,
+        residualPadded,
+        rowsPadded);
+    EXPECT_EQ(rows, rowsPadded);
+    EXPECT_LE(rowsPadded, static_cast<int>(jacobianSize));
+    const Eigen::Index unusedRows = jacobianPadded.rows() - rowsPadded;
+    EXPECT_TRUE((jacobianPadded.bottomRows(unusedRows).array() == kSentinel).all());
+    EXPECT_TRUE((residualPadded.tail(unusedRows).array() == kSentinel).all());
+  }
+
   const Eigen::VectorX<T> jacGradient = 2.0f * jacobian.transpose() * residual;
   const T jacError = residual.dot(residual);
 
