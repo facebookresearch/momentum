@@ -190,7 +190,7 @@ double DistanceErrorFunctionT<T>::getJacobian(
     }
   }
 
-  usedRows = static_cast<int>(jacobian.rows());
+  usedRows = static_cast<int>(constraints_.size());
 
   return error;
 }

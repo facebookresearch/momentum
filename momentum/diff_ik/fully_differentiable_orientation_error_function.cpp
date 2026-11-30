@@ -131,7 +131,7 @@ double FullyDifferentiableOrientationErrorFunctionT<T>::getJacobian(
         residual.middleRows(currentOffset, 9));
   }
 
-  usedRows = gsl::narrow_cast<int>(jacobian.rows());
+  usedRows = offset.load();
 
   return error;
 }
