@@ -121,6 +121,9 @@ class SimdNormalErrorFunction : public SkeletonErrorFunction {
   static constexpr float kPlaneWeight = 1e-4f;
 
   mutable std::vector<size_t> jacobianOffset_;
+  /// Total rows of the layout in `jacobianOffset_`, including SIMD padding; set with it by
+  /// getJacobianSize().
+  mutable size_t jacobianSize_ = 0;
 
   // constraints to use
   const SimdNormalConstraints* constraints_;

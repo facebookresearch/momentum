@@ -344,7 +344,7 @@ double SimdFixedAxisErrorFunction::getJacobian(
       },
       dispensoOptions);
 
-  usedRows = gsl::narrow_cast<int>(jacobian.rows());
+  usedRows = gsl::narrow_cast<int>(jacobianSize_);
 
   const double error =
       kFixedAxisWeight * weight_ * std::accumulate(jointErrors.begin(), jointErrors.end(), 0.0);
@@ -353,6 +353,7 @@ double SimdFixedAxisErrorFunction::getJacobian(
 
 size_t SimdFixedAxisErrorFunction::getJacobianSize() const {
   if (constraints_ == nullptr) {
+    jacobianSize_ = 0;
     return 0;
   }
 
@@ -364,6 +365,7 @@ size_t SimdFixedAxisErrorFunction::getJacobianSize() const {
     const auto numPackets = (count + kSimdPacketSize - 1) / kSimdPacketSize;
     num += numPackets * kSimdPacketSize * kConstraintDim;
   }
+  jacobianSize_ = num;
   return num;
 }
 
