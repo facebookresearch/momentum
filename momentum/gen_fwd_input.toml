@@ -168,6 +168,7 @@ structs = [
 ]
 template_structs = [
     "JointToJointSequenceConstraint",
+    "PositionSequenceConstraint",
 ]
 template_classes = [
     "AccelerationSequenceErrorFunction",
@@ -175,9 +176,11 @@ template_classes = [
     "JerkSequenceErrorFunction",
     "JointToJointSequenceErrorFunction",
     "SequenceErrorFunction",
+    "ModelParametersDifferenceSequenceErrorFunction",
     "ModelParametersSequenceErrorFunction",
     "MultiposeSolver",
     "MultiposeSolverFunction",
+    "PositionSequenceErrorFunction",
     "SequenceCholeskySolver",
     "SequenceSolverBase",
     "SequenceSolver",

@@ -18,7 +18,9 @@
 #include "momentum/character_sequence_solver/acceleration_sequence_error_function.h"
 #include "momentum/character_sequence_solver/jerk_sequence_error_function.h"
 #include "momentum/character_sequence_solver/joint_to_joint_sequence_error_function.h"
+#include "momentum/character_sequence_solver/model_parameters_difference_sequence_error_function.h"
 #include "momentum/character_sequence_solver/model_parameters_sequence_error_function.h"
+#include "momentum/character_sequence_solver/position_sequence_error_function.h"
 #include "momentum/character_sequence_solver/sdf_collision_sequence_error_function.h"
 #include "momentum/character_sequence_solver/sequence_error_function.h"
 #include "momentum/character_sequence_solver/sequence_solver.h"
@@ -34,6 +36,9 @@
 #include "momentum/test/character/character_helpers.h"
 
 #include <axel/SignedDistanceField.h>
+
+#include <string>
+#include <vector>
 
 using namespace momentum;
 
@@ -316,6 +321,131 @@ TEST(Momentum_SequenceErrorFunctions, ModelParametersSequenceError_GradientsAndJ
       testGradientAndJacobian<double>(errorFunction, parameters, character, 2e-3f);
     }
   }
+}
+
+TEST(
+    Momentum_SequenceErrorFunctions,
+    ModelParametersDifferenceSequenceError_GradientsAndJacobians) {
+  Random<>::GetSingleton().setSeed(12345);
+  const Character character = createTestCharacter();
+  const Eigen::Index np = character.parameterTransform.numAllModelParameters();
+
+  for (const std::vector<double>& stencil :
+       {std::vector<double>{1.0, -2.0, 1.0}, std::vector<double>{-1.0, 3.0, -3.0, 1.0}}) {
+    SCOPED_TRACE("Stencil size " + std::to_string(stencil.size()));
+    ModelParametersDifferenceSequenceErrorFunctiond errorFunction(character, stencil);
+    VectorXd weights = VectorXd::Ones(np);
+    weights(0) = 4.0;
+    weights(1) = 5.0;
+    weights(2) = 0.0;
+    errorFunction.setTargetWeights(weights);
+    EXPECT_EQ(errorFunction.getJacobianSize(), static_cast<size_t>(np - 1));
+
+    testGradientAndJacobian<double>(
+        errorFunction, zeroModelParameters(character, stencil.size()), character);
+    for (size_t i = 0; i < 10; i++) {
+      testGradientAndJacobian<double>(
+          errorFunction, randomModelParameters(character, stencil.size()), character, 2e-3f);
+    }
+  }
+}
+
+TEST(
+    Momentum_SequenceErrorFunctions,
+    ModelParametersDifferenceSequenceError_VelocityStencilMatchesModelParametersSequenceError) {
+  Random<>::GetSingleton().setSeed(12345);
+  const Character character = createTestCharacter();
+  const Eigen::Index np = character.parameterTransform.numAllModelParameters();
+  const auto weights = uniform<VectorXd>(np, 0.5, 2.0);
+
+  ModelParametersDifferenceSequenceErrorFunctiond stencilError(character, {-1.0, 1.0});
+  stencilError.setTargetWeights(weights);
+  ModelParametersSequenceErrorFunctiond velocityError(character);
+  velocityError.setTargetWeights(weights);
+
+  const auto parameters = randomModelParameters(character, 2);
+  const std::vector<SkeletonStated> skelStates(2);
+  const std::vector<MeshStated> meshStates(2);
+  const double expected = velocityError.getError(parameters, skelStates, meshStates);
+  ASSERT_GT(expected, 0.0);
+  EXPECT_NEAR(
+      stencilError.getError(parameters, skelStates, meshStates), expected, 1e-12 * expected);
+}
+
+TEST(
+    Momentum_SequenceErrorFunctions,
+    ModelParametersDifferenceSequenceError_ZeroErrorForConstantAcceleration) {
+  Random<>::GetSingleton().setSeed(12345);
+  const Character character = createTestCharacter();
+  const Eigen::Index np = character.parameterTransform.numAllModelParameters();
+  const VectorXd base = uniform<VectorXd>(np, -1.0, 1.0) * 0.1;
+  const VectorXd velocity = uniform<VectorXd>(np, -1.0, 1.0) * 0.05;
+  const VectorXd acceleration = uniform<VectorXd>(np, -1.0, 1.0) * 0.02;
+
+  std::vector<ModelParametersd> parameters;
+  for (int frame = 0; frame < 4; ++frame) {
+    const double t = frame;
+    parameters.emplace_back(base + velocity * t + 0.5 * acceleration * (t * t));
+  }
+  const std::vector<SkeletonStated> skelStates(4);
+  const std::vector<MeshStated> meshStates(4);
+
+  ModelParametersDifferenceSequenceErrorFunctiond jerkError(character, {-1.0, 3.0, -3.0, 1.0});
+  EXPECT_NEAR(jerkError.getError(parameters, skelStates, meshStates), 0.0, 1e-12);
+}
+
+TEST(Momentum_SequenceErrorFunctions, PositionSequenceError_GradientsAndJacobians) {
+  Random<>::GetSingleton().setSeed(12345);
+  const Character character = createTestCharacter();
+  const size_t numJoints = character.skeleton.joints.size();
+
+  for (const std::vector<double>& stencil :
+       {std::vector<double>{-1.0, 1.0}, std::vector<double>{1.0, -2.0, 1.0}}) {
+    SCOPED_TRACE("Stencil size " + std::to_string(stencil.size()));
+    PositionSequenceErrorFunctiond errorFunction(character, stencil);
+    for (size_t iJoint = 0; iJoint < numJoints; ++iJoint) {
+      const Eigen::Vector3d offset = uniform<VectorXd>(3, -1.0, 1.0);
+      const Eigen::Vector3d target = uniform<VectorXd>(3, -0.1, 0.1);
+      errorFunction.addConstraint(
+          {.parent = iJoint,
+           .offset = offset,
+           .target = target,
+           .weight = 1.0 + static_cast<double>(iJoint)});
+    }
+    EXPECT_EQ(errorFunction.numFrames(), stencil.size());
+    EXPECT_EQ(errorFunction.getJacobianSize(), 3 * numJoints);
+
+    testGradientAndJacobian<double>(
+        errorFunction, zeroModelParameters(character, stencil.size()), character);
+    for (size_t i = 0; i < 10; i++) {
+      testGradientAndJacobian<double>(
+          errorFunction, randomModelParameters(character, stencil.size()), character, 2e-3f);
+    }
+  }
+}
+
+TEST(Momentum_SequenceErrorFunctions, PositionSequenceError_ZeroErrorForMatchingTarget) {
+  Random<>::GetSingleton().setSeed(12345);
+  const Character character = createTestCharacter();
+  const ParameterTransformd transform = character.parameterTransform.cast<double>();
+  const auto parameters = randomModelParameters(character, 2);
+  std::vector<SkeletonStated> skelStates;
+  skelStates.reserve(parameters.size());
+  for (const auto& frameParameters : parameters) {
+    skelStates.emplace_back(transform.apply(frameParameters), character.skeleton);
+  }
+  const std::vector<MeshStated> meshStates(2);
+
+  PositionSequenceErrorFunctiond errorFunction(character);
+  for (size_t iJoint = 0; iJoint < character.skeleton.joints.size(); ++iJoint) {
+    const Eigen::Vector3d offset = uniform<VectorXd>(3, -1.0, 1.0);
+    const Eigen::Vector3d displacement = skelStates[1].jointState[iJoint].transform * offset -
+        skelStates[0].jointState[iJoint].transform * offset;
+    errorFunction.addConstraint(
+        {.parent = iJoint, .offset = offset, .target = displacement, .weight = 2.0});
+  }
+
+  EXPECT_NEAR(errorFunction.getError(parameters, skelStates, meshStates), 0.0, 1e-12);
 }
 
 TEST(Momentum_SequenceErrorFunctions, StateSequenceError_GradientsAndJacobians) {
