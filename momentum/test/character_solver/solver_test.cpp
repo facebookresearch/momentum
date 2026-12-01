@@ -27,6 +27,7 @@
 
 #include <chrono>
 #include <limits>
+#include <type_traits>
 
 using namespace momentum;
 
@@ -230,6 +231,63 @@ TYPED_TEST(TrustRegionTest, SanityCheck) {
     EXPECT_LE(err_tr, (1.001 * err_gn + 0.001));
     EXPECT_LE(err_qr, (1.001 * err_gn + 0.001));
   }
+}
+
+// The bidiagonal subproblem must reproduce the dense regularized step and model decrease, and
+// findLambda must land the step on the trust region boundary.
+TYPED_TEST(TrustRegionTest, SubproblemMatchesDenseSolve) {
+  using T = typename TestFixture::Type;
+  using MatrixT = Eigen::MatrixX<T>;
+  using VectorT = Eigen::VectorX<T>;
+  const T tol = std::is_same_v<T, float> ? T(1e-4) : T(1e-10);
+
+  const Eigen::Index n = 20;
+  MatrixT R = this->rng.template uniform<MatrixT>(n, n, T(-1), T(1))
+                  .template triangularView<Eigen::Upper>();
+  R.diagonal().array() += T(2);
+  const auto y = this->rng.template uniform<VectorT>(n, T(-1), T(1));
+  const VectorT Rty = R.transpose() * y;
+
+  detail::TrustRegionSubproblem<T> subproblem(R, y);
+  VectorT w;
+  for (const T lambda : {T(0), T(1e-3), T(0.1), T(10)}) {
+    subproblem.solve(lambda, w);
+    const VectorT p = subproblem.parameterStep(w);
+    const VectorT pRef = (R.transpose() * R + lambda * MatrixT::Identity(n, n)).ldlt().solve(Rty);
+    EXPECT_LE((p - pRef).norm(), tol * pRef.norm()) << "lambda = " << lambda;
+    EXPECT_NEAR(w.norm(), p.norm(), tol * p.norm());
+
+    const T decreaseRef = y.squaredNorm() - (R * pRef - y).squaredNorm();
+    EXPECT_NEAR(subproblem.predictedDecrease(w), decreaseRef, tol * std::abs(decreaseRef));
+  }
+
+  subproblem.solve(T(0), w);
+  const T radius = T(0.3) * w.norm();
+  subproblem.findLambda(radius, T(0), w);
+  EXPECT_LE(w.norm(), T(1.01) * radius);
+  EXPECT_GE(w.norm(), T(0.99) * radius);
+}
+
+// A zero column in R makes the unregularized step undefined; findLambda must still return a
+// finite step inside the trust region.
+TYPED_TEST(TrustRegionTest, SubproblemSingular) {
+  using T = typename TestFixture::Type;
+  using MatrixT = Eigen::MatrixX<T>;
+  using VectorT = Eigen::VectorX<T>;
+
+  const Eigen::Index n = 10;
+  MatrixT R = this->rng.template uniform<MatrixT>(n, n, T(-1), T(1))
+                  .template triangularView<Eigen::Upper>();
+  R.col(3).setZero();
+  const auto y = this->rng.template uniform<VectorT>(n, T(-1), T(1));
+
+  detail::TrustRegionSubproblem<T> subproblem(R, y);
+  VectorT w;
+  const T radius = T(0.5);
+  subproblem.findLambda(radius, T(0), w);
+  EXPECT_TRUE(w.allFinite());
+  EXPECT_LE(w.norm(), T(1.01) * radius);
+  EXPECT_GT(subproblem.predictedDecrease(w), T(0));
 }
 
 // Constraining only a few joints leaves many parameters with (nearly) zero Jacobian columns, which
