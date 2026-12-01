@@ -17,10 +17,9 @@
 #include <momentum/common/checks.h>
 
 #include <dispenso/parallel_for.h> // @manual
-#ifndef PYMOMENTUM_LIMITED_TORCH_API
-#include <torch/csrc/jit/python/python_ivalue.h>
-#endif
 #include <Eigen/Core>
+
+namespace py = pybind11;
 
 namespace pymomentum {
 
@@ -91,10 +90,9 @@ variable_list ApplyParameterTransformFunction<T>::forward(
 
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
   if (paramTransform) {
-    ctx->saved_data["parameterTransform"] =
-        c10::ivalue::ConcretePyObjectHolder::create(py::cast(paramTransform));
+    ctx->saved_data["parameterTransform"] = pyObjectToIValue(py::cast(paramTransform));
   } else {
-    ctx->saved_data["character"] = c10::ivalue::ConcretePyObjectHolder::create(characters);
+    ctx->saved_data["character"] = pyObjectToIValue(characters);
   }
 #else
   (void)ctx;
@@ -139,9 +137,9 @@ variable_list ApplyParameterTransformFunction<T>::backward(
     if (itr == ctx->saved_data.end()) {
       itr = ctx->saved_data.find("character");
       MT_THROW_IF(itr == ctx->saved_data.end(), "Missing both paramTransform and characters.");
-      characters = itr->second.toPyObject();
+      characters = iValueToPyObject(itr->second);
     } else {
-      paramTransform = py::cast<const momentum::ParameterTransform*>(itr->second.toPyObject());
+      paramTransform = py::cast<const momentum::ParameterTransform*>(iValueToPyObject(itr->second));
     }
   }
 
@@ -398,8 +396,7 @@ variable_list ApplyInverseParameterTransformFunction::forward(
   const auto nBatch = checker.getBatchSize();
 
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
-  ctx->saved_data["inverseParameterTransform"] =
-      c10::ivalue::ConcretePyObjectHolder::create(py::cast(inverseParamTransform));
+  ctx->saved_data["inverseParameterTransform"] = pyObjectToIValue(py::cast(inverseParamTransform));
 #else
   (void)ctx;
   (void)inverseParamTransform;
@@ -428,7 +425,7 @@ variable_list ApplyInverseParameterTransformFunction::backward(
 
   // Restore variables:
   const auto inverseParamTransform = py::cast<const momentum::InverseParameterTransform*>(
-      ctx->saved_data["inverseParameterTransform"].toPyObject());
+      iValueToPyObject(ctx->saved_data["inverseParameterTransform"]));
 
   const auto input_device = grad_outputs[0].device();
 

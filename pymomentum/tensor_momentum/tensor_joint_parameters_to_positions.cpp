@@ -18,9 +18,6 @@
 #include <momentum/character/skeleton_state.h>
 #include <momentum/common/exception.h>
 
-#ifndef PYMOMENTUM_LIMITED_TORCH_API
-#include <torch/csrc/jit/python/python_ivalue.h>
-#endif
 #include <Eigen/Core>
 
 namespace pymomentum {
@@ -175,7 +172,7 @@ variable_list JointParametersToPositionsFunction<T>::forward(
   const auto characters = toCharacterList(characters_in, nBatch, "joint_parameters_to_positions()");
 
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
-  ctx->saved_data["character"] = c10::ivalue::ConcretePyObjectHolder::create(characters_in);
+  ctx->saved_data["character"] = pyObjectToIValue(characters_in);
 #else
   (void)ctx;
 #endif
@@ -218,7 +215,7 @@ variable_list JointParametersToPositionsFunction<T>::backward(
   // Restore variables:
   const int nJointParameters = static_cast<int>(
       momentum::kParametersPerJoint *
-      anyCharacter(ctx->saved_data["character"].toPyObject(), "jointParametersToPositions()")
+      anyCharacter(iValueToPyObject(ctx->saved_data["character"]), "jointParametersToPositions()")
           .skeleton.joints.size());
 
   const auto saved = ctx->get_saved_variables();
@@ -264,7 +261,7 @@ variable_list JointParametersToPositionsFunction<T>::backward(
   const auto nPoints = checker.getBoundValue(nPoints_idx);
   const auto nBatch = checker.getBatchSize();
   const auto characters = toCharacterList(
-      ctx->saved_data["character"].toPyObject(), nBatch, "jointParametersToPositions()");
+      iValueToPyObject(ctx->saved_data["character"]), nBatch, "jointParametersToPositions()");
 
   at::Tensor d_jointParameters = at::zeros({nBatch, nJointParameters}, at::CPU(toScalarType<T>()));
   at::Tensor d_offsets = at::zeros({nBatch, nPoints, 3}, at::CPU(toScalarType<T>()));

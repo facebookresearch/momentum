@@ -14,6 +14,7 @@ These tests verify that differentiable operations work correctly with PyTorch au
 
 import itertools
 import math
+import sys
 import unittest
 
 import numpy as np
@@ -88,6 +89,22 @@ class TestDiffGeometry(unittest.TestCase):
                 inputs,
                 raise_exception=True,
             )
+
+    def test_saved_character_lifetime(self) -> None:
+        """The autograd graph keeps the character alive and then releases it."""
+        character = pym_test_utils.create_test_character()
+        nParams = character.parameter_transform.size
+        modelParams = torch.zeros(1, nParams, requires_grad=AUTOGRAD_ENABLED)
+        refcount = sys.getrefcount(character)
+
+        skel_state = pym_diff_geometry.model_parameters_to_skeleton_state(
+            character, modelParams
+        )
+        if AUTOGRAD_ENABLED:
+            self.assertGreater(sys.getrefcount(character), refcount)
+            skel_state.sum().backward()
+        del skel_state
+        self.assertEqual(sys.getrefcount(character), refcount)
 
     def test_diffInverseParamTransform(self) -> None:
         character = pym_test_utils.create_test_character()

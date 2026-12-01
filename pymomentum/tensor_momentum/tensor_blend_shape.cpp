@@ -17,9 +17,6 @@
 
 #include <ATen/Functions.h>
 #include <dispenso/parallel_for.h>
-#ifndef PYMOMENTUM_LIMITED_TORCH_API
-#include <torch/csrc/jit/python/python_ivalue.h>
-#endif
 #include <Eigen/Core>
 
 namespace py = pybind11;
@@ -47,7 +44,7 @@ variable_list ApplyBlendShapeCoefficientsFunction::forward(
   const auto nCoeffs_idx = -1;
 
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
-  ctx->saved_data["blendShape"] = c10::ivalue::ConcretePyObjectHolder::create(blendShape_in);
+  ctx->saved_data["blendShape"] = pyObjectToIValue(blendShape_in);
 #else
   (void)ctx;
 #endif
@@ -114,7 +111,7 @@ variable_list ApplyBlendShapeCoefficientsFunction::backward(
       "Invalid grad_outputs in ApplyParameterTransformFunction::backward");
 
   const momentum::BlendShapeBase* blendShapePtr =
-      py::cast<const momentum::BlendShapeBase*>(ctx->saved_data["blendShape"].toPyObject());
+      py::cast<const momentum::BlendShapeBase*>(iValueToPyObject(ctx->saved_data["blendShape"]));
 
   auto dLoss_dPositions = grad_outputs[0].contiguous().to(at::DeviceType::CPU, at::kFloat);
 
