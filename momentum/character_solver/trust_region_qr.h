@@ -12,6 +12,7 @@
 #include <momentum/character_solver/fwd.h>
 #include <momentum/character_solver/skeleton_solver_function.h>
 #include <momentum/math/online_householder_qr.h>
+#include <momentum/math/scratch_matrix.h>
 #include <momentum/solver/solver.h>
 
 #include <Eigen/Core>
@@ -116,8 +117,8 @@ class TrustRegionQRT : public SolverT<T> {
 
   [[nodiscard]] Eigen::VectorX<T> subsetToFullVector(const Eigen::VectorX<T>& vSubset) const;
 
-  ResizeableMatrix<T> jacobian_;
-  ResizeableMatrix<T> residual_;
+  ScratchMatrix<T> jacobian_;
+  ScratchMatrix<T> residual_;
 
   std::vector<Eigen::Index> enabledParameters_;
   OnlineHouseholderQR<T> qrSolver_;

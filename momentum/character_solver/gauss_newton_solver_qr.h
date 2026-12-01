@@ -9,6 +9,7 @@
 
 #include <momentum/character_solver/fwd.h>
 #include <momentum/math/online_householder_qr.h>
+#include <momentum/math/scratch_matrix.h>
 #include <momentum/solver/gauss_newton_solver.h>
 #include <momentum/solver/solver_function.h>
 
@@ -43,8 +44,8 @@ class GaussNewtonSolverQRT : public SolverT<T> {
   void initializeSolver() final;
 
  private:
-  ResizeableMatrix<T> jacobian_;
-  ResizeableMatrix<T> residual_;
+  ScratchMatrix<T> jacobian_;
+  ScratchMatrix<T> residual_;
 
   OnlineHouseholderQR<T> qrSolver_;
 

@@ -74,6 +74,7 @@ fmt_eigen_public_headers = [
 online_qr_public_headers = [
     "math/online_householder_qr.h",
     "math/resizeable_matrix.h",
+    "math/scratch_matrix.h",
     "math/span_compat.h",
 ]
 

@@ -11,6 +11,7 @@
 #include "momentum/common/exception.h"
 #include "momentum/common/log.h"
 #include "momentum/math/fmt_eigen.h"
+#include "momentum/math/scratch_matrix.h"
 
 #include <gtest/gtest.h>
 #include <Eigen/QR>
@@ -1339,6 +1340,50 @@ TEST(ResizableMatrix, Comprehensive) {
   const ResizeableMatrix<double>& constMatrix = matrix;
   EXPECT_EQ(constMatrix.mat().rows(), 3);
   EXPECT_EQ(constMatrix.mat().cols(), 1);
+}
+
+// The view returned after every resize() must be zero, whether the previous use cleared exactly
+// the rows it wrote, the storage grew, or clearRows() was skipped entirely.
+TEST(ScratchMatrix, ViewIsZeroAfterEveryResize) {
+  std::mt19937 rng{kRandomSeed};
+  ScratchMatrix<double> m;
+
+  m.resize(6, 3);
+  EXPECT_EQ(6, m.rows());
+  EXPECT_EQ(3, m.cols());
+  EXPECT_TRUE(m.mat().isZero());
+
+  // Write only the leading rows and clear exactly those.
+  m.mat().topRows(4) = makeRandomMatrix<double>(4, 3, rng);
+  m.clearRows(4);
+
+  // Same size, then wider and taller than the storage so far.
+  m.resize(6, 3);
+  EXPECT_TRUE(m.mat().isZero());
+  m.clearRows(0);
+  m.resize(10, 5);
+  EXPECT_TRUE(m.mat().isZero());
+
+  // Few rows used out of many reserved, then a view of a different shape over the same storage.
+  m.mat().topRows(2) = makeRandomMatrix<double>(2, 5, rng);
+  m.clearRows(2);
+  m.resize(5, 10);
+  EXPECT_TRUE(m.mat().isZero());
+  m.clearRows(0);
+  m.resize(10, 5);
+
+  // Skipping clearRows() (e.g. after an exception) must not leak values into the next view.
+  m.mat() = makeRandomMatrix<double>(10, 5, rng);
+  m.resize(8, 2);
+  EXPECT_TRUE(m.mat().isZero());
+
+  // vec() is the first column of the view.
+  m.mat().col(0).setOnes();
+  EXPECT_EQ(8, m.vec().size());
+  EXPECT_EQ(Eigen::VectorXd::Ones(8), m.vec());
+  m.clearRows(8);
+  m.resize(10, 5);
+  EXPECT_TRUE(m.mat().isZero());
 }
 
 // Test OnlineHouseholderQR reset method

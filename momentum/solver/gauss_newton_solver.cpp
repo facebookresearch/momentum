@@ -162,9 +162,8 @@ void GaussNewtonSolverT<T>::computeJtJFromJacobianBlocks() {
       continue;
     }
 
-    // Resize Jacobian storage for this chunk (ResizeableMatrix avoids reallocations)
-    jacobian_.resizeAndSetZero(chunkRows, this->numParameters_);
-    residual_.resizeAndSetZero(chunkRows);
+    jacobian_.resize(chunkRows, this->numParameters_);
+    residual_.resize(chunkRows);
 
     // Fill the chunk with block data
     size_t rowPos = 0;
@@ -191,6 +190,8 @@ void GaussNewtonSolverT<T>::computeJtJFromJacobianBlocks() {
     }
 
     if (rowPos == 0) {
+      jacobian_.clearRows(0);
+      residual_.clearRows(0);
       continue;
     }
 
@@ -214,6 +215,9 @@ void GaussNewtonSolverT<T>::computeJtJFromJacobianBlocks() {
 
     hessianApprox_.template triangularView<Eigen::Lower>() += J_chunk.transpose() * J_chunk;
     JtR_.noalias() += J_chunk.transpose() * r_chunk;
+
+    jacobian_.clearRows(rowPos);
+    residual_.clearRows(rowPos);
   }
 
   this->solverFunction_->finalizeJacobianComputation();
