@@ -76,15 +76,18 @@ void loadCharacterExtensions(
 
 // The mesh nodes of the character whose node map is `nodeToObjectMap`: each skinned mesh whose skin
 // starts at one of its joints (GltfBuilder writes the skeleton root first), and, when
-// `includeUnskinnedMeshes`, the unskinned meshes, which no particular character owns.
+// `includeUnskinnedMeshes`, the unskinned meshes, which no particular character owns. In a document
+// without joint marks, the mesh of a joint that a skin lists counts as the mesh of any other node.
 std::vector<size_t> characterMeshNodes(
     const fx::gltf::Document& model,
     std::span<const size_t> nodeToObjectMap,
     bool includeUnskinnedMeshes) {
+  const std::vector<bool> skinJoints =
+      hasMarkedJoints(model) ? std::vector<bool>(model.nodes.size(), false) : skinJointNodes(model);
   std::vector<size_t> meshNodes;
   for (size_t nodeId = 0; nodeId < model.nodes.size(); nodeId++) {
     const auto& node = model.nodes[nodeId];
-    if (node.mesh < 0 || nodeToObjectMap[nodeId] != kInvalidIndex) {
+    if (node.mesh < 0 || (nodeToObjectMap[nodeId] != kInvalidIndex && !skinJoints[nodeId])) {
       continue;
     }
     if (node.skin < 0) {
@@ -246,7 +249,8 @@ CharacterWithNodeMap buildObjectCharacter(const fx::gltf::Document& model, uint3
 }
 
 // Warns about the meshes without a skin of a document from another tool that no character loads:
-// those inside a skeleton, and those of an object that cannot be read.
+// those inside a skeleton, joints included, and those of an object that cannot be read. Only an
+// object loads a mesh without a skin here.
 void warnAboutUnloadedMeshes(
     const fx::gltf::Document& model,
     std::span<const CharacterWithNodeMap> characters) {
@@ -260,7 +264,7 @@ void warnAboutUnloadedMeshes(
     }
     const bool loaded =
         std::ranges::any_of(characters, [nodeId](const CharacterWithNodeMap& entry) {
-          return nodeId < entry.nodeToObjectMap.size() &&
+          return entry.isObject && nodeId < entry.nodeToObjectMap.size() &&
               entry.nodeToObjectMap[nodeId] != kInvalidIndex;
         });
     if (!loaded) {
@@ -394,6 +398,28 @@ std::string joinNames(const Names& names) {
     }
   }
   return joinNames(notRead);
+}
+
+// The names of the meshes of the document with a nonzero default morph-target weight, in their own
+// `weights` or in the `weights` of a node that instantiates them, separated by commas. Momentum has
+// no default blend shape weights: a blend shape coefficient of 0 gives the base shape.
+[[maybe_unused]] std::string meshesWithDefaultMorphWeights(const fx::gltf::Document& model) {
+  const auto nonzero = [](const std::vector<float>& weights) {
+    return std::ranges::any_of(weights, [](float weight) { return weight != 0.0f; });
+  };
+  std::set<std::string> names;
+  for (const auto& mesh : model.meshes) {
+    if (nonzero(mesh.weights)) {
+      names.insert("'" + mesh.name + "'");
+    }
+  }
+  for (const auto& node : model.nodes) {
+    if (node.mesh >= 0 && static_cast<size_t>(node.mesh) < model.meshes.size() &&
+        nonzero(node.weights)) {
+      names.insert("'" + model.meshes[node.mesh].name + "'");
+    }
+  }
+  return joinNames(names);
 }
 
 // The mesh nodes of the document whose skin momentum cannot read, separated by commas: nodes with a
@@ -652,6 +678,11 @@ std::vector<CharacterWithNodeMap> loadGltfCharactersInternal(
         "glTF file has vertex attributes that momentum does not read: {}.",
         unreadAttributes(model));
     MT_LOGW_IF(
+        !meshesWithDefaultMorphWeights(model).empty(),
+        "glTF file has meshes with default morph-target weights, which momentum does not apply, so "
+        "they load in their base shape: {}.",
+        meshesWithDefaultMorphWeights(model));
+    MT_LOGW_IF(
         !meshesWithUnreadableSkins(model).empty(),
         "glTF file has meshes whose skin momentum cannot read, which are not loaded: {}.",
         meshesWithUnreadableSkins(model));
@@ -872,6 +903,23 @@ std::vector<MatrixXf> loadGltfCharactersChannelMotion(const fx::gltf::Document& 
     MatrixXf& motion = motions.emplace_back(
         character.parameterTransform.numJointParameters(),
         static_cast<Eigen::Index>(states.size()));
+    // A joint parameter scales by a power of two, which is positive, so the motion cannot give a
+    // joint whose local scale is negative or zero in a frame, for example from a scale key whose
+    // sign differs from the rest scale.
+    std::set<std::string> nonPositiveScale;
+    for (const SkeletonState& state : states) {
+      for (size_t jointId = 0; jointId < state.jointState.size(); ++jointId) {
+        if (!(state.jointState[jointId].localTransform.scale > 0.0f)) {
+          nonPositiveScale.insert("'" + character.skeleton.joints.at(jointId).name + "'");
+        }
+      }
+    }
+    MT_THROW_IF(
+        !nonPositiveScale.empty(),
+        "glTF character '{}' has joints whose local scale is negative or zero in some frames, which "
+        "a joint parameter cannot represent: {}.",
+        character.name,
+        joinNames(nonPositiveScale));
     for (size_t frame = 0; frame < states.size(); ++frame) {
       // The loader sets each joint's local transform from the channels, so this reads them as they
       // are rather than recomputing them from the world transforms.
