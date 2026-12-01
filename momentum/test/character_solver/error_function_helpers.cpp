@@ -164,6 +164,36 @@ void checkGradientMatch(
   EXPECT_LE(mismatch, threshold);
 }
 
+// Callers pack Jacobian blocks by the reported row count and process only those rows, so
+// getJacobian() must report at most getJacobianSize() rows and leave every row past the reported
+// count untouched, even when the caller's block is larger than getJacobianSize().
+template <typename T>
+void checkJacobianWritesOnlyUsedRows(
+    SkeletonErrorFunctionT<T>& errorFunction,
+    const ModelParametersT<T>& parameters,
+    const SkeletonStateT<T>& state,
+    const MeshStateT<T>& meshState) {
+  constexpr Eigen::Index kExtraRows = 16;
+  const T kSentinel(-12345.0);
+
+  const auto jacobianSize = static_cast<Eigen::Index>(errorFunction.getJacobianSize());
+  Eigen::MatrixX<T> jacobian =
+      Eigen::MatrixX<T>::Constant(jacobianSize + kExtraRows, parameters.size(), kSentinel);
+  Eigen::VectorX<T> residual = Eigen::VectorX<T>::Constant(jacobianSize + kExtraRows, kSentinel);
+
+  int usedRows = 0;
+  errorFunction.getJacobian(parameters, state, meshState, jacobian, residual, usedRows);
+
+  SCOPED_TRACE("Checking rows past usedRows are untouched");
+  ASSERT_GE(usedRows, 0);
+  ASSERT_LE(usedRows, jacobianSize);
+  const Eigen::Index unusedRows = jacobian.rows() - usedRows;
+  EXPECT_TRUE((jacobian.bottomRows(unusedRows).array() == kSentinel).all())
+      << "Jacobian written past usedRows = " << usedRows;
+  EXPECT_TRUE((residual.tail(unusedRows).array() == kSentinel).all())
+      << "Residual written past usedRows = " << usedRows;
+}
+
 } // namespace
 
 template <typename T>
@@ -216,6 +246,7 @@ void testGradientAndJacobian(
       residual.topRows(jacobianSize),
       rows);
   EXPECT_LE(rows, jacobianSize);
+  checkJacobianWritesOnlyUsedRows(*errorFunction, referenceParameters, referenceState, meshState);
 
   const Eigen::VectorX<T> jacGradient = 2.0 * jacobian.transpose() * residual;
   const T jacError = residual.dot(residual);
@@ -343,6 +374,8 @@ void validateIdentical(
     auto e1 = err1.getJacobian(parameters, state, emptyMeshState, j1, r1, rows1);
     int rows2 = 0;
     auto e2 = err2.getJacobian(parameters, state, emptyMeshState, j2, r2, rows2);
+    checkJacobianWritesOnlyUsedRows(err1, ModelParametersT<T>(parameters), state, emptyMeshState);
+    checkJacobianWritesOnlyUsedRows(err2, ModelParametersT<T>(parameters), state, emptyMeshState);
 
     // Can't trust the Jacobian ordering here, so only look at JtJ and Jt*r.
     const Eigen::MatrixX<T> JtJ1 = j1.transpose() * j1;

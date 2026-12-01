@@ -76,8 +76,11 @@ class SkeletonErrorFunctionT {
   ///
   /// The caller passes a zero-initialized @p jacobian and @p residual with at least
   /// getJacobianSize() rows; implementations add their entries without clearing them first.
+  /// Implementations write only the first @p usedRows rows, so a caller may place the next block
+  /// directly after them.
   ///
-  /// @param usedRows Set to the number of leading rows the residual occupies.
+  /// @param usedRows Set to the number of leading rows the residual occupies, at most
+  ///   getJacobianSize() and independent of the size of the block passed in.
   /// @return The error, matching getError().
   virtual double getJacobian(
       const ModelParametersT<T>& /* params */,
