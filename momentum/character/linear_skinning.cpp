@@ -17,6 +17,8 @@
 #include <dispenso/parallel_for.h>
 #include <gsl/narrow>
 
+#include <array>
+
 namespace momentum {
 
 template <typename T>
@@ -35,6 +37,105 @@ std::vector<Eigen::Matrix4<T>> computeSkinningTransforms(
   }
   return transforms;
 }
+
+namespace {
+
+// The top three rows of a skinning transform, stored row-major so that each row is four
+// contiguous values.
+template <typename T>
+using SkinningRows = Eigen::Matrix<T, 3, 4, Eigen::RowMajor>;
+
+template <typename T>
+using Row4 = Eigen::Array<T, 4, 1>;
+
+// The weighted sum of the skinning transforms that influence one vertex, as three rows.
+template <typename T>
+using BlendedTransform = std::array<Row4<T>, 3>;
+
+template <typename T>
+[[nodiscard]] std::vector<SkinningRows<T>> toSkinningRows(
+    typename DeduceSpanType<const Eigen::Matrix4<T>>::type skinningTransforms) {
+  std::vector<SkinningRows<T>> result(skinningTransforms.size());
+  for (size_t i = 0; i < skinningTransforms.size(); ++i) {
+    result[i] = skinningTransforms[i].template topRows<3>();
+  }
+  return result;
+}
+
+template <typename T>
+[[nodiscard]] const T* influencingTransform(
+    const SkinWeights& skin,
+    typename DeduceSpanType<const SkinningRows<T>>::type skinningRows,
+    size_t vertex,
+    size_t slot) {
+  const auto jointIndex = skin.index(vertex, slot);
+  MT_CHECK(
+      jointIndex < skinningRows.size(),
+      "skin.index({}, {}): {} vs {}",
+      vertex,
+      slot,
+      jointIndex,
+      skinningRows.size());
+  return skinningRows[jointIndex].data();
+}
+
+// Computes the weighted sum of the skinning transforms that influence `vertex`, so the vertex
+// (and its normal) can be transformed once instead of once per influence. Returns false if the
+// vertex has no influences, in which case `blended` is left unset.
+//
+// Each row is accumulated as a four-wide array with the weight broadcast explicitly, which maps
+// directly onto SIMD registers; scalar-times-matrix expressions were about 2x slower on AArch64.
+// Force-inlined because the compiler otherwise keeps it out of line.
+template <typename T>
+[[nodiscard]] EIGEN_ALWAYS_INLINE bool blendSkinningTransforms(
+    const SkinWeights& skin,
+    typename DeduceSpanType<const SkinningRows<T>>::type skinningRows,
+    size_t vertex,
+    BlendedTransform<T>& blended) {
+  // Unused influence slots are zero-filled (see `SkinWeights`); the first zero
+  // weight terminates the active influences for this vertex.
+  // TODO: This break assumes used slots are packed contiguously at the front
+  // (no zero gaps before non-zero entries). `SkinWeights::set` enforces this
+  // for ragged inputs, but other loaders may not — consider documenting the
+  // invariant on `SkinWeights` or replacing the break with a continue.
+  const float firstWeight = skin.weight(vertex, 0);
+  if (firstWeight == 0.0f) {
+    return false;
+  }
+  {
+    const Row4<T> weight = Row4<T>::Constant(static_cast<T>(firstWeight));
+    const T* const transform = influencingTransform<T>(skin, skinningRows, vertex, 0);
+    for (int r = 0; r < 3; ++r) {
+      blended[r] = weight * Eigen::Map<const Row4<T>>(transform + 4 * r);
+    }
+  }
+  for (size_t j = 1; j < kMaxSkinJoints; j++) {
+    const float influenceWeight = skin.weight(vertex, j);
+    if (influenceWeight == 0.0f) {
+      break;
+    }
+    const Row4<T> weight = Row4<T>::Constant(static_cast<T>(influenceWeight));
+    const T* const transform = influencingTransform<T>(skin, skinningRows, vertex, j);
+    for (int r = 0; r < 3; ++r) {
+      blended[r] += weight * Eigen::Map<const Row4<T>>(transform + 4 * r);
+    }
+  }
+  return true;
+}
+
+// Applies the blended transform to the homogeneous vector (v, w): w = 1 for points, 0 for
+// directions.
+template <typename T>
+[[nodiscard]] EIGEN_ALWAYS_INLINE Vector3<T>
+transform(const BlendedTransform<T>& blended, const Vector3<T>& v, T w) {
+  const Row4<T> homogeneous(v.x(), v.y(), v.z(), w);
+  return {
+      (blended[0] * homogeneous).sum(),
+      (blended[1] * homogeneous).sum(),
+      (blended[2] * homogeneous).sum()};
+}
+
+} // namespace
 
 template <typename T>
 std::vector<Vector3<T>> applySSD(
@@ -55,6 +156,8 @@ std::vector<Vector3<T>> applySSD(
       points.size());
 
   std::vector<Vector3<T>> result(points.size(), Vector3<T>::Zero());
+  const auto skinningRowsStorage = toSkinningRows<T>(skinningTransforms);
+  const typename DeduceSpanType<const SkinningRows<T>>::type skinningRows(skinningRowsStorage);
 
   dispenso::ParForOptions options;
   options.minItemsPerChunk = 1024u;
@@ -62,38 +165,13 @@ std::vector<Vector3<T>> applySSD(
   dispenso::parallel_for(
       dispenso::makeChunkedRange(0, skin.index.rows(), dispenso::ParForChunking::kAdaptive),
       [&](const size_t rangeBegin, const size_t rangeEnd) {
+        Vector3<T>* const output = result.data();
         for (size_t i = rangeBegin; i != rangeEnd; i++) {
-          const Vector3<T>& pos = points[i];
-          auto& output = result[i];
-          output.setZero();
-
-          // Unused influence slots are zero-filled (see `SkinWeights`); the first zero
-          // weight terminates the active influences for this vertex.
-          // TODO: This break assumes used slots are packed contiguously at the front
-          // (no zero gaps before non-zero entries). `SkinWeights::set` enforces this
-          // for ragged inputs, but other loaders may not — consider documenting the
-          // invariant on `SkinWeights` or replacing the break with a continue.
-          for (size_t j = 0; j < kMaxSkinJoints; j++) {
-            const auto& weight = skin.weight(i, j);
-            if (weight == 0.0f) {
-              break;
-            }
-
-            MT_CHECK(
-                skin.index(i, j) < skinningTransforms.size(),
-                "skin.index({}, {}): {} vs {}",
-                i,
-                j,
-                skin.index(i, j),
-                skinningTransforms.size());
-            const auto& transformation = skinningTransforms[skin.index(i, j)];
-
-            // Equivalent to: output += (transformation * (pos, 1)) * weight,
-            // expanded to avoid the homogeneous extension of `pos`.
-            Eigen::Vector3<T> temp = transformation.template topRightCorner<3, 1>();
-            temp.noalias() += transformation.template topLeftCorner<3, 3>() * pos;
-            output.noalias() += temp * weight;
+          BlendedTransform<T> blended;
+          if (!blendSkinningTransforms<T>(skin, skinningRows, i, blended)) {
+            continue;
           }
+          output[i] = transform<T>(blended, points[i], T(1));
         }
       },
       options);
@@ -192,54 +270,41 @@ void applySSD(
       outputMesh.faces.size(),
       mesh.faces.size());
 
+  const auto skinningRowsStorage = toSkinningRows<T>(skinningTransforms);
+  const typename DeduceSpanType<const SkinningRows<T>>::type skinningRows(skinningRowsStorage);
+
   dispenso::ParForOptions options;
   options.minItemsPerChunk = 1024u;
 
   dispenso::parallel_for(
       dispenso::makeChunkedRange(0, skin.index.rows(), dispenso::ParForChunking::kAdaptive),
       [&](const size_t rangeBegin, const size_t rangeEnd) {
+        // Raw pointers, so the compiler need not reload the vectors' storage after every store.
+        const Vector3<T>* const inputPositions = mesh.vertices.data();
+        const Vector3<T>* const inputNormals = mesh.normals.data();
+        Vector3<T>* const outputPositions = outputMesh.vertices.data();
+        Vector3<T>* const outputNormals = outputMesh.normals.data();
         for (size_t i = rangeBegin; i != rangeEnd; i++) {
-          const Vector3<T>& pos = mesh.vertices[i];
-          const Vector3<T>& nml = mesh.normals[i];
-          auto& outputp = outputMesh.vertices[i];
-          outputp.setZero();
-          auto& outputn = outputMesh.normals[i];
-          outputn.setZero();
-
-          // Unused influence slots are zero-filled (see `SkinWeights`); the first zero
-          // weight terminates the active influences for this vertex.
-          // TODO: This break assumes used slots are packed contiguously at the front
-          // (no zero gaps before non-zero entries). `SkinWeights::set` enforces this
-          // for ragged inputs, but other loaders may not — consider documenting the
-          // invariant on `SkinWeights` or replacing the break with a continue.
-          for (size_t j = 0; j < kMaxSkinJoints; j++) {
-            const auto& weight = skin.weight(i, j);
-            if (weight == 0.0f) {
-              break;
-            }
-
-            MT_CHECK(
-                skin.index(i, j) < skinningTransforms.size(),
-                "skin.index({}, {}): {} vs {}",
-                i,
-                j,
-                skin.index(i, j),
-                skinningTransforms.size());
-            const auto& transformation = skinningTransforms[skin.index(i, j)];
-
-            // Equivalent to: outputp += (transformation * (pos, 1)) * weight,
-            // expanded to avoid the homogeneous extension of `pos`.
-            const auto& topLeft = transformation.template topLeftCorner<3, 3>();
-            Eigen::Vector3<T> temp = transformation.template topRightCorner<3, 1>();
-            temp.noalias() += topLeft * pos;
-            outputp.noalias() += temp * weight;
-
-            // Normals transform with the rotation/scale block only (no translation).
-            // TODO: This is the inverse-transpose only for rigid transforms; for
-            // non-uniform scale the normal direction will be incorrect.
-            outputn.noalias() += topLeft * nml * weight;
+          BlendedTransform<T> blended;
+          if (!blendSkinningTransforms<T>(skin, skinningRows, i, blended)) {
+            outputPositions[i].setZero();
+            outputNormals[i].setZero();
+            continue;
           }
-          outputn.normalize();
+
+          // Both results are computed before either is written, so that `mesh` and
+          // `outputMesh` may be the same mesh.
+          const Vector3<T> position = transform<T>(blended, inputPositions[i], T(1));
+          // Normals transform with the rotation/scale block only (no translation).
+          // TODO: This is the inverse-transpose only for rigid transforms; for
+          // non-uniform scale the normal direction will be incorrect.
+          Vector3<T> normal = transform<T>(blended, inputNormals[i], T(0));
+          const T squaredLength = normal.squaredNorm();
+          if (squaredLength != T(0)) {
+            normal *= T(1) / std::sqrt(squaredLength);
+          }
+          outputPositions[i] = position;
+          outputNormals[i] = normal;
         }
       },
       options);
