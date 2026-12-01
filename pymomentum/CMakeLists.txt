@@ -47,6 +47,8 @@ if(MOMENTUM_BUILD_TORCH_EXTENSIONS)
       )
     endif()
     set(libtorch_base_path ${Python3_SITELIB}/torch)
+    # PyPI wheels bundle the pybind11 headers that PyTorch was built with.
+    set(torch_pybind11_common_h ${libtorch_base_path}/include/pybind11/detail/common.h)
   endif()
 
   if(NOT EXISTS "${libtorch_base_path}")
@@ -78,14 +80,41 @@ endif()
 #===============================================================================
 
 # pybind11
+# All PyMomentum modules must use the same pybind11 version, otherwise types
+# bound in one module are not visible to the others. The Torch extensions
+# compile against PyTorch's bundled pybind11 headers when present, so every
+# module uses that version.
+if(EXISTS "${torch_pybind11_common_h}")
+  file(STRINGS "${torch_pybind11_common_h}" torch_pybind11_version
+    REGEX "#define PYBIND11_VERSION_(MAJOR|MINOR|PATCH) "
+  )
+  string(REGEX REPLACE ".*MAJOR ([0-9]+).*MINOR ([0-9]+).*PATCH ([0-9]+).*" "\\1.\\2.\\3"
+    torch_pybind11_version "${torch_pybind11_version}"
+  )
+  if(NOT torch_pybind11_version MATCHES "^[0-9]+\\.[0-9]+\\.[0-9]+$")
+    message(FATAL_ERROR "Cannot read the pybind11 version from ${torch_pybind11_common_h}")
+  endif()
+endif()
+
 if(MOMENTUM_USE_SYSTEM_PYBIND11)
   find_package(pybind11 CONFIG REQUIRED)
+  if(torch_pybind11_version AND NOT pybind11_VERSION VERSION_EQUAL torch_pybind11_version)
+    message(WARNING
+      "pybind11 ${pybind11_VERSION} does not match pybind11 ${torch_pybind11_version} "
+      "bundled with PyTorch, so the Torch extensions may fail to import. Install "
+      "pybind11 ${torch_pybind11_version}, or configure with -DMOMENTUM_USE_SYSTEM_PYBIND11=OFF."
+    )
+  endif()
 else()
+  set(pybind11_fetch_version 2.13.6)
+  if(torch_pybind11_version)
+    set(pybind11_fetch_version ${torch_pybind11_version})
+  endif()
   include(FetchContent)
   FetchContent_Declare(
     pybind11
     GIT_REPOSITORY https://github.com/pybind/pybind11.git
-    GIT_TAG v2.13.6
+    GIT_TAG v${pybind11_fetch_version}
   )
   set(PYBIND11_TEST OFF CACHE BOOL "" FORCE)
   FetchContent_MakeAvailable(pybind11)

@@ -16,9 +16,6 @@
 #include <ATen/Functions.h>
 #include <ceres/jet.h>
 #include <dispenso/parallel_for.h> // @manual
-#ifndef PYMOMENTUM_LIMITED_TORCH_API
-#include <torch/csrc/jit/python/python_ivalue.h>
-#endif
 #include <Eigen/Core>
 
 #include <limits>

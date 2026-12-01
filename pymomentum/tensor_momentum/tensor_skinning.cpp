@@ -18,9 +18,6 @@
 #include <momentum/math/mesh.h>
 
 #include <dispenso/parallel_for.h> // @manual
-#ifndef PYMOMENTUM_LIMITED_TORCH_API
-#include <torch/csrc/jit/python/python_ivalue.h>
-#endif
 
 namespace pymomentum {
 
@@ -77,7 +74,7 @@ variable_list SkinPointsFunction<T>::forward(
       "When skinning points, character is missing a mesh.");
 
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
-  ctx->saved_data["character"] = c10::ivalue::ConcretePyObjectHolder::create(characters_in);
+  ctx->saved_data["character"] = pyObjectToIValue(characters_in);
 #else
   (void)ctx;
 #endif
@@ -173,7 +170,7 @@ variable_list SkinPointsFunction<T>::backward(AutogradContext* ctx, variable_lis
   MT_THROW_IF(grad_outputs.size() != 1, "Invalid grad_outputs in SkinPointsFunction::backward");
 
   const auto& firstCharacter =
-      anyCharacter(ctx->saved_data["character"].toPyObject(), "skin_points()");
+      anyCharacter(iValueToPyObject(ctx->saved_data["character"]), "skin_points()");
   const int nJoints = firstCharacter.skeleton.joints.size();
   const int nVertices = firstCharacter.mesh->vertices.size();
 
@@ -221,7 +218,7 @@ variable_list SkinPointsFunction<T>::backward(AutogradContext* ctx, variable_lis
 
   const auto nBatch = checker.getBatchSize();
   const auto characters =
-      toCharacterList(ctx->saved_data["character"].toPyObject(), nBatch, "skin_points()");
+      toCharacterList(iValueToPyObject(ctx->saved_data["character"]), nBatch, "skin_points()");
 
   at::Tensor dLoss_dRestPositions;
   if (!isEmpty(restPoints)) {
