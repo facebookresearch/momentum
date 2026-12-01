@@ -9,7 +9,6 @@
 
 #include <momentum/common/aligned.h>
 #include <momentum/common/checks.h>
-#include <momentum/math/resizeable_matrix.h>
 #include <momentum/math/span_compat.h>
 
 #include <Eigen/Core>
