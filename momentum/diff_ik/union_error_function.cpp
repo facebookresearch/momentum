@@ -113,10 +113,10 @@ double UnionErrorFunctionT<T>::getJacobian(
     jacobianStart += memberJacobianSize;
   }
 
-  jacobian *= std::sqrt(this->weight_);
-  residual *= std::sqrt(this->weight_);
+  jacobian.topRows(jacobianStart) *= std::sqrt(this->weight_);
+  residual.head(jacobianStart) *= std::sqrt(this->weight_);
 
-  usedRows = static_cast<int>(jacobian.rows());
+  usedRows = static_cast<int>(jacobianStart);
 
   return this->weight_ * error;
 }
