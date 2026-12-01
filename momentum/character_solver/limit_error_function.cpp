@@ -1008,9 +1008,6 @@ double LimitErrorFunctionT<T>::getJacobianImpl(
     tWeight *= loss_.invC2();
   }
 
-  jacobian.setZero();
-  residual.setZero();
-
   int count = 0;
   for (const auto& limit : limits_) {
     const T limitWeight = T(limit.weight);
