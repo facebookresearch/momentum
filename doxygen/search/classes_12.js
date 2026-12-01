@@ -12,5 +12,6 @@ var searchData=
   ['trustregionqroptions_9',['TrustRegionQROptions',['../structmomentum_1_1TrustRegionQROptions.html',1,'momentum']]],
   ['trustregionqrt_10',['TrustRegionQRT',['../classmomentum_1_1TrustRegionQRT.html',1,'momentum']]],
   ['trustregionqrt_3c_20double_20_3e_11',['TrustRegionQRT&lt; double &gt;',['../classmomentum_1_1TrustRegionQRT.html',1,'momentum']]],
-  ['trustregionqrt_3c_20float_20_3e_12',['TrustRegionQRT&lt; float &gt;',['../classmomentum_1_1TrustRegionQRT.html',1,'momentum']]]
+  ['trustregionqrt_3c_20float_20_3e_12',['TrustRegionQRT&lt; float &gt;',['../classmomentum_1_1TrustRegionQRT.html',1,'momentum']]],
+  ['trustregionsubproblem_13',['TrustRegionSubproblem',['../classmomentum_1_1detail_1_1TrustRegionSubproblem.html',1,'momentum::detail']]]
 ];

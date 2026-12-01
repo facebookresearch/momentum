@@ -42,7 +42,8 @@ var searchData=
   ['isrelatedjoint_39',['isRelatedJoint',['../namespacemomentum.html#a1b0d7e52bce5d1353e0585d3f85cf5c4',1,'momentum']]],
   ['issameoradjacentjoints_40',['isSameOrAdjacentJoints',['../structmomentum_1_1SkeletonT.html#afc73b1e4de3d1f830896a3ad28aacc19',1,'momentum::SkeletonT']]],
   ['istaperedcapsule_41',['isTaperedCapsule',['../structmomentum_1_1CollisionPrimitiveT.html#a37adfaec3ec9165f762c17f5a5f4c7be',1,'momentum::CollisionPrimitiveT']]],
-  ['isvalid_42',['isValid',['../structmomentum_1_1SDFColliderT.html#ab83bbd51f31c78cae9956d3abafcb0b6',1,'momentum::SDFColliderT']]],
-  ['isvalidcollisionpair_43',['isValidCollisionPair',['../namespacemomentum.html#af8cb47fe46f5943736c3f897699b0923',1,'momentum']]],
-  ['iter_44',['iter',['../classmomentum_1_1TrustRegionQRT.html#a6c69bd78e3a6c2fd6af55d66815dde61',1,'momentum::TrustRegionQRT::iter()'],['../classmomentum_1_1MultiposeSolverT.html#a18dc81879c8ac9acc789d5c6936543a1',1,'momentum::MultiposeSolverT::iter()'],['../classmomentum_1_1SequenceSolverT.html#a55c0c9124e91da138bd405a10ec9f3b0',1,'momentum::SequenceSolverT::iter()']]]
+  ['isunsignedinteger_42',['isUnsignedInteger',['../namespacemomentum_1_1detail.html#ad0d1403d2bf155f057200af12fc6d725',1,'momentum::detail']]],
+  ['isvalid_43',['isValid',['../structmomentum_1_1SDFColliderT.html#ab83bbd51f31c78cae9956d3abafcb0b6',1,'momentum::SDFColliderT']]],
+  ['isvalidcollisionpair_44',['isValidCollisionPair',['../namespacemomentum.html#af8cb47fe46f5943736c3f897699b0923',1,'momentum']]],
+  ['iter_45',['iter',['../classmomentum_1_1TrustRegionQRT.html#a6c69bd78e3a6c2fd6af55d66815dde61',1,'momentum::TrustRegionQRT::iter()'],['../classmomentum_1_1MultiposeSolverT.html#a18dc81879c8ac9acc789d5c6936543a1',1,'momentum::MultiposeSolverT::iter()'],['../classmomentum_1_1SequenceSolverT.html#a55c0c9124e91da138bd405a10ec9f3b0',1,'momentum::SequenceSolverT::iter()']]]
 ];

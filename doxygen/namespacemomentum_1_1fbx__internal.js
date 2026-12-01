@@ -25,6 +25,8 @@ var namespacemomentum_1_1fbx__internal =
     [ "toFbx", "namespacemomentum_1_1fbx__internal.html#abe633f07b13aeeaf55012cf393a4c888", null ],
     [ "toFbx", "namespacemomentum_1_1fbx__internal.html#a478924099579f042b6e35ef4eedaeab9", null ],
     [ "toFbx", "namespacemomentum_1_1fbx__internal.html#a9efb71841fbc8096810aa3cdca5e4f39", null ],
+    [ "toFbxAMatrix", "namespacemomentum_1_1fbx__internal.html#ae1033c5cc96f9331b1a997033182f0a1", null ],
+    [ "toMatrix4d", "namespacemomentum_1_1fbx__internal.html#a7e5f55391553493070b6625aeb44e582", null ],
     [ "writeMeshGeometry", "namespacemomentum_1_1fbx__internal.html#a574770be116e53d191a193c5eae37f4e", null ],
     [ "writePolygonsToFbxMesh", "namespacemomentum_1_1fbx__internal.html#aeec408aab116c035ee8ddc7e773d2188", null ],
     [ "writeTextureUVIndicesToFbxMesh", "namespacemomentum_1_1fbx__internal.html#a8957e6ee6b3bf74940a7882c16a04135", null ]

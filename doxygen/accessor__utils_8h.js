@@ -1,5 +1,19 @@
 var accessor__utils_8h =
 [
+    [ "momentum::detail::AccessorElement&lt; float &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01float_01_4.html", "structmomentum_1_1detail_1_1AccessorElement_3_01float_01_4" ],
+    [ "momentum::detail::AccessorElement&lt; uint16_t &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01uint16__t_01_4.html", "structmomentum_1_1detail_1_1AccessorElement_3_01uint16__t_01_4" ],
+    [ "momentum::detail::AccessorElement&lt; uint32_t &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01uint32__t_01_4.html", "structmomentum_1_1detail_1_1AccessorElement_3_01uint32__t_01_4" ],
+    [ "momentum::detail::AccessorElement&lt; Eigen::Matrix&lt; Scalar, Rows, Cols, Options, MaxRows, MaxCols &gt; &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00" ],
+    [ "momentum::detail::AccessorElement&lt; Eigen::Quaternion&lt; Scalar, Options &gt; &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Quaternion_3_01Scalar_00_01Options_01_4_01_4.html", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Quaternion_3_01Scalar_00_01Options_01_4_01_4" ],
+    [ "momentum::detail::StoredComponent", "namespacemomentum_1_1detail.html#a3bd1eb98a6d8430bf05cdf4c24e8c6b7", [
+      [ "momentum::detail::StoredComponent::Float", "namespacemomentum_1_1detail.html#a3bd1eb98a6d8430bf05cdf4c24e8c6b7a22ae0e2b89e5e3d477f988cc36d3272b", null ],
+      [ "momentum::detail::StoredComponent::UnsignedByte", "namespacemomentum_1_1detail.html#a3bd1eb98a6d8430bf05cdf4c24e8c6b7a8f0fb883eb5a52838534191513e365a2", null ],
+      [ "momentum::detail::StoredComponent::UnsignedShort", "namespacemomentum_1_1detail.html#a3bd1eb98a6d8430bf05cdf4c24e8c6b7aeb51124277f3ec904a9af74d5de34e7b", null ],
+      [ "momentum::detail::StoredComponent::UnsignedInt", "namespacemomentum_1_1detail.html#a3bd1eb98a6d8430bf05cdf4c24e8c6b7ac93cff91b6b9a57fa32bbe1863150070", null ]
+    ] ],
+    [ "momentum::detail::accessorElementCount", "namespacemomentum_1_1detail.html#a6d00819527298e10a101f6c622c9dc6a", null ],
+    [ "momentum::detail::bufferViewAt", "namespacemomentum_1_1detail.html#a79ca25b0ffc9cba834379a958fad68aa", null ],
+    [ "momentum::detail::bufferViewBytes", "namespacemomentum_1_1detail.html#a03f76793522f77461883ab09a8a8d955", null ],
     [ "momentum::copyAccessorBuffer", "namespacemomentum.html#a8e9f76f18b80a76e1613f326b99d0d9c", null ],
     [ "momentum::copyAlignedAccessorBuffer", "namespacemomentum.html#a6715b5f08d940a8078cef87b2615cafc", null ],
     [ "momentum::createAccessorBuffer", "namespacemomentum.html#a65e4f3bb836d92bd4474c9bb24be6531", null ],
@@ -8,6 +22,11 @@ var accessor__utils_8h =
     [ "momentum::ensureDocumentHasBuffer", "namespacemomentum.html#a3bea189bfef053f130355fd8c9c10239", null ],
     [ "momentum::getComponentSize", "namespacemomentum.html#a9d05b235978d035c6600f8f43488b95e", null ],
     [ "momentum::getTypeSize", "namespacemomentum.html#a4114a4aff807dfa5707e889f3747ea0e", null ],
+    [ "momentum::detail::isUnsignedInteger", "namespacemomentum_1_1detail.html#ad0d1403d2bf155f057200af12fc6d725", null ],
+    [ "momentum::detail::normalizedComponent", "namespacemomentum_1_1detail.html#aef056d4942fc8853a5f0a3a9cd91adf7", null ],
+    [ "momentum::detail::readAccessorComponents", "namespacemomentum_1_1detail.html#af902803bda807ad6819b2eb8bad1bacb", null ],
+    [ "momentum::detail::readComponent", "namespacemomentum_1_1detail.html#a275742f2315338b4603855c09f2e953e", null ],
+    [ "momentum::detail::readValue", "namespacemomentum_1_1detail.html#aac21166c5ca6b2853c28feebaa5efd31", null ],
     [ "momentum::setAccessorType", "namespacemomentum.html#aa04cc8199948c106e94c3dd9aa77a13d", null ],
     [ "momentum::setAccessorType< const float >", "namespacemomentum.html#ae142e99c3964e7346b3e207d910c11e8", null ],
     [ "momentum::setAccessorType< const int32_t >", "namespacemomentum.html#a93a1fb0d6c2c0a39c63b59b1fde1fe5b", null ],
@@ -19,5 +38,6 @@ var accessor__utils_8h =
     [ "momentum::setAccessorType< const Vector4b >", "namespacemomentum.html#a0e01d2e1e0e60926c07e86dfc5bb903d", null ],
     [ "momentum::setAccessorType< const Vector4f >", "namespacemomentum.html#a3c157eab7069685db80589f21fb2f907", null ],
     [ "momentum::setAccessorType< const Vector4s >", "namespacemomentum.html#ac17adaf54fd78dfb412647a5675f0e12", null ],
+    [ "momentum::detail::storedComponent", "namespacemomentum_1_1detail.html#a67499251f9dea188b8ad249bd1da9e9c", null ],
     [ "momentum::toGltfSamplerType", "namespacemomentum.html#ad31f63d2e857778e865f7d192010d5ee", null ]
 ];

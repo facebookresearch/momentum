@@ -1,5 +1,11 @@
 var hierarchy =
 [
+    [ "momentum::detail::AccessorElement&lt; T &gt;", "structmomentum_1_1detail_1_1AccessorElement.html", null ],
+    [ "momentum::detail::AccessorElement&lt; Eigen::Matrix&lt; Scalar, Rows, Cols, Options, MaxRows, MaxCols &gt; &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html", null ],
+    [ "momentum::detail::AccessorElement&lt; Eigen::Quaternion&lt; Scalar, Options &gt; &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Quaternion_3_01Scalar_00_01Options_01_4_01_4.html", null ],
+    [ "momentum::detail::AccessorElement&lt; float &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01float_01_4.html", null ],
+    [ "momentum::detail::AccessorElement&lt; uint16_t &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01uint16__t_01_4.html", null ],
+    [ "momentum::detail::AccessorElement&lt; uint32_t &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01uint32__t_01_4.html", null ],
     [ "momentum::AlignedAllocator&lt; T, Alignment &gt;", "classmomentum_1_1AlignedAllocator.html", null ],
     [ "momentum::AlignedDeleter", "structmomentum_1_1AlignedDeleter.html", null ],
     [ "momentum::BaseConfig", "structmomentum_1_1BaseConfig.html", [
@@ -141,6 +147,7 @@ var hierarchy =
       [ "momentum::ispanstream", "structmomentum_1_1ispanstream.html", null ]
     ] ],
     [ "momentum::fbx_internal::JointCurveSetup", "structmomentum_1_1fbx__internal_1_1JointCurveSetup.html", null ],
+    [ "momentum::JointFileTransform", "structmomentum_1_1JointFileTransform.html", null ],
     [ "momentum::JointParamsRecorder", "classmomentum_1_1JointParamsRecorder.html", null ],
     [ "momentum::JointPhysicalProperties", "structmomentum_1_1JointPhysicalProperties.html", null ],
     [ "momentum::JointStateT&lt; T &gt;", "structmomentum_1_1JointStateT.html", null ],
@@ -508,6 +515,7 @@ var hierarchy =
     [ "momentum::TaperedCapsuleT&lt; S &gt;", "structmomentum_1_1TaperedCapsuleT.html", null ],
     [ "momentum::TextureView", "structmomentum_1_1TextureView.html", null ],
     [ "momentum::TransformT&lt; T &gt;", "structmomentum_1_1TransformT.html", null ],
+    [ "momentum::detail::TrustRegionSubproblem&lt; T &gt;", "classmomentum_1_1detail_1_1TrustRegionSubproblem.html", null ],
     [ "momentum::VertexConstraintData", "structmomentum_1_1VertexConstraintData.html", [
       [ "momentum::VertexNormalDataT< T >", "structmomentum_1_1VertexNormalDataT.html", null ],
       [ "momentum::VertexPlaneDataT< T >", "structmomentum_1_1VertexPlaneDataT.html", null ],

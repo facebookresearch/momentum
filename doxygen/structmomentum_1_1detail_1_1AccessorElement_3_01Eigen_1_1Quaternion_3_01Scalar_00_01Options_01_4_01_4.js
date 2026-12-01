@@ -1,0 +1,4 @@
+var structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Quaternion_3_01Scalar_00_01Options_01_4_01_4 =
+[
+    [ "Component", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Quaternion_3_01Scalar_00_01Options_01_4_01_4.html#a732d5c95cfdd3169c79b045e54eb7acd", null ]
+];

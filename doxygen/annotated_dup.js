@@ -3,6 +3,13 @@ var annotated_dup =
     [ "momentum", "namespacemomentum.html", [
       [ "detail", "namespacemomentum_1_1detail.html", [
         [ "is_compatible_to_uniform_int_distribution", "structmomentum_1_1detail_1_1is__compatible__to__uniform__int__distribution.html", null ],
+        [ "TrustRegionSubproblem", "classmomentum_1_1detail_1_1TrustRegionSubproblem.html", "classmomentum_1_1detail_1_1TrustRegionSubproblem" ],
+        [ "AccessorElement", "structmomentum_1_1detail_1_1AccessorElement.html", null ],
+        [ "AccessorElement&lt; float &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01float_01_4.html", "structmomentum_1_1detail_1_1AccessorElement_3_01float_01_4" ],
+        [ "AccessorElement&lt; uint16_t &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01uint16__t_01_4.html", "structmomentum_1_1detail_1_1AccessorElement_3_01uint16__t_01_4" ],
+        [ "AccessorElement&lt; uint32_t &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01uint32__t_01_4.html", "structmomentum_1_1detail_1_1AccessorElement_3_01uint32__t_01_4" ],
+        [ "AccessorElement&lt; Eigen::Matrix&lt; Scalar, Rows, Cols, Options, MaxRows, MaxCols &gt; &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00" ],
+        [ "AccessorElement&lt; Eigen::Quaternion&lt; Scalar, Options &gt; &gt;", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Quaternion_3_01Scalar_00_01Options_01_4_01_4.html", "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Quaternion_3_01Scalar_00_01Options_01_4_01_4" ],
         [ "CollisionEllipsoidLogData", "structmomentum_1_1detail_1_1CollisionEllipsoidLogData.html", "structmomentum_1_1detail_1_1CollisionEllipsoidLogData" ],
         [ "CollisionBoxLogData", "structmomentum_1_1detail_1_1CollisionBoxLogData.html", "structmomentum_1_1detail_1_1CollisionBoxLogData" ]
       ] ],
@@ -222,6 +229,7 @@ var annotated_dup =
       [ "CharacterMotion", "structmomentum_1_1CharacterMotion.html", "structmomentum_1_1CharacterMotion" ],
       [ "CharacterSkeletonStates", "structmomentum_1_1CharacterSkeletonStates.html", "structmomentum_1_1CharacterSkeletonStates" ],
       [ "CharacterWithNodeMap", "structmomentum_1_1CharacterWithNodeMap.html", "structmomentum_1_1CharacterWithNodeMap" ],
+      [ "JointFileTransform", "structmomentum_1_1JointFileTransform.html", "structmomentum_1_1JointFileTransform" ],
       [ "JointParamsRecorder", "classmomentum_1_1JointParamsRecorder.html", "classmomentum_1_1JointParamsRecorder" ],
       [ "RerunSinkOptions", "structmomentum_1_1RerunSinkOptions.html", "structmomentum_1_1RerunSinkOptions" ],
       [ "IOOptions", "structmomentum_1_1IOOptions.html", "structmomentum_1_1IOOptions" ],

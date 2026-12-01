@@ -15,6 +15,7 @@ var searchData=
   ['invmap_5f_12',['invMap_',['../classmomentum_1_1PosePriorErrorFunctionT.html#adbc15a29693b3c74e7154b509ab8745e',1,'momentum::PosePriorErrorFunctionT']]],
   ['is_5fbase_5fof_5fmatrix_5fv_13',['is_base_of_matrix_v',['../namespacemomentum_1_1detail.html#a9763013f6c3661770f83e7a1ed7e523e',1,'momentum::detail']]],
   ['is_5fcompatible_5fto_5funiform_5fint_5fdistribution_5fv_14',['is_compatible_to_uniform_int_distribution_v',['../namespacemomentum_1_1detail.html#a00c056f5c0aaa3a107413897bfcfc8d8',1,'momentum::detail']]],
-  ['iteration_5f_15',['iteration_',['../classmomentum_1_1SolverT.html#a76a50c26a8b442d695aa703244025be2',1,'momentum::SolverT']]],
-  ['iterationhistory_5f_16',['iterationHistory_',['../classmomentum_1_1SolverT.html#a59dfc4a6ab25eafda8624ad6bb053467',1,'momentum::SolverT']]]
+  ['isobject_15',['isObject',['../structmomentum_1_1CharacterWithNodeMap.html#a935d80a2cc85f6872d8c2bad44c66852',1,'momentum::CharacterWithNodeMap']]],
+  ['iteration_5f_16',['iteration_',['../classmomentum_1_1SolverT.html#a76a50c26a8b442d695aa703244025be2',1,'momentum::SolverT']]],
+  ['iterationhistory_5f_17',['iterationHistory_',['../classmomentum_1_1SolverT.html#a59dfc4a6ab25eafda8624ad6bb053467',1,'momentum::SolverT']]]
 ];

@@ -13,11 +13,13 @@ var searchData=
   ['blendtransforms_10',['blendTransforms',['../namespacemomentum.html#ae26fbde0afac5376c2c93d11e3657108',1,'momentum::blendTransforms(momentum::span&lt; const TransformT&lt; T &gt; &gt; transforms, momentum::span&lt; const T &gt; weights)'],['../namespacemomentum.html#a1d11109c4ca3dcc42d362457b7aeb9af',1,'momentum::blendTransforms(momentum::span&lt; const TransformT&lt; float &gt; &gt; transforms, momentum::span&lt; const float &gt; weights)'],['../namespacemomentum.html#aa7f577296c061906e4b90952c6fde0fd',1,'momentum::blendTransforms(momentum::span&lt; const TransformT&lt; double &gt; &gt; transforms, momentum::span&lt; const double &gt; weights)']]],
   ['bounds_11',['bounds',['../structmomentum_1_1SDFColliderT.html#a6aef751a8671932810fcd0b44d151ed8',1,'momentum::SDFColliderT']]],
   ['boxradiusalongdirection_12',['boxRadiusAlongDirection',['../namespacemomentum.html#a4b67279200c74ca3da18dc3766a61cb8',1,'momentum']]],
-  ['buildcalibbodysets_13',['buildCalibBodySets',['../namespacemomentum.html#a2ab7822fb4190a2c69eed640332f0f87',1,'momentum']]],
-  ['buildhierarchicalpaths_14',['buildHierarchicalPaths',['../namespacemomentum.html#ad96b4e878b9cdb81598acfaa62ab466b',1,'momentum']]],
-  ['buildjetmat_15',['buildJetMat',['../namespacemomentum.html#a87dd0c7cabfcef9a22353b9acbc8c976',1,'momentum']]],
-  ['buildjetvec_16',['buildJetVec',['../namespacemomentum.html#a7375baa5eb34abac1d8c4c9f5ee8eef8',1,'momentum']]],
-  ['buildsceneparentmap_17',['buildSceneParentMap',['../namespacemomentum.html#a729b70c7d51e1a58385968adb237cb8c',1,'momentum']]],
-  ['buildsequencecolumnindices_18',['buildSequenceColumnIndices',['../namespacemomentum_1_1detail.html#ae7650c2c01f359691644123a093519eb',1,'momentum::detail']]],
-  ['buildtriangleadjacency_19',['buildTriangleAdjacency',['../namespacemomentum.html#a710cca2a3e8ff5130375f03d9f8b9887',1,'momentum']]]
+  ['bufferviewat_13',['bufferViewAt',['../namespacemomentum_1_1detail.html#a79ca25b0ffc9cba834379a958fad68aa',1,'momentum::detail']]],
+  ['bufferviewbytes_14',['bufferViewBytes',['../namespacemomentum_1_1detail.html#a03f76793522f77461883ab09a8a8d955',1,'momentum::detail']]],
+  ['buildcalibbodysets_15',['buildCalibBodySets',['../namespacemomentum.html#a2ab7822fb4190a2c69eed640332f0f87',1,'momentum']]],
+  ['buildhierarchicalpaths_16',['buildHierarchicalPaths',['../namespacemomentum.html#ad96b4e878b9cdb81598acfaa62ab466b',1,'momentum']]],
+  ['buildjetmat_17',['buildJetMat',['../namespacemomentum.html#a87dd0c7cabfcef9a22353b9acbc8c976',1,'momentum']]],
+  ['buildjetvec_18',['buildJetVec',['../namespacemomentum.html#a7375baa5eb34abac1d8c4c9f5ee8eef8',1,'momentum']]],
+  ['buildsceneparentmap_19',['buildSceneParentMap',['../namespacemomentum.html#a729b70c7d51e1a58385968adb237cb8c',1,'momentum']]],
+  ['buildsequencecolumnindices_20',['buildSequenceColumnIndices',['../namespacemomentum_1_1detail.html#ae7650c2c01f359691644123a093519eb',1,'momentum::detail']]],
+  ['buildtriangleadjacency_21',['buildTriangleAdjacency',['../namespacemomentum.html#a710cca2a3e8ff5130375f03d9f8b9887',1,'momentum']]]
 ];
