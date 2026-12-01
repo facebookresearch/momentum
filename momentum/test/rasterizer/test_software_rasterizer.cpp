@@ -1017,6 +1017,81 @@ TEST(SoftwareRasterizer, AlphaMatte) {
     }
   }
 }
+
+namespace {
+
+// View of a padded rasterizer buffer with the logical image width as its extent, as produced by
+// pymomentum's create_z_buffer/create_rgb_buffer: the row stride stays padded.
+template <typename T, size_t R>
+Span<T, R> withLogicalWidth(Span<T, R> padded, index_t width) {
+  std::array<index_t, R> extents{};
+  std::array<index_t, R> strides{};
+  for (size_t i = 0; i < R; ++i) {
+    extents[i] = padded.extent(i);
+    strides[i] = padded.stride(i);
+  }
+  extents[1] = width;
+  using Extents = Kokkos::dextents<index_t, R>;
+  return Span<T, R>(
+      padded.data_handle(), Kokkos::layout_stride::mapping<Extents>(Extents(extents), strides));
+}
+
+} // namespace
+
+TEST(SoftwareRasterizer, AlphaMatteLogicalWidthNotPacketMultiple) {
+  // Widths that are not a multiple of the SIMD packet size.
+  for (const int width : {11, 30, 100}) {
+    const int height = 4;
+    momentum::OpenCVDistortionParametersT<float> distortionParams;
+    auto intrinsics = std::make_shared<OpenCVIntrinsicsModel>(
+        width, height, width / 2.0f, height / 2.0f, width / 2.0f, height / 2.0f, distortionParams);
+    const Camera camera(intrinsics);
+
+    auto zBuffer = makeRasterizerZBuffer(camera);
+    auto rgbBuffer = makeRasterizerRGBBuffer(camera);
+    for (int iRow = 0; iRow < height; ++iRow) {
+      zBuffer(iRow, width - 1) = 1.0f;
+      rgbBuffer(iRow, width - 1, 1) = 1.0f;
+    }
+
+    Tensor<uint8_t, 3> targetImage({height, width, 3}, 0);
+    for (int iter = 0; iter < 4; ++iter) {
+      alphaMatte(
+          withLogicalWidth<float, 2>(zBuffer.view(), width),
+          withLogicalWidth<float, 3>(rgbBuffer.view(), width),
+          targetImage.view());
+    }
+    for (int iRow = 0; iRow < height; ++iRow) {
+      EXPECT_EQ(targetImage(iRow, width - 1, 1), 255) << "width=" << width;
+      EXPECT_EQ(targetImage(iRow, 0, 1), 0) << "width=" << width;
+    }
+  }
+}
+
+TEST(SoftwareRasterizer, AlphaMatteGlobalAlphaScalesSourceColor) {
+  const int width = 16;
+  const int height = 8;
+  momentum::OpenCVDistortionParametersT<float> distortionParams;
+  auto intrinsics = std::make_shared<OpenCVIntrinsicsModel>(
+      width, height, width / 2.0f, height / 2.0f, width / 2.0f, height / 2.0f, distortionParams);
+  const Camera camera(intrinsics);
+
+  // One fully covered white pixel at (2, 2); everything else is uncovered.
+  auto zBuffer = makeRasterizerZBuffer(camera);
+  auto rgbBuffer = makeRasterizerRGBBuffer(camera);
+  zBuffer(2, 2) = 1.0f;
+  for (int c = 0; c < 3; ++c) {
+    rgbBuffer(2, 2, c) = 1.0f;
+  }
+
+  Tensor<uint8_t, 3> targetImage({height, width, 3}, 128);
+  alphaMatte(zBuffer.view(), rgbBuffer.view(), targetImage.view(), 0.5f);
+
+  // 0.5 * 255 + (1 - 0.5) * 128 for the covered pixel; uncovered pixels are unchanged.
+  EXPECT_NEAR(targetImage(2, 2, 0), 191.5f, 1.0f);
+  EXPECT_EQ(targetImage(0, 0, 0), 128);
+}
+
 /// Compute bounding box for a line in window space
 /// @param camera The camera to use for projection
 /// @param lineStart The line start point in eye space
