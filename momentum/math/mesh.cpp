@@ -7,6 +7,7 @@
 
 #include "momentum/math/mesh.h"
 
+#include "momentum/common/checks.h"
 #include "momentum/math/utility.h"
 
 #include <algorithm>
@@ -15,39 +16,48 @@ namespace momentum {
 
 template <typename T>
 void MeshT<T>::updateNormals() {
-  normals.resize(vertices.size());
-  std::fill(normals.begin(), normals.end(), Eigen::Vector3<T>::Zero());
-  const auto verticesNum = static_cast<int>(vertices.size());
+  normals.assign(vertices.size(), Eigen::Vector3<T>::Zero());
+  // Raw pointers, so the compiler need not reload the vectors' storage after every store.
+  const Eigen::Vector3<T>* const v = vertices.data();
+  Eigen::Vector3<T>* const n = normals.data();
+  const auto numVertices = static_cast<uint32_t>(vertices.size());
   for (const auto& face : faces) {
-    // Skip faces with out-of-bounds vertex indices.
-    if (std::any_of(face.begin(), face.end(), [verticesNum](int idx) {
-          return idx < 0 || idx >= verticesNum;
-        })) {
-      continue;
-    }
+    // One unsigned comparison also catches negative indices.
+    MT_CHECK(
+        std::max(
+            {static_cast<uint32_t>(face[0]),
+             static_cast<uint32_t>(face[1]),
+             static_cast<uint32_t>(face[2])}) < numVertices,
+        "Face ({}, {}, {}) has an index out of range for {} vertices",
+        face[0],
+        face[1],
+        face[2],
+        numVertices);
     // The unnormalized cross product has magnitude equal to 2 * triangle area, so accumulating it
     // across faces produces area-weighted vertex normals (larger faces contribute more). This is
     // the standard Gouraud-style averaging and tends to produce better results than uniform
     // averaging for meshes with mixed triangle sizes.
-    const Eigen::Vector3<T> normal =
-        (vertices[face[1]] - vertices[face[0]]).cross(vertices[face[2]] - vertices[face[0]]);
+    const Eigen::Vector3<T> origin = v[face[0]];
+    const Eigen::Vector3<T> normal = (v[face[1]] - origin).cross(v[face[2]] - origin);
     // Skip degenerate faces that produced NaN (e.g., from non-finite vertex coordinates).
     // Collinear/zero-area triangles produce a zero vector, which contributes nothing and is safe.
     // Inspect all components so a NaN limited to y or z is also caught.
     if (IsNanNoOpt(normal[0]) || IsNanNoOpt(normal[1]) || IsNanNoOpt(normal[2])) {
       continue;
     }
-    for (const auto& faceIdx : face) {
-      normals[faceIdx] += normal;
-    }
+    n[face[0]] += normal;
+    n[face[1]] += normal;
+    n[face[2]] += normal;
   }
-  for (size_t i = 0; i < normals.size(); i++) {
-    const T len = normals[i].norm();
-    // Leave isolated/unreferenced vertices with a zero normal rather than dividing by zero.
-    if (len != 0) {
-      normals[i] /= len;
-    }
+  if (normals.empty()) {
+    return;
   }
+  // Normalize all normals in one vectorizable pass. Vertices that no face references keep a zero
+  // normal: their length is replaced by 1 rather than dividing by zero.
+  Eigen::Map<Eigen::Matrix<T, 3, Eigen::Dynamic>> normalMatrix(
+      n->data(), 3, static_cast<Eigen::Index>(normals.size()));
+  const Eigen::Matrix<T, 1, Eigen::Dynamic> lengths = normalMatrix.colwise().norm();
+  normalMatrix.array().rowwise() /= (lengths.array() != T(0)).select(lengths.array(), T(1));
 }
 
 template <typename T, typename T2, int N>
