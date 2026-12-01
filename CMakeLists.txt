@@ -949,7 +949,9 @@ if(MOMENTUM_BUILD_TESTING)
   mt_test(
     NAME math_test
     SOURCES_VARS math_test_sources
-    LINK_LIBRARIES math
+    LINK_LIBRARIES
+      math
+      test_helpers
   )
 
   mt_test(
