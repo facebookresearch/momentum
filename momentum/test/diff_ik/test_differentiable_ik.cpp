@@ -12,7 +12,6 @@
 #include <momentum/character/parameter_transform.h>
 #include <momentum/character/skeleton.h>
 #include <momentum/character/skeleton_state.h>
-#include <momentum/character_solver/gauss_newton_solver_qr.h>
 #include <momentum/character_solver/limit_error_function.h>
 #include <momentum/character_solver/model_parameters_error_function.h>
 #include <momentum/character_solver/pose_prior_error_function.h>
@@ -26,6 +25,7 @@
 #include <momentum/io/gltf/gltf_io.h>
 #include <momentum/io/skeleton/locator_io.h>
 #include <momentum/io/skeleton/mppca_io.h>
+#include <momentum/solver/gauss_newton_solver_qr.h>
 #include <momentum/test/character/character_helpers.h>
 #include <cstdlib>
 #include <random>

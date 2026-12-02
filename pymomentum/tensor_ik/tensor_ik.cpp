@@ -16,14 +16,14 @@
 #include <momentum/character_sequence_solver/model_parameters_sequence_error_function.h>
 #include <momentum/character_sequence_solver/sequence_solver.h>
 #include <momentum/character_sequence_solver/sequence_solver_function.h>
-#include <momentum/character_solver/gauss_newton_solver_qr.h>
 #include <momentum/character_solver/skeleton_error_function.h>
 #include <momentum/character_solver/skeleton_solver_function.h>
-#include <momentum/character_solver/trust_region_qr.h>
 #include <momentum/common/log.h>
 #include <momentum/diff_ik/fully_differentiable_body_ik.h>
 #include <momentum/solver/gauss_newton_solver.h>
+#include <momentum/solver/gauss_newton_solver_qr.h>
 #include <momentum/solver/subset_gauss_newton_solver.h>
+#include <momentum/solver/trust_region_qr.h>
 
 #include <atomic>
 

@@ -14,11 +14,11 @@
 #include "momentum/character/parameter_transform.h"
 #include "momentum/character/skeleton.h"
 #include "momentum/character/skeleton_state.h"
-#include "momentum/character_solver/gauss_newton_solver_qr.h"
 #include "momentum/character_solver/skeleton_solver_function.h"
 #include "momentum/character_solver/vertex_position_error_function.h"
 #include "momentum/math/mesh.h"
 #include "momentum/math/random.h"
+#include "momentum/solver/gauss_newton_solver_qr.h"
 #include "momentum/test/character/character_helpers.h"
 
 using namespace momentum;

@@ -157,6 +157,8 @@ solver_public_headers = [
     "solver/solver.h",
     "solver/subset_gauss_newton_solver.h",
     "solver/gradient_descent_solver.h",
+    "solver/gauss_newton_solver_qr.h",
+    "solver/trust_region_qr.h",
 ]
 
 solver_sources = [
@@ -166,6 +168,8 @@ solver_sources = [
     "solver/solver.cpp",
     "solver/subset_gauss_newton_solver.cpp",
     "solver/gradient_descent_solver.cpp",
+    "solver/gauss_newton_solver_qr.cpp",
+    "solver/trust_region_qr.cpp",
 ]
 
 solver_test_sources = [
@@ -174,11 +178,17 @@ solver_test_sources = [
     "test/solver/solver_function_test.cpp",
     "test/solver/solver_test.cpp",
     "test/solver/subset_gauss_newton_solver_test.cpp",
+    "test/solver/trust_region_qr_test.cpp",
 ]
 
 # Built as its own CMake test; see the solver_test TODO in CMakeLists.txt.
 gauss_newton_solver_test_sources = [
     "test/solver/gauss_newton_solver_test.cpp",
+]
+
+# Built as its own CMake test; see the solver_test TODO in CMakeLists.txt.
+trust_region_qr_test_sources = [
+    "test/solver/trust_region_qr_test.cpp",
 ]
 
 skeleton_public_headers = [
@@ -285,7 +295,6 @@ character_solver_public_headers = [
     "character_solver/fixed_axis_error_function.h",
     "character_solver/floor_error_function.h",
     "character_solver/fwd.h",
-    "character_solver/gauss_newton_solver_qr.h",
     "character_solver/height_error_function.h",
     "character_solver/joint_error_function-inl.h",
     "character_solver/joint_error_function.h",
@@ -314,7 +323,6 @@ character_solver_public_headers = [
     "character_solver/state_error_function.h",
     "character_solver/support_contacts.h",
     "character_solver/transform_pose.h",
-    "character_solver/trust_region_qr.h",
     "character_solver/vertex_error_function.h",
     "character_solver/vertex_normal_error_function.h",
     "character_solver/vertex_plane_error_function.h",
@@ -336,7 +344,6 @@ character_solver_sources = [
     "character_solver/error_function_types.cpp",
     "character_solver/fixed_axis_error_function.cpp",
     "character_solver/floor_error_function.cpp",
-    "character_solver/gauss_newton_solver_qr.cpp",
     "character_solver/height_error_function.cpp",
     "character_solver/joint_to_joint_distance_error_function.cpp",
     "character_solver/joint_to_joint_orientation_error_function.cpp",
@@ -361,7 +368,6 @@ character_solver_sources = [
     "character_solver/state_error_function.cpp",
     "character_solver/support_contacts.cpp",
     "character_solver/transform_pose.cpp",
-    "character_solver/trust_region_qr.cpp",
     "character_solver/vertex_error_function.cpp",
     "character_solver/vertex_normal_error_function.cpp",
     "character_solver/vertex_plane_error_function.cpp",
