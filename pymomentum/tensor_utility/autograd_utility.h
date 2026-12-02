@@ -26,10 +26,17 @@ struct PyObjectCapsule : torch::CustomClassHolder {
     obj = pybind11::reinterpret_borrow<pybind11::object>(handle);
   }
 
+  // Uses the CPython API, which cannot throw, because a destructor must not.
   ~PyObjectCapsule() override {
-    pybind11::gil_scoped_acquire gil;
-    obj = pybind11::object();
+    const PyGILState_STATE state = PyGILState_Ensure();
+    Py_XDECREF(obj.release().ptr());
+    PyGILState_Release(state);
   }
+
+  PyObjectCapsule(const PyObjectCapsule&) = delete;
+  PyObjectCapsule& operator=(const PyObjectCapsule&) = delete;
+  PyObjectCapsule(PyObjectCapsule&&) = delete;
+  PyObjectCapsule& operator=(PyObjectCapsule&&) = delete;
 
   pybind11::object obj;
 };

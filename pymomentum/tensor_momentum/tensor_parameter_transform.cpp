@@ -19,8 +19,6 @@
 #include <dispenso/parallel_for.h> // @manual
 #include <Eigen/Core>
 
-namespace py = pybind11;
-
 namespace pymomentum {
 
 namespace {
@@ -90,7 +88,7 @@ variable_list ApplyParameterTransformFunction<T>::forward(
 
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
   if (paramTransform) {
-    ctx->saved_data["parameterTransform"] = pyObjectToIValue(py::cast(paramTransform));
+    ctx->saved_data["parameterTransform"] = pyObjectToIValue(pybind11::cast(paramTransform));
   } else {
     ctx->saved_data["character"] = pyObjectToIValue(characters);
   }
@@ -139,7 +137,8 @@ variable_list ApplyParameterTransformFunction<T>::backward(
       MT_THROW_IF(itr == ctx->saved_data.end(), "Missing both paramTransform and characters.");
       characters = iValueToPyObject(itr->second);
     } else {
-      paramTransform = py::cast<const momentum::ParameterTransform*>(iValueToPyObject(itr->second));
+      paramTransform =
+          pybind11::cast<const momentum::ParameterTransform*>(iValueToPyObject(itr->second));
     }
   }
 
@@ -396,7 +395,8 @@ variable_list ApplyInverseParameterTransformFunction::forward(
   const auto nBatch = checker.getBatchSize();
 
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
-  ctx->saved_data["inverseParameterTransform"] = pyObjectToIValue(py::cast(inverseParamTransform));
+  ctx->saved_data["inverseParameterTransform"] =
+      pyObjectToIValue(pybind11::cast(inverseParamTransform));
 #else
   (void)ctx;
   (void)inverseParamTransform;
@@ -424,7 +424,7 @@ variable_list ApplyInverseParameterTransformFunction::backward(
       "Invalid grad_outputs in ApplyInverseParameterTransformFunction::backward");
 
   // Restore variables:
-  const auto inverseParamTransform = py::cast<const momentum::InverseParameterTransform*>(
+  const auto inverseParamTransform = pybind11::cast<const momentum::InverseParameterTransform*>(
       iValueToPyObject(ctx->saved_data["inverseParameterTransform"]));
 
   const auto input_device = grad_outputs[0].device();
