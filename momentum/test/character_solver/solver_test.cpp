@@ -13,6 +13,7 @@
 #include "momentum/character_solver/model_parameters_error_function.h"
 #include "momentum/character_solver/orientation_error_function.h"
 #include "momentum/character_solver/position_error_function.h"
+#include "momentum/character_solver/skeleton_solver_function.h"
 #include "momentum/character_solver/transform_pose.h"
 #include "momentum/character_solver/trust_region_qr.h"
 #include "momentum/math/fmt_eigen.h"
@@ -331,6 +332,103 @@ TYPED_TEST(TrustRegionTest, RankDeficient) {
     EXPECT_TRUE(parameters.allFinite());
     EXPECT_LT(errFinal, 0.01 * errInit);
   }
+}
+
+namespace {
+
+// Extended Rosenbrock function as a least-squares problem with no character behind it, one
+// Jacobian block per pair of parameters:
+//   r_{2i} = 10 * (x_{2i+1} - x_{2i}^2),  r_{2i+1} = 1 - x_{2i}.
+template <typename T>
+class RosenbrockSolverFunction : public SolverFunctionT<T> {
+ public:
+  explicit RosenbrockSolverFunction(size_t numPairs) {
+    this->numParameters_ = 2 * numPairs;
+    this->actualParameters_ = this->numParameters_;
+  }
+
+  double getError(const Eigen::VectorX<T>& parameters) override {
+    double error = 0.0;
+    for (size_t iPair = 0; iPair < this->numParameters_ / 2; ++iPair) {
+      error += residual(parameters, iPair).squaredNorm();
+    }
+    return error;
+  }
+
+  double getGradient(const Eigen::VectorX<T>& parameters, Eigen::VectorX<T>& gradient) override {
+    gradient.setZero(parameters.size());
+    for (size_t iPair = 0; iPair < this->numParameters_ / 2; ++iPair) {
+      gradient.template segment<2>(2 * iPair) +=
+          T(2) * jacobian(parameters, iPair).transpose() * residual(parameters, iPair);
+    }
+    return getError(parameters);
+  }
+
+  void initializeJacobianComputation(const Eigen::VectorX<T>& /* parameters */) override {}
+
+  [[nodiscard]] size_t getJacobianBlockCount() const override {
+    return this->numParameters_ / 2;
+  }
+
+  [[nodiscard]] size_t getJacobianBlockSize(size_t /* blockIndex */) const override {
+    return 2;
+  }
+
+  double computeJacobianBlock(
+      const Eigen::VectorX<T>& parameters,
+      size_t blockIndex,
+      Eigen::Ref<Eigen::MatrixX<T>> jacobianBlock,
+      Eigen::Ref<Eigen::VectorX<T>> residualBlock,
+      size_t& actualRows) override {
+    jacobianBlock.template block<2, 2>(0, 2 * blockIndex) = jacobian(parameters, blockIndex);
+    residualBlock.template head<2>() = residual(parameters, blockIndex);
+    actualRows = 2;
+    return residualBlock.template head<2>().squaredNorm();
+  }
+
+  void updateParameters(Eigen::VectorX<T>& parameters, const Eigen::VectorX<T>& delta) override {
+    parameters -= delta;
+  }
+
+ private:
+  static Eigen::Vector2<T> residual(const Eigen::VectorX<T>& x, size_t iPair) {
+    const T x0 = x[2 * iPair];
+    const T x1 = x[2 * iPair + 1];
+    return {T(10) * (x1 - x0 * x0), T(1) - x0};
+  }
+
+  static Eigen::Matrix2<T> jacobian(const Eigen::VectorX<T>& x, size_t iPair) {
+    Eigen::Matrix2<T> result;
+    result << T(-20) * x[2 * iPair], T(10), T(-1), T(0);
+    return result;
+  }
+};
+
+} // namespace
+
+// TrustRegionQR only needs the block-wise Jacobian interface, so it can solve problems that are
+// not built from a character.
+TYPED_TEST(TrustRegionTest, GenericSolverFunction) {
+  using T = typename TestFixture::Type;
+
+  const size_t numPairs = 3;
+  RosenbrockSolverFunction<T> solverFunction(numPairs);
+
+  SolverOptions options;
+  options.minIterations = 4;
+  options.maxIterations = 200;
+  options.threshold = 1.0f;
+  TrustRegionQRT<T> solver(options, &solverFunction);
+  solver.setEnabledParameters(allParams());
+
+  // The standard Rosenbrock starting point, which lies on the far side of the curved valley.
+  Eigen::VectorX<T> parameters(2 * numPairs);
+  for (size_t iPair = 0; iPair < numPairs; ++iPair) {
+    parameters.template segment<2>(2 * iPair) << T(-1.2), T(1);
+  }
+  solver.solve(parameters);
+
+  EXPECT_LE((parameters - Eigen::VectorX<T>::Ones(2 * numPairs)).norm(), T(1e-3)) << parameters;
 }
 
 template <typename T>
