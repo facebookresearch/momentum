@@ -55,7 +55,6 @@ subdirectory = "character_solver"
 # `<momentum/character_solver_simd/fwd.h>`.
 structs = [
     "ConstraintData",
-    "GaussNewtonSolverQROptions",
     "SimdNormalConstraints",
     "SimdPlaneConstraints",
     "SimdPositionConstraints",
@@ -98,7 +97,6 @@ template_classes = [
     "FixedAxisCosErrorFunction",
     "FixedAxisDiffErrorFunction",
     "FloorErrorFunction",
-    "GaussNewtonSolverQR",
     "HeightErrorFunction",
     "JointToJointDistanceErrorFunction",
     "JointToJointPositionErrorFunction",
@@ -122,7 +120,6 @@ template_classes = [
     "SkinnedLocatorErrorFunction",
     "SkinnedLocatorTriangleErrorFunction",
     "StateErrorFunction",
-    "TrustRegionQR",
     "VertexNormalErrorFunction",
     "VertexPlaneErrorFunction",
     "VertexPositionErrorFunction",
@@ -196,6 +193,7 @@ structs = [
     "SolverOptions",
     "GaussNewtonSolverOptions",
     "SparseGaussNewtonSolverOptions",
+    "GaussNewtonSolverQROptions",
 ]
 template_classes = [
     "Solver",
@@ -204,6 +202,8 @@ template_classes = [
     "SparseGaussNewtonSolver",
     "GradientDescentSolver",
     "SubsetGaussNewtonSolver",
+    "GaussNewtonSolverQR",
+    "TrustRegionQR",
 ]
 
 [[fwd]]

@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "momentum/character_solver/gauss_newton_solver_qr.h"
+#include "momentum/solver/gauss_newton_solver_qr.h"
 
 #include "momentum/common/profile.h"
 #include "momentum/solver/solver_function.h"
