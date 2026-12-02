@@ -7,13 +7,11 @@
 
 #pragma once
 
-#include <momentum/character/mesh_state.h>
-#include <momentum/character/skeleton_state.h>
 #include <momentum/character_solver/fwd.h>
-#include <momentum/character_solver/skeleton_solver_function.h>
 #include <momentum/math/online_householder_qr.h>
 #include <momentum/math/scratch_matrix.h>
 #include <momentum/solver/solver.h>
+#include <momentum/solver/solver_function.h>
 
 #include <Eigen/Core>
 
@@ -81,10 +79,14 @@ class TrustRegionSubproblem {
 
 } // namespace detail
 
+/// Trust region solver for least-squares problems that factors the Jacobian with an online QR.
+///
+/// Works with any SolverFunctionT that implements the block-wise Jacobian interface; each block is
+/// folded into the QR factorization as it is computed, so the full Jacobian is never stored.
 template <typename T>
 class TrustRegionQRT : public SolverT<T> {
  public:
-  TrustRegionQRT(const SolverOptions& options, SkeletonSolverFunctionT<T>* solverFun);
+  TrustRegionQRT(const SolverOptions& options, SolverFunctionT<T>* solverFun);
 
   [[nodiscard]] std::string_view getName() const override;
 
@@ -123,9 +125,6 @@ class TrustRegionQRT : public SolverT<T> {
   std::vector<Eigen::Index> enabledParameters_;
   OnlineHouseholderQR<T> qrSolver_;
   Eigen::VectorX<T> w_;
-
-  SkeletonStateT<T> skeletonState_;
-  MeshStateT<T> meshState_;
 
   T trustRegionRadius_;
   T maxTrustRegionRadius_ = 10.0;

@@ -7,8 +7,6 @@
 
 #include "momentum/character_solver/trust_region_qr.h"
 
-#include "momentum/character/mesh_state.h"
-#include "momentum/character_solver/skeleton_error_function.h"
 #include "momentum/common/checks.h"
 #include "momentum/common/log.h"
 #include "momentum/common/profile.h"
@@ -238,9 +236,7 @@ template class TrustRegionSubproblem<double>;
 } // namespace detail
 
 template <typename T>
-TrustRegionQRT<T>::TrustRegionQRT(
-    const SolverOptions& options,
-    SkeletonSolverFunctionT<T>* solverFun)
+TrustRegionQRT<T>::TrustRegionQRT(const SolverOptions& options, SolverFunctionT<T>* solverFun)
     : SolverT<T>(options, solverFun), qrSolver_(0) {
   // Set default values from TrustRegionQROptions
   trustRegionRadius_ = TrustRegionQROptions().trustRegionRadius_;
@@ -270,19 +266,12 @@ void TrustRegionQRT<T>::setOptions(const SolverOptions& options) {
 
 template <typename T>
 double TrustRegionQRT<T>::accumulateJacobianQR() {
-  const auto sf = static_cast<SkeletonSolverFunctionT<T>*>(this->solverFunction_);
-
   {
-    MT_PROFILE_EVENT("JtJR - update state");
-    skeletonState_.set(sf->getParameterTransform()->apply(this->parameters_), *sf->getSkeleton());
+    MT_PROFILE_EVENT("TrustRegion - initialize Jacobian");
+    this->solverFunction_->initializeJacobianComputation(this->parameters_);
   }
 
-  if (sf->needsMeshState()) {
-    MT_PROFILE_EVENT("JtJR - update mesh state");
-    meshState_.update(this->parameters_, skeletonState_, sf->getCharacter());
-  }
-
-  const auto nFullParams = gsl::narrow_cast<Eigen::Index>(this->parameters_.size());
+  const auto nFullParams = static_cast<Eigen::Index>(this->parameters_.size());
   enabledParameters_.clear();
   for (Eigen::Index iFullParam = 0; iFullParam < nFullParams; ++iFullParam) {
     if (this->activeParameters_.test(iFullParam)) {
@@ -290,31 +279,36 @@ double TrustRegionQRT<T>::accumulateJacobianQR() {
     }
   }
 
-  this->qrSolver_.reset(gsl::narrow_cast<Eigen::Index>(enabledParameters_.size()));
+  this->qrSolver_.reset(static_cast<Eigen::Index>(enabledParameters_.size()));
 
   double error = 0.0;
-  for (const auto& errorFunction : sf->getErrorFunctions()) {
-    if (errorFunction->getWeight() <= 0) {
+  const size_t numBlocks = this->solverFunction_->getJacobianBlockCount();
+  for (size_t iBlock = 0; iBlock < numBlocks; ++iBlock) {
+    const size_t blockSize = this->solverFunction_->getJacobianBlockSize(iBlock);
+    if (blockSize == 0) {
       continue;
     }
 
-    const auto rows = padToSimdAlignment(errorFunction->getJacobianSize());
+    const auto rows = static_cast<Eigen::Index>(padToSimdAlignment(blockSize));
     jacobian_.resize(rows, nFullParams);
     residual_.resize(rows);
 
-    int usedRows = 0;
-    error += errorFunction->getJacobian(
-        this->parameters_, skeletonState_, meshState_, jacobian_.mat(), residual_.vec(), usedRows);
-    if (usedRows > 0) {
+    size_t usedRows = 0;
+    error += this->solverFunction_->computeJacobianBlock(
+        this->parameters_, iBlock, jacobian_.mat(), residual_.vec(), usedRows);
+    const auto usedRowsIdx = static_cast<Eigen::Index>(usedRows);
+    if (usedRowsIdx > 0) {
       this->qrSolver_.addMutating(
           ColumnIndexedMatrix<Eigen::MatrixX<T>>(
-              jacobian_.mat().topRows(usedRows), enabledParameters_),
-          residual_.vec().head(usedRows));
+              jacobian_.mat().topRows(usedRowsIdx), enabledParameters_),
+          residual_.vec().head(usedRowsIdx));
     }
 
-    jacobian_.clearRows(usedRows);
-    residual_.clearRows(usedRows);
+    jacobian_.clearRows(usedRowsIdx);
+    residual_.clearRows(usedRowsIdx);
   }
+
+  this->solverFunction_->finalizeJacobianComputation();
   return error;
 }
 
