@@ -20,6 +20,7 @@
 #include "momentum/character_solver/model_parameters_error_function.h"
 #include "momentum/character_solver/orientation_error_function.h"
 #include "momentum/character_solver/position_error_function.h"
+#include "momentum/character_solver/skeleton_solver_function.h"
 #include "momentum/character_solver/trust_region_qr.h"
 #include "momentum/math/fmt_eigen.h"
 #include "momentum/math/random.h"
