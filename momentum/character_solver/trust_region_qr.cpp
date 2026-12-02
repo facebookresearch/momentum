@@ -299,20 +299,21 @@ double TrustRegionQRT<T>::accumulateJacobianQR() {
     }
 
     const auto rows = padToSimdAlignment(errorFunction->getJacobianSize());
-    jacobian_.resizeAndSetZero(rows, nFullParams);
-    residual_.resizeAndSetZero(rows);
+    jacobian_.resize(rows, nFullParams);
+    residual_.resize(rows);
 
     int usedRows = 0;
     error += errorFunction->getJacobian(
-        this->parameters_, skeletonState_, meshState_, jacobian_.mat(), residual_.mat(), usedRows);
-    if (usedRows == 0) {
-      continue;
+        this->parameters_, skeletonState_, meshState_, jacobian_.mat(), residual_.vec(), usedRows);
+    if (usedRows > 0) {
+      this->qrSolver_.addMutating(
+          ColumnIndexedMatrix<Eigen::MatrixX<T>>(
+              jacobian_.mat().topRows(usedRows), enabledParameters_),
+          residual_.vec().head(usedRows));
     }
 
-    this->qrSolver_.addMutating(
-        ColumnIndexedMatrix<Eigen::MatrixX<T>>(
-            jacobian_.mat().topRows(usedRows), enabledParameters_),
-        residual_.mat().topRows(usedRows));
+    jacobian_.clearRows(usedRows);
+    residual_.clearRows(usedRows);
   }
   return error;
 }

@@ -88,21 +88,22 @@ void GaussNewtonSolverQRT<T>::doIteration() {
     const auto paddedBlockSize = padToSimdAlignment(blockSize);
     const auto rows = static_cast<Eigen::Index>(paddedBlockSize);
 
-    jacobian_.resizeAndSetZero(rows, nFullParams);
-    residual_.resizeAndSetZero(rows);
+    jacobian_.resize(rows, nFullParams);
+    residual_.resize(rows);
 
     size_t usedRows = 0;
     error_orig += this->solverFunction_->computeJacobianBlock(
-        this->parameters_, blockIdx, jacobian_.mat(), residual_.mat(), usedRows);
+        this->parameters_, blockIdx, jacobian_.mat(), residual_.vec(), usedRows);
 
-    if (usedRows == 0) {
-      continue;
+    if (usedRows > 0) {
+      qrSolver_.addMutating(
+          ColumnIndexedMatrix<Eigen::MatrixX<T>>(
+              jacobian_.mat().topRows(usedRows), enabledParameters),
+          residual_.vec().head(usedRows));
     }
 
-    qrSolver_.addMutating(
-        ColumnIndexedMatrix<Eigen::MatrixX<T>>(
-            jacobian_.mat().topRows(usedRows), enabledParameters),
-        residual_.mat().topRows(usedRows));
+    jacobian_.clearRows(usedRows);
+    residual_.clearRows(usedRows);
   }
 
   // Finalize Jacobian computation

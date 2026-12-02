@@ -8,6 +8,7 @@
 #pragma once
 
 #include <momentum/math/online_householder_qr.h>
+#include <momentum/math/scratch_matrix.h>
 #include <momentum/solver/fwd.h>
 #include <momentum/solver/solver.h>
 
@@ -111,11 +112,11 @@ class GaussNewtonSolverT : public SolverT<T> {
   /// Whether to perform line search during parameter updates
   bool doLineSearch_;
 
-  /// Jacobian matrix storage (uses ResizeableMatrix to avoid reallocations)
-  ResizeableMatrix<T> jacobian_;
+  /// Jacobian storage for one chunk of blocks, kept zero between chunks
+  ScratchMatrix<T> jacobian_;
 
-  /// Residual vector storage (uses ResizeableMatrix to avoid reallocations)
-  ResizeableMatrix<T> residual_;
+  /// Residual storage for one chunk of blocks, kept zero between chunks
+  ScratchMatrix<T> residual_;
 
   /// Target rows per chunk for Jacobian processing
   size_t targetRowsPerChunk_;

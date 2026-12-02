@@ -93,27 +93,26 @@ double SolverFunctionT<T>::getJtJR(const VectorX<T>& parameters, MatrixX<T>& jtj
 
     size_t blockActualRows = 0;
 
-    tJacobian_.resizeAndSetZero(blockSize, numParams);
-    tResidual_.resizeAndSetZero(blockSize);
+    tJacobian_.resize(blockSize, numParams);
+    tResidual_.resize(blockSize);
 
-    auto jacBlock = tJacobian_.mat().block(0, 0, blockSize, numParams);
-    auto resBlock = tResidual_.vec().segment(0, blockSize);
-
-    error += computeJacobianBlock(parameters, i, jacBlock, resBlock, blockActualRows);
+    error +=
+        computeJacobianBlock(parameters, i, tJacobian_.mat(), tResidual_.vec(), blockActualRows);
 
     // Update JtJ and JtR
-    if (blockActualRows == 0) {
-      continue;
+    if (blockActualRows > 0) {
+      const auto JtBlock =
+          tJacobian_.mat().topLeftCorner(blockActualRows, actualParameters_).transpose();
+
+      // Efficiently update JtJ using selfadjointView with rankUpdate
+      jtj.template selfadjointView<Eigen::Lower>().rankUpdate(JtBlock);
+
+      // Update JtR
+      jtr.noalias() += JtBlock * tResidual_.vec().head(blockActualRows);
     }
 
-    const auto JtBlock =
-        tJacobian_.mat().block(0, 0, blockActualRows, actualParameters_).transpose();
-
-    // Efficiently update JtJ using selfadjointView with rankUpdate
-    jtj.template selfadjointView<Eigen::Lower>().rankUpdate(JtBlock);
-
-    // Update JtR
-    jtr.noalias() += JtBlock * tResidual_.vec().segment(0, blockActualRows);
+    tJacobian_.clearRows(blockActualRows);
+    tResidual_.clearRows(blockActualRows);
   }
 
   finalizeJacobianComputation();
