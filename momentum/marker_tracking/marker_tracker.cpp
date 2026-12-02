@@ -19,7 +19,6 @@
 #include "momentum/character_sequence_solver/sequence_solver_function.h"
 #include "momentum/character_solver/collision_error_function.h"
 #include "momentum/character_solver/collision_error_function_stateless.h"
-#include "momentum/character_solver/gauss_newton_solver_qr.h"
 #include "momentum/character_solver/height_error_function.h"
 #include "momentum/character_solver/limit_error_function.h"
 #include "momentum/character_solver/model_parameters_error_function.h"
@@ -36,6 +35,7 @@
 #include "momentum/marker_tracking/tracker_utils.h"
 #include "momentum/math/fmt_eigen.h"
 #include "momentum/math/mesh.h"
+#include "momentum/solver/gauss_newton_solver_qr.h"
 #include "momentum/solver/solver.h"
 
 #include <optional>

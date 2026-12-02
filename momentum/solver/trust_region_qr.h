@@ -7,9 +7,9 @@
 
 #pragma once
 
-#include <momentum/character_solver/fwd.h>
 #include <momentum/math/online_householder_qr.h>
 #include <momentum/math/scratch_matrix.h>
+#include <momentum/solver/fwd.h>
 #include <momentum/solver/solver.h>
 #include <momentum/solver/solver_function.h>
 
