@@ -81,8 +81,9 @@ class TrustRegionSubproblem {
 
 /// Trust region solver for least-squares problems that factors the Jacobian with an online QR.
 ///
-/// Works with any SolverFunctionT that implements the block-wise Jacobian interface; each block is
-/// folded into the QR factorization as it is computed, so the full Jacobian is never stored.
+/// Works with any SolverFunctionT that implements the block-wise Jacobian interface. Blocks are
+/// folded into the QR factorization in chunks of a few hundred rows as they are computed, so the
+/// full Jacobian is never stored.
 template <typename T>
 class TrustRegionQRT : public SolverT<T> {
  public:
