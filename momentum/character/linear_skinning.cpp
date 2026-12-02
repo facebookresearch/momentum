@@ -92,12 +92,8 @@ template <typename T>
     typename DeduceSpanType<const SkinningRows<T>>::type skinningRows,
     size_t vertex,
     BlendedTransform<T>& blended) {
-  // Unused influence slots are zero-filled (see `SkinWeights`); the first zero
-  // weight terminates the active influences for this vertex.
-  // TODO: This break assumes used slots are packed contiguously at the front
-  // (no zero gaps before non-zero entries). `SkinWeights::set` enforces this
-  // for ragged inputs, but other loaders may not — consider documenting the
-  // invariant on `SkinWeights` or replacing the break with a continue.
+  // The nonzero weights of a vertex come first (see `SkinWeights::sortByWeight()`), so the
+  // first zero weight ends the active influences of this vertex.
   const float firstWeight = skin.weight(vertex, 0);
   if (firstWeight == 0.0f) {
     return false;

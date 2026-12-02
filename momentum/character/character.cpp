@@ -597,18 +597,10 @@ SkinWeights Character::remapSkinWeights(
         }
       }
     }
-
-    // Sort influences by weight (descending) so callers that truncate to fewer slots keep the
-    // most significant ones.
-    for (int i = 0; i < gsl::narrow_cast<int>(kMaxSkinJoints); i++) {
-      for (int j = i + 1; j < gsl::narrow_cast<int>(kMaxSkinJoints); j++) {
-        if (result.weight(v, i) < result.weight(v, j)) {
-          std::swap(result.weight(v, i), result.weight(v, j));
-          std::swap(result.index(v, i), result.index(v, j));
-        }
-      }
-    }
   }
+
+  // Merging leaves zero weights between nonzero ones; sorting moves them last.
+  result.sortByWeight();
 
   return result;
 }
