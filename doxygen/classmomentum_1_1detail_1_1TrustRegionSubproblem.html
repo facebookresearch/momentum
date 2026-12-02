@@ -115,7 +115,7 @@ Public Member Functions</h2></td></tr>
 class momentum::detail::TrustRegionSubproblem&lt; T &gt;</div><p>Trust region subproblem for the Gauss-Newton model of a least-squares error r^T*r. </p>
 <p>Given the QR factorization J = Q*R of the Jacobian and y = Q^T*r, the regularized step p(lambda) solves (R^T*R + lambda*I) * p = R^T*y. The constructor reduces R = U*B*V^T with B upper bidiagonal, after which p(lambda) = V*w(lambda) costs O(n) for any lambda; steps are kept in these bidiagonal coordinates w until they are applied. ||p|| = ||w|| since V is orthogonal. </p>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8h_source.html#l00045">45</a> of file <a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8h_source.html#l00044">44</a> of file <a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a9fb25f3fe4d01d064b7146d49656edb4" name="a9fb25f3fe4d01d064b7146d49656edb4"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a9fb25f3fe4d01d064b7146d49656edb4">&#9670;&#160;</a></span>TrustRegionSubproblem()</h2>
@@ -145,7 +145,7 @@ template&lt;typename T&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00101">101</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00099">99</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
 
 <p class="reference">References <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>.</p>
 
@@ -187,11 +187,11 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The regularization lambda. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00175">175</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00173">173</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="trust__region__qr_8cpp_source.html#l00170">solve()</a>.</p>
+<p class="reference">References <a class="el" href="trust__region__qr_8cpp_source.html#l00168">solve()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00343">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00338">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>.</p>
 
 </div>
 </div>
@@ -222,9 +222,9 @@ template&lt;typename T&gt; </div>
 
 <p>Converts a step from bidiagonal coordinates to parameter space, p = V*w. </p>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00221">221</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00219">219</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00343">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00338">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>.</p>
 
 </div>
 </div>
@@ -255,9 +255,9 @@ template&lt;typename T&gt; </div>
 
 <p>Decrease of the model error r^T*r - ||R*p - y||^2 for the step p = V*w. </p>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00212">212</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00210">210</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00343">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00338">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>.</p>
 
 </div>
 </div>
@@ -284,15 +284,15 @@ template&lt;typename T&gt; </div>
 
 <p>Computes w(lambda), the step for regularization lambda &gt;= 0 in bidiagonal coordinates. </p>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00170">170</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00168">168</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00175">findLambda()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00173">findLambda()</a>.</p>
 
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
-<li>character_solver/<a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a></li>
-<li>character_solver/<a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a></li>
+<li>solver/<a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a></li>
+<li>solver/<a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a></li>
 </ul>
 </div><!-- contents -->
 </div><!-- doc-content -->

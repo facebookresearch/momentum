@@ -7,7 +7,6 @@ var classmomentum_1_1SequenceSolverFunctionT =
     [ "addErrorFunction", "classmomentum_1_1SequenceSolverFunctionT.html#afcd2a74a3f45c7db73ecfed40f30b4e4", null ],
     [ "addSequenceErrorFunction", "classmomentum_1_1SequenceSolverFunctionT.html#ad61d25978636004a1abe5def338f2f83", null ],
     [ "computeJacobianBlock", "classmomentum_1_1SequenceSolverFunctionT.html#a0af898ee6f9459da46134f4198202f17", null ],
-    [ "finalizeJacobianComputation", "classmomentum_1_1SequenceSolverFunctionT.html#a54f79b9b4f8d6ed8529f1b1f761ef59d", null ],
     [ "getCharacter", "classmomentum_1_1SequenceSolverFunctionT.html#ac6294f450dea2c3e7a2a7fa52ed4899a", null ],
     [ "getError", "classmomentum_1_1SequenceSolverFunctionT.html#afb27eaba2c667bc772c3846e686ee1ca", null ],
     [ "getErrorFunctions", "classmomentum_1_1SequenceSolverFunctionT.html#a72abf5773ed07b8fb07fdb0a9b35f2ac", null ],

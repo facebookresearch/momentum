@@ -674,139 +674,142 @@ $(function(){initNavTree('gltf__mesh__io_8cpp_source.html','',''); });
 <div class="line"><a id="l00571" name="l00571"></a><span class="lineno">  571</span>            skinWeights-&gt;index.rows());</div>
 <div class="line"><a id="l00572" name="l00572"></a><span class="lineno">  572</span>      }</div>
 <div class="line"><a id="l00573" name="l00573"></a><span class="lineno">  573</span>    }</div>
-<div class="line"><a id="l00574" name="l00574"></a><span class="lineno">  574</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (!unskinnedNodes.empty()) {</div>
-<div class="line"><a id="l00575" name="l00575"></a><span class="lineno">  575</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> nodeId : unskinnedNodes) {</div>
-<div class="line"><a id="l00576" name="l00576"></a><span class="lineno">  576</span>      <span class="comment">// NOLINTBEGIN(facebook-hte-ParameterUncheckedArrayBounds)</span></div>
-<div class="line"><a id="l00577" name="l00577"></a><span class="lineno">  577</span>      <span class="keyword">const</span> <span class="keyword">auto</span>&amp; node = model.nodes[nodeId];</div>
-<div class="line"><a id="l00578" name="l00578"></a><span class="lineno">  578</span>      <span class="keyword">const</span> <span class="keyword">auto</span>&amp; mesh = model.meshes[node.mesh];</div>
-<div class="line"><a id="l00579" name="l00579"></a><span class="lineno">  579</span>      <span class="comment">// NOLINTEND(facebook-hte-ParameterUncheckedArrayBounds)</span></div>
-<div class="line"><a id="l00580" name="l00580"></a><span class="lineno">  580</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; primitive : mesh.primitives) {</div>
-<div class="line"><a id="l00581" name="l00581"></a><span class="lineno">  581</span>        <a class="code hl_function" href="namespacemomentum.html#ae1add95d476229cc7fb475a62dfe8b9d">addMesh</a>(model, primitive, resultMesh);</div>
-<div class="line"><a id="l00582" name="l00582"></a><span class="lineno">  582</span>        <a class="code hl_function" href="namespacemomentum.html#a6f5016b0779b62709b44521e3c951f5c">addBlendShapes</a>(model, primitive, blendShape);</div>
-<div class="line"><a id="l00583" name="l00583"></a><span class="lineno">  583</span>      }</div>
-<div class="line"><a id="l00584" name="l00584"></a><span class="lineno">  584</span>    }</div>
-<div class="line"><a id="l00585" name="l00585"></a><span class="lineno">  585</span>    <span class="keywordflow">return</span> {std::move(resultMesh), <span class="keyword">nullptr</span>, std::move(blendShape)};</div>
-<div class="line"><a id="l00586" name="l00586"></a><span class="lineno">  586</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><a id="l00587" name="l00587"></a><span class="lineno">  587</span>    <span class="keywordflow">return</span> {};</div>
-<div class="line"><a id="l00588" name="l00588"></a><span class="lineno">  588</span>  }</div>
-<div class="line"><a id="l00589" name="l00589"></a><span class="lineno">  589</span>  <span class="keywordflow">return</span> {std::move(resultMesh), std::move(skinWeights), std::move(blendShape)};</div>
-<div class="line"><a id="l00590" name="l00590"></a><span class="lineno">  590</span>}</div>
+<div class="line"><a id="l00574" name="l00574"></a><span class="lineno">  574</span>    <span class="comment">// The glTF format allows a zero weight before a nonzero one, but the skinning code stops at the</span></div>
+<div class="line"><a id="l00575" name="l00575"></a><span class="lineno">  575</span>    <span class="comment">// first zero weight of a vertex. Sorted once here rather than per primitive.</span></div>
+<div class="line"><a id="l00576" name="l00576"></a><span class="lineno">  576</span>    skinWeights-&gt;sortByWeight();</div>
+<div class="line"><a id="l00577" name="l00577"></a><span class="lineno">  577</span>  } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (!unskinnedNodes.empty()) {</div>
+<div class="line"><a id="l00578" name="l00578"></a><span class="lineno">  578</span>    <span class="keywordflow">for</span> (<span class="keyword">auto</span> nodeId : unskinnedNodes) {</div>
+<div class="line"><a id="l00579" name="l00579"></a><span class="lineno">  579</span>      <span class="comment">// NOLINTBEGIN(facebook-hte-ParameterUncheckedArrayBounds)</span></div>
+<div class="line"><a id="l00580" name="l00580"></a><span class="lineno">  580</span>      <span class="keyword">const</span> <span class="keyword">auto</span>&amp; node = model.nodes[nodeId];</div>
+<div class="line"><a id="l00581" name="l00581"></a><span class="lineno">  581</span>      <span class="keyword">const</span> <span class="keyword">auto</span>&amp; mesh = model.meshes[node.mesh];</div>
+<div class="line"><a id="l00582" name="l00582"></a><span class="lineno">  582</span>      <span class="comment">// NOLINTEND(facebook-hte-ParameterUncheckedArrayBounds)</span></div>
+<div class="line"><a id="l00583" name="l00583"></a><span class="lineno">  583</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; primitive : mesh.primitives) {</div>
+<div class="line"><a id="l00584" name="l00584"></a><span class="lineno">  584</span>        <a class="code hl_function" href="namespacemomentum.html#ae1add95d476229cc7fb475a62dfe8b9d">addMesh</a>(model, primitive, resultMesh);</div>
+<div class="line"><a id="l00585" name="l00585"></a><span class="lineno">  585</span>        <a class="code hl_function" href="namespacemomentum.html#a6f5016b0779b62709b44521e3c951f5c">addBlendShapes</a>(model, primitive, blendShape);</div>
+<div class="line"><a id="l00586" name="l00586"></a><span class="lineno">  586</span>      }</div>
+<div class="line"><a id="l00587" name="l00587"></a><span class="lineno">  587</span>    }</div>
+<div class="line"><a id="l00588" name="l00588"></a><span class="lineno">  588</span>    <span class="keywordflow">return</span> {std::move(resultMesh), <span class="keyword">nullptr</span>, std::move(blendShape)};</div>
+<div class="line"><a id="l00589" name="l00589"></a><span class="lineno">  589</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><a id="l00590" name="l00590"></a><span class="lineno">  590</span>    <span class="keywordflow">return</span> {};</div>
+<div class="line"><a id="l00591" name="l00591"></a><span class="lineno">  591</span>  }</div>
+<div class="line"><a id="l00592" name="l00592"></a><span class="lineno">  592</span>  <span class="keywordflow">return</span> {std::move(resultMesh), std::move(skinWeights), std::move(blendShape)};</div>
+<div class="line"><a id="l00593" name="l00593"></a><span class="lineno">  593</span>}</div>
 </div>
-<div class="line"><a id="l00591" name="l00591"></a><span class="lineno">  591</span> </div>
-<div class="line"><a id="l00592" name="l00592"></a><span class="lineno">  592</span><span class="keyword">namespace </span>{</div>
-<div class="line"><a id="l00593" name="l00593"></a><span class="lineno">  593</span> </div>
-<div class="line"><a id="l00594" name="l00594"></a><span class="lineno">  594</span><span class="comment">// Throws where the mesh reader would stop the process on `primitive` (its MT_CHECKs), so that an</span></div>
-<div class="line"><a id="l00595" name="l00595"></a><span class="lineno">  595</span><span class="comment">// object with such a mesh is skipped with a warning (see buildObjectCharacter()): attributes and</span></div>
-<div class="line"><a id="l00596" name="l00596"></a><span class="lineno">  596</span><span class="comment">// morph targets whose element counts differ from the positions, and triangles whose vertex count is</span></div>
-<div class="line"><a id="l00597" name="l00597"></a><span class="lineno">  597</span><span class="comment">// not a multiple of 3. These checks are stricter than the reader&#39;s, which skips attributes it</span></div>
-<div class="line"><a id="l00598" name="l00598"></a><span class="lineno">  598</span><span class="comment">// cannot read.</span></div>
-<div class="line"><a id="l00599" name="l00599"></a><span class="lineno">  599</span><span class="keywordtype">void</span> checkObjectPrimitive(<span class="keyword">const</span> fx::gltf::Document&amp; model, <span class="keyword">const</span> fx::gltf::Primitive&amp; primitive) {</div>
-<div class="line"><a id="l00600" name="l00600"></a><span class="lineno">  600</span>  <span class="keyword">const</span> <span class="keyword">auto</span> countOf = [&amp;](uint32_t id) {</div>
-<div class="line"><a id="l00601" name="l00601"></a><span class="lineno">  601</span>    <a class="code hl_define" href="exception_8h.html#a9b406adb60f122613db3463c42c4d6ec">MT_THROW_IF</a>(</div>
-<div class="line"><a id="l00602" name="l00602"></a><span class="lineno">  602</span>        <span class="keywordtype">id</span> &gt;= model.accessors.size(),</div>
-<div class="line"><a id="l00603" name="l00603"></a><span class="lineno">  603</span>        <span class="stringliteral">&quot;Accessor {} does not exist; the file has {} accessors&quot;</span>,</div>
-<div class="line"><a id="l00604" name="l00604"></a><span class="lineno">  604</span>        <span class="keywordtype">id</span>,</div>
-<div class="line"><a id="l00605" name="l00605"></a><span class="lineno">  605</span>        model.accessors.size());</div>
-<div class="line"><a id="l00606" name="l00606"></a><span class="lineno">  606</span>    <span class="keywordflow">return</span> model.accessors[id].count;</div>
-<div class="line"><a id="l00607" name="l00607"></a><span class="lineno">  607</span>  };</div>
-<div class="line"><a id="l00608" name="l00608"></a><span class="lineno">  608</span>  <span class="keyword">const</span> <span class="keyword">auto</span> position = primitive.attributes.find(<span class="stringliteral">&quot;POSITION&quot;</span>);</div>
-<div class="line"><a id="l00609" name="l00609"></a><span class="lineno">  609</span>  <span class="keywordflow">if</span> (position == primitive.attributes.end()) {</div>
-<div class="line"><a id="l00610" name="l00610"></a><span class="lineno">  610</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><a id="l00611" name="l00611"></a><span class="lineno">  611</span>  }</div>
-<div class="line"><a id="l00612" name="l00612"></a><span class="lineno">  612</span>  <span class="keyword">const</span> uint32_t numPositions = countOf(position-&gt;second);</div>
-<div class="line"><a id="l00613" name="l00613"></a><span class="lineno">  613</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* name : {<span class="stringliteral">&quot;NORMAL&quot;</span>, <span class="stringliteral">&quot;COLOR_0&quot;</span>, <span class="stringliteral">&quot;TEXCOORD_0&quot;</span>}) {</div>
-<div class="line"><a id="l00614" name="l00614"></a><span class="lineno">  614</span>    <span class="keyword">const</span> <span class="keyword">auto</span> attribute = primitive.attributes.find(name);</div>
-<div class="line"><a id="l00615" name="l00615"></a><span class="lineno">  615</span>    <span class="keywordflow">if</span> (attribute == primitive.attributes.end()) {</div>
-<div class="line"><a id="l00616" name="l00616"></a><span class="lineno">  616</span>      <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l00617" name="l00617"></a><span class="lineno">  617</span>    }</div>
-<div class="line"><a id="l00618" name="l00618"></a><span class="lineno">  618</span>    <span class="keyword">const</span> uint32_t count = countOf(attribute-&gt;second);</div>
-<div class="line"><a id="l00619" name="l00619"></a><span class="lineno">  619</span>    <a class="code hl_define" href="exception_8h.html#a9b406adb60f122613db3463c42c4d6ec">MT_THROW_IF</a>(</div>
-<div class="line"><a id="l00620" name="l00620"></a><span class="lineno">  620</span>        count != numPositions,</div>
-<div class="line"><a id="l00621" name="l00621"></a><span class="lineno">  621</span>        <span class="stringliteral">&quot;The {} attribute of a glTF mesh has {} elements for {} positions&quot;</span>,</div>
-<div class="line"><a id="l00622" name="l00622"></a><span class="lineno">  622</span>        name,</div>
-<div class="line"><a id="l00623" name="l00623"></a><span class="lineno">  623</span>        count,</div>
-<div class="line"><a id="l00624" name="l00624"></a><span class="lineno">  624</span>        numPositions);</div>
-<div class="line"><a id="l00625" name="l00625"></a><span class="lineno">  625</span>  }</div>
-<div class="line"><a id="l00626" name="l00626"></a><span class="lineno">  626</span>  <span class="keywordflow">if</span> (primitive.mode == fx::gltf::Primitive::Mode::Triangles) {</div>
-<div class="line"><a id="l00627" name="l00627"></a><span class="lineno">  627</span>    <span class="keyword">const</span> uint32_t numVertices =</div>
-<div class="line"><a id="l00628" name="l00628"></a><span class="lineno">  628</span>        primitive.indices &gt;= 0 ? countOf(<span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(primitive.indices)) : numPositions;</div>
-<div class="line"><a id="l00629" name="l00629"></a><span class="lineno">  629</span>    <a class="code hl_define" href="exception_8h.html#a9b406adb60f122613db3463c42c4d6ec">MT_THROW_IF</a>(</div>
-<div class="line"><a id="l00630" name="l00630"></a><span class="lineno">  630</span>        numVertices % 3 != 0,</div>
-<div class="line"><a id="l00631" name="l00631"></a><span class="lineno">  631</span>        <span class="stringliteral">&quot;A glTF triangle mesh has {} vertices, which is not a multiple of 3&quot;</span>,</div>
-<div class="line"><a id="l00632" name="l00632"></a><span class="lineno">  632</span>        numVertices);</div>
-<div class="line"><a id="l00633" name="l00633"></a><span class="lineno">  633</span>  }</div>
-<div class="line"><a id="l00634" name="l00634"></a><span class="lineno">  634</span>  <span class="keywordflow">if</span> (primitive.targets.empty()) {</div>
-<div class="line"><a id="l00635" name="l00635"></a><span class="lineno">  635</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00594" name="l00594"></a><span class="lineno">  594</span> </div>
+<div class="line"><a id="l00595" name="l00595"></a><span class="lineno">  595</span><span class="keyword">namespace </span>{</div>
+<div class="line"><a id="l00596" name="l00596"></a><span class="lineno">  596</span> </div>
+<div class="line"><a id="l00597" name="l00597"></a><span class="lineno">  597</span><span class="comment">// Throws where the mesh reader would stop the process on `primitive` (its MT_CHECKs), so that an</span></div>
+<div class="line"><a id="l00598" name="l00598"></a><span class="lineno">  598</span><span class="comment">// object with such a mesh is skipped with a warning (see buildObjectCharacter()): attributes and</span></div>
+<div class="line"><a id="l00599" name="l00599"></a><span class="lineno">  599</span><span class="comment">// morph targets whose element counts differ from the positions, and triangles whose vertex count is</span></div>
+<div class="line"><a id="l00600" name="l00600"></a><span class="lineno">  600</span><span class="comment">// not a multiple of 3. These checks are stricter than the reader&#39;s, which skips attributes it</span></div>
+<div class="line"><a id="l00601" name="l00601"></a><span class="lineno">  601</span><span class="comment">// cannot read.</span></div>
+<div class="line"><a id="l00602" name="l00602"></a><span class="lineno">  602</span><span class="keywordtype">void</span> checkObjectPrimitive(<span class="keyword">const</span> fx::gltf::Document&amp; model, <span class="keyword">const</span> fx::gltf::Primitive&amp; primitive) {</div>
+<div class="line"><a id="l00603" name="l00603"></a><span class="lineno">  603</span>  <span class="keyword">const</span> <span class="keyword">auto</span> countOf = [&amp;](uint32_t id) {</div>
+<div class="line"><a id="l00604" name="l00604"></a><span class="lineno">  604</span>    <a class="code hl_define" href="exception_8h.html#a9b406adb60f122613db3463c42c4d6ec">MT_THROW_IF</a>(</div>
+<div class="line"><a id="l00605" name="l00605"></a><span class="lineno">  605</span>        <span class="keywordtype">id</span> &gt;= model.accessors.size(),</div>
+<div class="line"><a id="l00606" name="l00606"></a><span class="lineno">  606</span>        <span class="stringliteral">&quot;Accessor {} does not exist; the file has {} accessors&quot;</span>,</div>
+<div class="line"><a id="l00607" name="l00607"></a><span class="lineno">  607</span>        <span class="keywordtype">id</span>,</div>
+<div class="line"><a id="l00608" name="l00608"></a><span class="lineno">  608</span>        model.accessors.size());</div>
+<div class="line"><a id="l00609" name="l00609"></a><span class="lineno">  609</span>    <span class="keywordflow">return</span> model.accessors[id].count;</div>
+<div class="line"><a id="l00610" name="l00610"></a><span class="lineno">  610</span>  };</div>
+<div class="line"><a id="l00611" name="l00611"></a><span class="lineno">  611</span>  <span class="keyword">const</span> <span class="keyword">auto</span> position = primitive.attributes.find(<span class="stringliteral">&quot;POSITION&quot;</span>);</div>
+<div class="line"><a id="l00612" name="l00612"></a><span class="lineno">  612</span>  <span class="keywordflow">if</span> (position == primitive.attributes.end()) {</div>
+<div class="line"><a id="l00613" name="l00613"></a><span class="lineno">  613</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00614" name="l00614"></a><span class="lineno">  614</span>  }</div>
+<div class="line"><a id="l00615" name="l00615"></a><span class="lineno">  615</span>  <span class="keyword">const</span> uint32_t numPositions = countOf(position-&gt;second);</div>
+<div class="line"><a id="l00616" name="l00616"></a><span class="lineno">  616</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">char</span>* name : {<span class="stringliteral">&quot;NORMAL&quot;</span>, <span class="stringliteral">&quot;COLOR_0&quot;</span>, <span class="stringliteral">&quot;TEXCOORD_0&quot;</span>}) {</div>
+<div class="line"><a id="l00617" name="l00617"></a><span class="lineno">  617</span>    <span class="keyword">const</span> <span class="keyword">auto</span> attribute = primitive.attributes.find(name);</div>
+<div class="line"><a id="l00618" name="l00618"></a><span class="lineno">  618</span>    <span class="keywordflow">if</span> (attribute == primitive.attributes.end()) {</div>
+<div class="line"><a id="l00619" name="l00619"></a><span class="lineno">  619</span>      <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00620" name="l00620"></a><span class="lineno">  620</span>    }</div>
+<div class="line"><a id="l00621" name="l00621"></a><span class="lineno">  621</span>    <span class="keyword">const</span> uint32_t count = countOf(attribute-&gt;second);</div>
+<div class="line"><a id="l00622" name="l00622"></a><span class="lineno">  622</span>    <a class="code hl_define" href="exception_8h.html#a9b406adb60f122613db3463c42c4d6ec">MT_THROW_IF</a>(</div>
+<div class="line"><a id="l00623" name="l00623"></a><span class="lineno">  623</span>        count != numPositions,</div>
+<div class="line"><a id="l00624" name="l00624"></a><span class="lineno">  624</span>        <span class="stringliteral">&quot;The {} attribute of a glTF mesh has {} elements for {} positions&quot;</span>,</div>
+<div class="line"><a id="l00625" name="l00625"></a><span class="lineno">  625</span>        name,</div>
+<div class="line"><a id="l00626" name="l00626"></a><span class="lineno">  626</span>        count,</div>
+<div class="line"><a id="l00627" name="l00627"></a><span class="lineno">  627</span>        numPositions);</div>
+<div class="line"><a id="l00628" name="l00628"></a><span class="lineno">  628</span>  }</div>
+<div class="line"><a id="l00629" name="l00629"></a><span class="lineno">  629</span>  <span class="keywordflow">if</span> (primitive.mode == fx::gltf::Primitive::Mode::Triangles) {</div>
+<div class="line"><a id="l00630" name="l00630"></a><span class="lineno">  630</span>    <span class="keyword">const</span> uint32_t numVertices =</div>
+<div class="line"><a id="l00631" name="l00631"></a><span class="lineno">  631</span>        primitive.indices &gt;= 0 ? countOf(<span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(primitive.indices)) : numPositions;</div>
+<div class="line"><a id="l00632" name="l00632"></a><span class="lineno">  632</span>    <a class="code hl_define" href="exception_8h.html#a9b406adb60f122613db3463c42c4d6ec">MT_THROW_IF</a>(</div>
+<div class="line"><a id="l00633" name="l00633"></a><span class="lineno">  633</span>        numVertices % 3 != 0,</div>
+<div class="line"><a id="l00634" name="l00634"></a><span class="lineno">  634</span>        <span class="stringliteral">&quot;A glTF triangle mesh has {} vertices, which is not a multiple of 3&quot;</span>,</div>
+<div class="line"><a id="l00635" name="l00635"></a><span class="lineno">  635</span>        numVertices);</div>
 <div class="line"><a id="l00636" name="l00636"></a><span class="lineno">  636</span>  }</div>
-<div class="line"><a id="l00637" name="l00637"></a><span class="lineno">  637</span>  <span class="keyword">const</span> <span class="keywordtype">size_t</span> numBasePositions = <a class="code hl_function" href="namespacemomentum.html#a8e9f76f18b80a76e1613f326b99d0d9c">copyAccessorBuffer&lt;Vector3f&gt;</a>(model, position-&gt;second).size();</div>
-<div class="line"><a id="l00638" name="l00638"></a><span class="lineno">  638</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; target : primitive.targets) {</div>
-<div class="line"><a id="l00639" name="l00639"></a><span class="lineno">  639</span>    <span class="keyword">const</span> <span class="keyword">auto</span> targetPosition = target.find(<span class="stringliteral">&quot;POSITION&quot;</span>);</div>
-<div class="line"><a id="l00640" name="l00640"></a><span class="lineno">  640</span>    <span class="keywordflow">if</span> (targetPosition == target.end()) {</div>
-<div class="line"><a id="l00641" name="l00641"></a><span class="lineno">  641</span>      <span class="keywordflow">continue</span>;</div>
-<div class="line"><a id="l00642" name="l00642"></a><span class="lineno">  642</span>    }</div>
-<div class="line"><a id="l00643" name="l00643"></a><span class="lineno">  643</span>    countOf(targetPosition-&gt;second);</div>
-<div class="line"><a id="l00644" name="l00644"></a><span class="lineno">  644</span>    <span class="keyword">const</span> <span class="keywordtype">size_t</span> count = <a class="code hl_function" href="namespacemomentum.html#a8e9f76f18b80a76e1613f326b99d0d9c">copyAccessorBuffer&lt;Vector3f&gt;</a>(model, targetPosition-&gt;second).size();</div>
-<div class="line"><a id="l00645" name="l00645"></a><span class="lineno">  645</span>    <a class="code hl_define" href="exception_8h.html#a9b406adb60f122613db3463c42c4d6ec">MT_THROW_IF</a>(</div>
-<div class="line"><a id="l00646" name="l00646"></a><span class="lineno">  646</span>        count != numBasePositions,</div>
-<div class="line"><a id="l00647" name="l00647"></a><span class="lineno">  647</span>        <span class="stringliteral">&quot;A morph target of a glTF mesh has {} positions for {}&quot;</span>,</div>
-<div class="line"><a id="l00648" name="l00648"></a><span class="lineno">  648</span>        count,</div>
-<div class="line"><a id="l00649" name="l00649"></a><span class="lineno">  649</span>        numBasePositions);</div>
-<div class="line"><a id="l00650" name="l00650"></a><span class="lineno">  650</span>  }</div>
-<div class="line"><a id="l00651" name="l00651"></a><span class="lineno">  651</span>}</div>
-<div class="line"><a id="l00652" name="l00652"></a><span class="lineno">  652</span> </div>
-<div class="line"><a id="l00653" name="l00653"></a><span class="lineno">  653</span>} <span class="comment">// namespace</span></div>
-<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span> </div>
-<div class="foldopen" id="foldopen00655" data-start="{" data-end="}">
-<div class="line"><a id="l00655" name="l00655"></a><span class="lineno"><a class="line" href="namespacemomentum.html#a1815eb1b93e5481a5a5d11516f9527dc">  655</a></span>std::tuple&lt;Mesh_u, SkinWeights_u, BlendShape_u&gt; <a class="code hl_function" href="namespacemomentum.html#a1815eb1b93e5481a5a5d11516f9527dc">loadRigidMeshes</a>(</div>
-<div class="line"><a id="l00656" name="l00656"></a><span class="lineno">  656</span>    <span class="keyword">const</span> fx::gltf::Document&amp; model,</div>
-<div class="line"><a id="l00657" name="l00657"></a><span class="lineno">  657</span>    std::span&lt;const size_t&gt; meshNodes,</div>
-<div class="line"><a id="l00658" name="l00658"></a><span class="lineno">  658</span>    std::span&lt;const size_t&gt; nodeToObjectMap) {</div>
-<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span>  <span class="keyword">auto</span> mesh = std::make_unique&lt;Mesh&gt;();</div>
-<div class="line"><a id="l00660" name="l00660"></a><span class="lineno">  660</span>  <span class="keyword">auto</span> skinWeights = std::make_unique&lt;SkinWeights&gt;();</div>
-<div class="line"><a id="l00661" name="l00661"></a><span class="lineno">  661</span>  <a class="code hl_typedef" href="namespacemomentum.html#a1796636117d23c3bae6d5985503ce232">BlendShape_u</a> blendShape;</div>
-<div class="line"><a id="l00662" name="l00662"></a><span class="lineno">  662</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">size_t</span> nodeId : meshNodes) {</div>
-<div class="line"><a id="l00663" name="l00663"></a><span class="lineno">  663</span>    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; node = model.nodes.at(nodeId);</div>
-<div class="line"><a id="l00664" name="l00664"></a><span class="lineno">  664</span>    <a class="code hl_define" href="exception_8h.html#a9b406adb60f122613db3463c42c4d6ec">MT_THROW_IF</a>(</div>
-<div class="line"><a id="l00665" name="l00665"></a><span class="lineno">  665</span>        nodeId &gt;= nodeToObjectMap.size(),</div>
-<div class="line"><a id="l00666" name="l00666"></a><span class="lineno">  666</span>        <span class="stringliteral">&quot;glTF node {} is not in the node map of {} nodes&quot;</span>,</div>
-<div class="line"><a id="l00667" name="l00667"></a><span class="lineno">  667</span>        nodeId,</div>
-<div class="line"><a id="l00668" name="l00668"></a><span class="lineno">  668</span>        nodeToObjectMap.size());</div>
-<div class="line"><a id="l00669" name="l00669"></a><span class="lineno">  669</span>    <span class="keyword">const</span> <span class="keyword">auto</span> jointId = <span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(nodeToObjectMap[nodeId]);</div>
-<div class="line"><a id="l00670" name="l00670"></a><span class="lineno">  670</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; primitive : model.meshes.at(node.mesh).primitives) {</div>
-<div class="line"><a id="l00671" name="l00671"></a><span class="lineno">  671</span>      checkObjectPrimitive(model, primitive);</div>
-<div class="line"><a id="l00672" name="l00672"></a><span class="lineno">  672</span>      <span class="keyword">const</span> <span class="keyword">auto</span> numVertices = <span class="keyword">static_cast&lt;</span>Eigen::Index<span class="keyword">&gt;</span>(<a class="code hl_function" href="namespacemomentum.html#ae1add95d476229cc7fb475a62dfe8b9d">addMesh</a>(model, primitive, mesh));</div>
-<div class="line"><a id="l00673" name="l00673"></a><span class="lineno">  673</span>      <span class="keyword">const</span> Eigen::Index start = skinWeights-&gt;index.rows();</div>
-<div class="line"><a id="l00674" name="l00674"></a><span class="lineno">  674</span>      skinWeights-&gt;index.conservativeResize(start + numVertices, Eigen::NoChange);</div>
-<div class="line"><a id="l00675" name="l00675"></a><span class="lineno">  675</span>      skinWeights-&gt;weight.conservativeResize(start + numVertices, Eigen::NoChange);</div>
-<div class="line"><a id="l00676" name="l00676"></a><span class="lineno">  676</span>      skinWeights-&gt;index.bottomRows(numVertices).setZero();</div>
-<div class="line"><a id="l00677" name="l00677"></a><span class="lineno">  677</span>      skinWeights-&gt;weight.bottomRows(numVertices).setZero();</div>
-<div class="line"><a id="l00678" name="l00678"></a><span class="lineno">  678</span>      skinWeights-&gt;index.bottomRows(numVertices).col(0).setConstant(jointId);</div>
-<div class="line"><a id="l00679" name="l00679"></a><span class="lineno">  679</span>      skinWeights-&gt;weight.bottomRows(numVertices).col(0).setOnes();</div>
-<div class="line"><a id="l00680" name="l00680"></a><span class="lineno">  680</span>      <a class="code hl_function" href="namespacemomentum.html#a6f5016b0779b62709b44521e3c951f5c">addBlendShapes</a>(model, primitive, blendShape);</div>
-<div class="line"><a id="l00681" name="l00681"></a><span class="lineno">  681</span>    }</div>
-<div class="line"><a id="l00682" name="l00682"></a><span class="lineno">  682</span>  }</div>
-<div class="line"><a id="l00683" name="l00683"></a><span class="lineno">  683</span>  <span class="keywordflow">return</span> {std::move(mesh), std::move(skinWeights), std::move(blendShape)};</div>
-<div class="line"><a id="l00684" name="l00684"></a><span class="lineno">  684</span>}</div>
+<div class="line"><a id="l00637" name="l00637"></a><span class="lineno">  637</span>  <span class="keywordflow">if</span> (primitive.targets.empty()) {</div>
+<div class="line"><a id="l00638" name="l00638"></a><span class="lineno">  638</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><a id="l00639" name="l00639"></a><span class="lineno">  639</span>  }</div>
+<div class="line"><a id="l00640" name="l00640"></a><span class="lineno">  640</span>  <span class="keyword">const</span> <span class="keywordtype">size_t</span> numBasePositions = <a class="code hl_function" href="namespacemomentum.html#a8e9f76f18b80a76e1613f326b99d0d9c">copyAccessorBuffer&lt;Vector3f&gt;</a>(model, position-&gt;second).size();</div>
+<div class="line"><a id="l00641" name="l00641"></a><span class="lineno">  641</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; target : primitive.targets) {</div>
+<div class="line"><a id="l00642" name="l00642"></a><span class="lineno">  642</span>    <span class="keyword">const</span> <span class="keyword">auto</span> targetPosition = target.find(<span class="stringliteral">&quot;POSITION&quot;</span>);</div>
+<div class="line"><a id="l00643" name="l00643"></a><span class="lineno">  643</span>    <span class="keywordflow">if</span> (targetPosition == target.end()) {</div>
+<div class="line"><a id="l00644" name="l00644"></a><span class="lineno">  644</span>      <span class="keywordflow">continue</span>;</div>
+<div class="line"><a id="l00645" name="l00645"></a><span class="lineno">  645</span>    }</div>
+<div class="line"><a id="l00646" name="l00646"></a><span class="lineno">  646</span>    countOf(targetPosition-&gt;second);</div>
+<div class="line"><a id="l00647" name="l00647"></a><span class="lineno">  647</span>    <span class="keyword">const</span> <span class="keywordtype">size_t</span> count = <a class="code hl_function" href="namespacemomentum.html#a8e9f76f18b80a76e1613f326b99d0d9c">copyAccessorBuffer&lt;Vector3f&gt;</a>(model, targetPosition-&gt;second).size();</div>
+<div class="line"><a id="l00648" name="l00648"></a><span class="lineno">  648</span>    <a class="code hl_define" href="exception_8h.html#a9b406adb60f122613db3463c42c4d6ec">MT_THROW_IF</a>(</div>
+<div class="line"><a id="l00649" name="l00649"></a><span class="lineno">  649</span>        count != numBasePositions,</div>
+<div class="line"><a id="l00650" name="l00650"></a><span class="lineno">  650</span>        <span class="stringliteral">&quot;A morph target of a glTF mesh has {} positions for {}&quot;</span>,</div>
+<div class="line"><a id="l00651" name="l00651"></a><span class="lineno">  651</span>        count,</div>
+<div class="line"><a id="l00652" name="l00652"></a><span class="lineno">  652</span>        numBasePositions);</div>
+<div class="line"><a id="l00653" name="l00653"></a><span class="lineno">  653</span>  }</div>
+<div class="line"><a id="l00654" name="l00654"></a><span class="lineno">  654</span>}</div>
+<div class="line"><a id="l00655" name="l00655"></a><span class="lineno">  655</span> </div>
+<div class="line"><a id="l00656" name="l00656"></a><span class="lineno">  656</span>} <span class="comment">// namespace</span></div>
+<div class="line"><a id="l00657" name="l00657"></a><span class="lineno">  657</span> </div>
+<div class="foldopen" id="foldopen00658" data-start="{" data-end="}">
+<div class="line"><a id="l00658" name="l00658"></a><span class="lineno"><a class="line" href="namespacemomentum.html#a1815eb1b93e5481a5a5d11516f9527dc">  658</a></span>std::tuple&lt;Mesh_u, SkinWeights_u, BlendShape_u&gt; <a class="code hl_function" href="namespacemomentum.html#a1815eb1b93e5481a5a5d11516f9527dc">loadRigidMeshes</a>(</div>
+<div class="line"><a id="l00659" name="l00659"></a><span class="lineno">  659</span>    <span class="keyword">const</span> fx::gltf::Document&amp; model,</div>
+<div class="line"><a id="l00660" name="l00660"></a><span class="lineno">  660</span>    std::span&lt;const size_t&gt; meshNodes,</div>
+<div class="line"><a id="l00661" name="l00661"></a><span class="lineno">  661</span>    std::span&lt;const size_t&gt; nodeToObjectMap) {</div>
+<div class="line"><a id="l00662" name="l00662"></a><span class="lineno">  662</span>  <span class="keyword">auto</span> mesh = std::make_unique&lt;Mesh&gt;();</div>
+<div class="line"><a id="l00663" name="l00663"></a><span class="lineno">  663</span>  <span class="keyword">auto</span> skinWeights = std::make_unique&lt;SkinWeights&gt;();</div>
+<div class="line"><a id="l00664" name="l00664"></a><span class="lineno">  664</span>  <a class="code hl_typedef" href="namespacemomentum.html#a1796636117d23c3bae6d5985503ce232">BlendShape_u</a> blendShape;</div>
+<div class="line"><a id="l00665" name="l00665"></a><span class="lineno">  665</span>  <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keywordtype">size_t</span> nodeId : meshNodes) {</div>
+<div class="line"><a id="l00666" name="l00666"></a><span class="lineno">  666</span>    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; node = model.nodes.at(nodeId);</div>
+<div class="line"><a id="l00667" name="l00667"></a><span class="lineno">  667</span>    <a class="code hl_define" href="exception_8h.html#a9b406adb60f122613db3463c42c4d6ec">MT_THROW_IF</a>(</div>
+<div class="line"><a id="l00668" name="l00668"></a><span class="lineno">  668</span>        nodeId &gt;= nodeToObjectMap.size(),</div>
+<div class="line"><a id="l00669" name="l00669"></a><span class="lineno">  669</span>        <span class="stringliteral">&quot;glTF node {} is not in the node map of {} nodes&quot;</span>,</div>
+<div class="line"><a id="l00670" name="l00670"></a><span class="lineno">  670</span>        nodeId,</div>
+<div class="line"><a id="l00671" name="l00671"></a><span class="lineno">  671</span>        nodeToObjectMap.size());</div>
+<div class="line"><a id="l00672" name="l00672"></a><span class="lineno">  672</span>    <span class="keyword">const</span> <span class="keyword">auto</span> jointId = <span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(nodeToObjectMap[nodeId]);</div>
+<div class="line"><a id="l00673" name="l00673"></a><span class="lineno">  673</span>    <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; primitive : model.meshes.at(node.mesh).primitives) {</div>
+<div class="line"><a id="l00674" name="l00674"></a><span class="lineno">  674</span>      checkObjectPrimitive(model, primitive);</div>
+<div class="line"><a id="l00675" name="l00675"></a><span class="lineno">  675</span>      <span class="keyword">const</span> <span class="keyword">auto</span> numVertices = <span class="keyword">static_cast&lt;</span>Eigen::Index<span class="keyword">&gt;</span>(<a class="code hl_function" href="namespacemomentum.html#ae1add95d476229cc7fb475a62dfe8b9d">addMesh</a>(model, primitive, mesh));</div>
+<div class="line"><a id="l00676" name="l00676"></a><span class="lineno">  676</span>      <span class="keyword">const</span> Eigen::Index start = skinWeights-&gt;index.rows();</div>
+<div class="line"><a id="l00677" name="l00677"></a><span class="lineno">  677</span>      skinWeights-&gt;index.conservativeResize(start + numVertices, Eigen::NoChange);</div>
+<div class="line"><a id="l00678" name="l00678"></a><span class="lineno">  678</span>      skinWeights-&gt;weight.conservativeResize(start + numVertices, Eigen::NoChange);</div>
+<div class="line"><a id="l00679" name="l00679"></a><span class="lineno">  679</span>      skinWeights-&gt;index.bottomRows(numVertices).setZero();</div>
+<div class="line"><a id="l00680" name="l00680"></a><span class="lineno">  680</span>      skinWeights-&gt;weight.bottomRows(numVertices).setZero();</div>
+<div class="line"><a id="l00681" name="l00681"></a><span class="lineno">  681</span>      skinWeights-&gt;index.bottomRows(numVertices).col(0).setConstant(jointId);</div>
+<div class="line"><a id="l00682" name="l00682"></a><span class="lineno">  682</span>      skinWeights-&gt;weight.bottomRows(numVertices).col(0).setOnes();</div>
+<div class="line"><a id="l00683" name="l00683"></a><span class="lineno">  683</span>      <a class="code hl_function" href="namespacemomentum.html#a6f5016b0779b62709b44521e3c951f5c">addBlendShapes</a>(model, primitive, blendShape);</div>
+<div class="line"><a id="l00684" name="l00684"></a><span class="lineno">  684</span>    }</div>
+<div class="line"><a id="l00685" name="l00685"></a><span class="lineno">  685</span>  }</div>
+<div class="line"><a id="l00686" name="l00686"></a><span class="lineno">  686</span>  <span class="keywordflow">return</span> {std::move(mesh), std::move(skinWeights), std::move(blendShape)};</div>
+<div class="line"><a id="l00687" name="l00687"></a><span class="lineno">  687</span>}</div>
 </div>
-<div class="line"><a id="l00685" name="l00685"></a><span class="lineno">  685</span> </div>
-<div class="foldopen" id="foldopen00686" data-start="{" data-end="}">
-<div class="line"><a id="l00686" name="l00686"></a><span class="lineno"><a class="line" href="namespacemomentum.html#a480103abc1663ae84136031c0e524fbe">  686</a></span><a class="code hl_typedef" href="namespacemomentum.html#a711de142bba8c91dc9b3d44c5f0dc859">SkinWeights_u</a> <a class="code hl_function" href="namespacemomentum.html#a480103abc1663ae84136031c0e524fbe">bindMeshToJoint</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="namespacemomentum.html#a41bac31ede4b2ec2415c6bbbdacdaf50">Mesh_u</a>&amp; mesh, <span class="keywordtype">size_t</span> jointId) {</div>
-<div class="line"><a id="l00687" name="l00687"></a><span class="lineno">  687</span>  <span class="keyword">auto</span> skinWeights = std::make_unique&lt;SkinWeights&gt;();</div>
-<div class="line"><a id="l00688" name="l00688"></a><span class="lineno">  688</span>  <span class="keyword">const</span> <span class="keyword">auto</span> kNumVertices = mesh-&gt;vertices.size();</div>
-<div class="line"><a id="l00689" name="l00689"></a><span class="lineno">  689</span>  skinWeights-&gt;index.conservativeResize(kNumVertices, Eigen::NoChange);</div>
-<div class="line"><a id="l00690" name="l00690"></a><span class="lineno">  690</span>  skinWeights-&gt;weight.conservativeResize(kNumVertices, Eigen::NoChange);</div>
-<div class="line"><a id="l00691" name="l00691"></a><span class="lineno">  691</span>  skinWeights-&gt;index.bottomRows(kNumVertices).setZero();</div>
-<div class="line"><a id="l00692" name="l00692"></a><span class="lineno">  692</span>  skinWeights-&gt;weight.bottomRows(kNumVertices).setZero();</div>
-<div class="line"><a id="l00693" name="l00693"></a><span class="lineno">  693</span>  <span class="keywordflow">for</span> (<span class="keyword">auto</span> vertId = 0; vertId &lt; kNumVertices; vertId++) {</div>
-<div class="line"><a id="l00694" name="l00694"></a><span class="lineno">  694</span>    skinWeights-&gt;index(vertId, 0) = <span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(jointId);</div>
-<div class="line"><a id="l00695" name="l00695"></a><span class="lineno">  695</span>    skinWeights-&gt;weight(vertId, 0) = 1.0f;</div>
-<div class="line"><a id="l00696" name="l00696"></a><span class="lineno">  696</span>  }</div>
-<div class="line"><a id="l00697" name="l00697"></a><span class="lineno">  697</span> </div>
-<div class="line"><a id="l00698" name="l00698"></a><span class="lineno">  698</span>  <span class="keywordflow">return</span> skinWeights;</div>
-<div class="line"><a id="l00699" name="l00699"></a><span class="lineno">  699</span>}</div>
-</div>
+<div class="line"><a id="l00688" name="l00688"></a><span class="lineno">  688</span> </div>
+<div class="foldopen" id="foldopen00689" data-start="{" data-end="}">
+<div class="line"><a id="l00689" name="l00689"></a><span class="lineno"><a class="line" href="namespacemomentum.html#a480103abc1663ae84136031c0e524fbe">  689</a></span><a class="code hl_typedef" href="namespacemomentum.html#a711de142bba8c91dc9b3d44c5f0dc859">SkinWeights_u</a> <a class="code hl_function" href="namespacemomentum.html#a480103abc1663ae84136031c0e524fbe">bindMeshToJoint</a>(<span class="keyword">const</span> <a class="code hl_typedef" href="namespacemomentum.html#a41bac31ede4b2ec2415c6bbbdacdaf50">Mesh_u</a>&amp; mesh, <span class="keywordtype">size_t</span> jointId) {</div>
+<div class="line"><a id="l00690" name="l00690"></a><span class="lineno">  690</span>  <span class="keyword">auto</span> skinWeights = std::make_unique&lt;SkinWeights&gt;();</div>
+<div class="line"><a id="l00691" name="l00691"></a><span class="lineno">  691</span>  <span class="keyword">const</span> <span class="keyword">auto</span> kNumVertices = mesh-&gt;vertices.size();</div>
+<div class="line"><a id="l00692" name="l00692"></a><span class="lineno">  692</span>  skinWeights-&gt;index.conservativeResize(kNumVertices, Eigen::NoChange);</div>
+<div class="line"><a id="l00693" name="l00693"></a><span class="lineno">  693</span>  skinWeights-&gt;weight.conservativeResize(kNumVertices, Eigen::NoChange);</div>
+<div class="line"><a id="l00694" name="l00694"></a><span class="lineno">  694</span>  skinWeights-&gt;index.bottomRows(kNumVertices).setZero();</div>
+<div class="line"><a id="l00695" name="l00695"></a><span class="lineno">  695</span>  skinWeights-&gt;weight.bottomRows(kNumVertices).setZero();</div>
+<div class="line"><a id="l00696" name="l00696"></a><span class="lineno">  696</span>  <span class="keywordflow">for</span> (<span class="keyword">auto</span> vertId = 0; vertId &lt; kNumVertices; vertId++) {</div>
+<div class="line"><a id="l00697" name="l00697"></a><span class="lineno">  697</span>    skinWeights-&gt;index(vertId, 0) = <span class="keyword">static_cast&lt;</span>uint32_t<span class="keyword">&gt;</span>(jointId);</div>
+<div class="line"><a id="l00698" name="l00698"></a><span class="lineno">  698</span>    skinWeights-&gt;weight(vertId, 0) = 1.0f;</div>
+<div class="line"><a id="l00699" name="l00699"></a><span class="lineno">  699</span>  }</div>
 <div class="line"><a id="l00700" name="l00700"></a><span class="lineno">  700</span> </div>
-<div class="line"><a id="l00701" name="l00701"></a><span class="lineno">  701</span>} <span class="comment">// namespace momentum</span></div>
+<div class="line"><a id="l00701" name="l00701"></a><span class="lineno">  701</span>  <span class="keywordflow">return</span> skinWeights;</div>
+<div class="line"><a id="l00702" name="l00702"></a><span class="lineno">  702</span>}</div>
+</div>
+<div class="line"><a id="l00703" name="l00703"></a><span class="lineno">  703</span> </div>
+<div class="line"><a id="l00704" name="l00704"></a><span class="lineno">  704</span>} <span class="comment">// namespace momentum</span></div>
 <div class="ttc" id="aaccessor__utils_8h_html"><div class="ttname"><a href="accessor__utils_8h.html">accessor_utils.h</a></div></div>
 <div class="ttc" id="achecks_8h_html"><div class="ttname"><a href="checks_8h.html">checks.h</a></div></div>
 <div class="ttc" id="achecks_8h_html_ad864080ec7d619a1d96851a0de141aab"><div class="ttname"><a href="checks_8h.html#ad864080ec7d619a1d96851a0de141aab">MT_CHECK</a></div><div class="ttdeci">#define MT_CHECK(condition,...)</div><div class="ttdoc">Runtime check macros with two interchangeable backends:</div><div class="ttdef"><b>Definition</b> <a href="checks_8h_source.html#l00036">checks.h:36</a></div></div>
@@ -822,10 +825,10 @@ $(function(){initNavTree('gltf__mesh__io_8cpp_source.html','',''); });
 <div class="ttc" id="anamespacemomentum_1_1detail_html_aef056d4942fc8853a5f0a3a9cd91adf7"><div class="ttname"><a href="namespacemomentum_1_1detail.html#aef056d4942fc8853a5f0a3a9cd91adf7">momentum::detail::normalizedComponent</a></div><div class="ttdeci">float normalizedComponent(float value, fx::gltf::Accessor::ComponentType componentType)</div><div class="ttdoc">The value in [-1, 1] or [0, 1] that the glTF format gives a normalized integer component.</div><div class="ttdef"><b>Definition</b> <a href="accessor__utils_8h_source.html#l00137">accessor_utils.h:137</a></div></div>
 <div class="ttc" id="anamespacemomentum_html"><div class="ttname"><a href="namespacemomentum.html">momentum</a></div><div class="ttdef"><b>Definition</b> <a href="aligned_8h_source.html#l00015">aligned.h:15</a></div></div>
 <div class="ttc" id="anamespacemomentum_html_a1796636117d23c3bae6d5985503ce232"><div class="ttname"><a href="namespacemomentum.html#a1796636117d23c3bae6d5985503ce232">momentum::BlendShape_u</a></div><div class="ttdeci">::std::unique_ptr&lt; BlendShape &gt; BlendShape_u</div><div class="ttdef"><b>Definition</b> <a href="character_2fwd_8h_source.html#l00021">fwd.h:21</a></div></div>
-<div class="ttc" id="anamespacemomentum_html_a1815eb1b93e5481a5a5d11516f9527dc"><div class="ttname"><a href="namespacemomentum.html#a1815eb1b93e5481a5a5d11516f9527dc">momentum::loadRigidMeshes</a></div><div class="ttdeci">std::tuple&lt; Mesh_u, SkinWeights_u, BlendShape_u &gt; loadRigidMeshes(const fx::gltf::Document &amp;model, std::span&lt; const size_t &gt; meshNodes, std::span&lt; const size_t &gt; nodeToObjectMap)</div><div class="ttdoc">Load the meshes of nodes without a skin, each bound rigidly to the joint of its node.</div><div class="ttdef"><b>Definition</b> <a href="#l00655">gltf_mesh_io.cpp:655</a></div></div>
+<div class="ttc" id="anamespacemomentum_html_a1815eb1b93e5481a5a5d11516f9527dc"><div class="ttname"><a href="namespacemomentum.html#a1815eb1b93e5481a5a5d11516f9527dc">momentum::loadRigidMeshes</a></div><div class="ttdeci">std::tuple&lt; Mesh_u, SkinWeights_u, BlendShape_u &gt; loadRigidMeshes(const fx::gltf::Document &amp;model, std::span&lt; const size_t &gt; meshNodes, std::span&lt; const size_t &gt; nodeToObjectMap)</div><div class="ttdoc">Load the meshes of nodes without a skin, each bound rigidly to the joint of its node.</div><div class="ttdef"><b>Definition</b> <a href="#l00658">gltf_mesh_io.cpp:658</a></div></div>
 <div class="ttc" id="anamespacemomentum_html_a41bac31ede4b2ec2415c6bbbdacdaf50"><div class="ttname"><a href="namespacemomentum.html#a41bac31ede4b2ec2415c6bbbdacdaf50">momentum::Mesh_u</a></div><div class="ttdeci">::std::unique_ptr&lt; Mesh &gt; Mesh_u</div><div class="ttdef"><b>Definition</b> <a href="math_2fwd_8h_source.html#l00024">fwd.h:24</a></div></div>
 <div class="ttc" id="anamespacemomentum_html_a475752732fda5b25f9bef69c9653fdff"><div class="ttname"><a href="namespacemomentum.html#a475752732fda5b25f9bef69c9653fdff">momentum::addSkinWeights</a></div><div class="ttdeci">void addSkinWeights(const fx::gltf::Document &amp;model, const fx::gltf::Skin &amp;skin, const fx::gltf::Primitive &amp;primitive, const std::vector&lt; size_t &gt; &amp;nodeToObjectMap, const size_t kNumVertices, SkinWeights_u &amp;skinWeights)</div><div class="ttdoc">Add skin weights from a glTF primitive.</div><div class="ttdef"><b>Definition</b> <a href="#l00449">gltf_mesh_io.cpp:449</a></div></div>
-<div class="ttc" id="anamespacemomentum_html_a480103abc1663ae84136031c0e524fbe"><div class="ttname"><a href="namespacemomentum.html#a480103abc1663ae84136031c0e524fbe">momentum::bindMeshToJoint</a></div><div class="ttdeci">SkinWeights_u bindMeshToJoint(const Mesh_u &amp;mesh, size_t jointId)</div><div class="ttdoc">Bind a mesh to a single joint.</div><div class="ttdef"><b>Definition</b> <a href="#l00686">gltf_mesh_io.cpp:686</a></div></div>
+<div class="ttc" id="anamespacemomentum_html_a480103abc1663ae84136031c0e524fbe"><div class="ttname"><a href="namespacemomentum.html#a480103abc1663ae84136031c0e524fbe">momentum::bindMeshToJoint</a></div><div class="ttdeci">SkinWeights_u bindMeshToJoint(const Mesh_u &amp;mesh, size_t jointId)</div><div class="ttdoc">Bind a mesh to a single joint.</div><div class="ttdef"><b>Definition</b> <a href="#l00689">gltf_mesh_io.cpp:689</a></div></div>
 <div class="ttc" id="anamespacemomentum_html_a662507d90801d201dd6192f5fa99f42a"><div class="ttname"><a href="namespacemomentum.html#a662507d90801d201dd6192f5fa99f42a">momentum::Mesh</a></div><div class="ttdeci">MeshT&lt; float &gt; Mesh</div><div class="ttdef"><b>Definition</b> <a href="math_2fwd_8h_source.html#l00020">fwd.h:20</a></div></div>
 <div class="ttc" id="anamespacemomentum_html_a6715b5f08d940a8078cef87b2615cafc"><div class="ttname"><a href="namespacemomentum.html#a6715b5f08d940a8078cef87b2615cafc">momentum::copyAlignedAccessorBuffer</a></div><div class="ttdeci">std::vector&lt; T &gt; copyAlignedAccessorBuffer(const fx::gltf::Document &amp;model, int32_t id)</div><div class="ttdoc">Read the elements of accessor id as values of type T, as copyAccessorBuffer() does,...</div><div class="ttdef"><b>Definition</b> <a href="accessor__utils_8h_source.html#l00450">accessor_utils.h:450</a></div></div>
 <div class="ttc" id="anamespacemomentum_html_a6f5016b0779b62709b44521e3c951f5c"><div class="ttname"><a href="namespacemomentum.html#a6f5016b0779b62709b44521e3c951f5c">momentum::addBlendShapes</a></div><div class="ttdeci">size_t addBlendShapes(const fx::gltf::Document &amp;model, const fx::gltf::Primitive &amp;primitive, BlendShape_u &amp;blendShape)</div><div class="ttdoc">Add blend shapes from a glTF primitive.</div><div class="ttdef"><b>Definition</b> <a href="#l00306">gltf_mesh_io.cpp:306</a></div></div>

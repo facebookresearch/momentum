@@ -119,7 +119,7 @@ class momentum::ColumnIndexedMatrix&lt; MatrixType &gt;</div><p>View over a matr
 <p>When constructed with a <span class="tt">colIndices</span> span, accessing column <code>i</code> of this view returns the underlying matrix's column <code>colIndices</code>[i]. This lets callers run QR on a column subset without copying the matrix. When constructed without indices, this is a thin pass-through to the wrapped <a class="el" href="namespaceEigen.html">Eigen</a> reference.</p>
 <dl class="section note"><dt>Note</dt><dd>Holds an <span class="tt">Eigen::Ref</span> and a non-owning <span class="tt"><a class="el" href="namespacemomentum.html#ac6fd5c9bb7384ad88c338a40b8206158" title="Span type alias using gsl::span (C++17 fallback).">span</a></span> — the underlying matrix and index buffer must outlive this view. The view is mutable: mutations through <span class="tt"><a class="el" href="#a75d3829625352d35fb133daa6fad9844">col()</a></span> write back into the wrapped matrix. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00038">38</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00037">37</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="ace66ea271ffd3bf4552b99289f934470" name="ace66ea271ffd3bf4552b99289f934470"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ace66ea271ffd3bf4552b99289f934470">&#9670;&#160;</a></span>VectorType</h2>
@@ -135,7 +135,7 @@ template&lt;typename MatrixType&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00040">40</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00039">39</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>
@@ -165,7 +165,7 @@ template&lt;typename MatrixType&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00042">42</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00041">41</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>
@@ -198,7 +198,7 @@ template&lt;typename MatrixType&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00044">44</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00043">43</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 <p class="reference">References <a class="el" href="online__householder__qr_8cpp_source.html#l00148">momentum::validateColumnIndices()</a>.</p>
 
@@ -230,7 +230,7 @@ template&lt;typename MatrixType&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00051">51</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00050">50</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00644">momentum::OnlineBandedHouseholderQR&lt; T &gt;::addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00257">momentum::OnlineBlockHouseholderQR&lt; T &gt;::addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00171">momentum::OnlineHouseholderQR&lt; T &gt;::addMutating()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00579">momentum::OnlineBandedHouseholderQR&lt; T &gt;::zeroBandedPart()</a>.</p>
 
@@ -261,7 +261,7 @@ template&lt;typename MatrixType&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00063">63</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00062">62</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00644">momentum::OnlineBandedHouseholderQR&lt; T &gt;::addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00257">momentum::OnlineBlockHouseholderQR&lt; T &gt;::addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00171">momentum::OnlineHouseholderQR&lt; T &gt;::addMutating()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00579">momentum::OnlineBandedHouseholderQR&lt; T &gt;::zeroBandedPart()</a>.</p>
 
@@ -292,7 +292,7 @@ template&lt;typename MatrixType&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00071">71</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00070">70</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>
@@ -321,7 +321,7 @@ template&lt;typename MatrixType&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00059">59</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00058">58</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00644">momentum::OnlineBandedHouseholderQR&lt; T &gt;::addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00257">momentum::OnlineBlockHouseholderQR&lt; T &gt;::addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00171">momentum::OnlineHouseholderQR&lt; T &gt;::addMutating()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00579">momentum::OnlineBandedHouseholderQR&lt; T &gt;::zeroBandedPart()</a>.</p>
 
@@ -361,7 +361,7 @@ template&lt;typename MatrixType&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacemomentum.html#aa4a231a9a76771b5b9e8682ce5d144d0" title="Column vector alias (an Nx1 Eigen matrix).">Vector</a> with <span class="tt"><a class="el" href="#a82dd1455c29ca45f40cd467c8385716a">cols()</a></span> entries; entry <code>i</code> equals <span class="tt">view.col(i).dot(b)</span>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00078">78</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00077">77</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>

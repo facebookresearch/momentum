@@ -154,9 +154,9 @@ Protected Attributes</h2></td></tr>
 <tr class="memdesc:a94714d7b39cd57846cfe7f9cc19c7625"><td class="mdescLeft">&#160;</td><td class="mdescRight">Total number of parameters in the optimization problem.  <br /></td></tr>
 <tr class="memitem:a6dce4ef63d088f4eabd17b11d57d01be" id="r_a6dce4ef63d088f4eabd17b11d57d01be"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6dce4ef63d088f4eabd17b11d57d01be">actualParameters_</a> {}</td></tr>
 <tr class="memdesc:a6dce4ef63d088f4eabd17b11d57d01be"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of parameters currently enabled for optimization.  <br /></td></tr>
-<tr class="memitem:adcdb81b8ab3d755f35220ff9c297fc73" id="r_adcdb81b8ab3d755f35220ff9c297fc73"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmomentum_1_1ResizeableMatrix.html">ResizeableMatrix</a>&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adcdb81b8ab3d755f35220ff9c297fc73">tJacobian_</a></td></tr>
-<tr class="memdesc:adcdb81b8ab3d755f35220ff9c297fc73"><td class="mdescLeft">&#160;</td><td class="mdescRight">Pre-allocated temporary storage for block-wise JtJ computation.  <br /></td></tr>
-<tr class="memitem:a70a7bf51c96f716a40b916c6eae59b52" id="r_a70a7bf51c96f716a40b916c6eae59b52"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmomentum_1_1ResizeableMatrix.html">ResizeableMatrix</a>&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a70a7bf51c96f716a40b916c6eae59b52">tResidual_</a></td></tr>
+<tr class="memitem:a909c915455e93fc5c3d0c371333c69e4" id="r_a909c915455e93fc5c3d0c371333c69e4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a909c915455e93fc5c3d0c371333c69e4">tJacobian_</a></td></tr>
+<tr class="memdesc:a909c915455e93fc5c3d0c371333c69e4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable storage for block-wise JtJ computation, kept zero between blocks.  <br /></td></tr>
+<tr class="memitem:a30c4ae9d05b000a65f8b075447256ddc" id="r_a30c4ae9d05b000a65f8b075447256ddc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a30c4ae9d05b000a65f8b075447256ddc">tResidual_</a></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T&gt;<br />
@@ -282,9 +282,9 @@ template&lt;typename T&gt; </div>
 <p>Optional cleanup after all Jacobian blocks have been computed. </p>
 <p>Called after all blocks have been processed. Default implementation does nothing. </p>
 
-<p>Reimplemented in <a class="el" href="classmomentum_1_1MultiposeSolverFunctionT.html#a664640ce8105f079e9b45d3a1d7f2f5d">momentum::MultiposeSolverFunctionT&lt; T &gt;</a>, <a class="el" href="classmomentum_1_1MultiposeSolverFunctionT.html#a664640ce8105f079e9b45d3a1d7f2f5d">momentum::MultiposeSolverFunctionT&lt; double &gt;</a>, <a class="el" href="classmomentum_1_1MultiposeSolverFunctionT.html#a664640ce8105f079e9b45d3a1d7f2f5d">momentum::MultiposeSolverFunctionT&lt; float &gt;</a>, <a class="el" href="classmomentum_1_1SequenceSolverFunctionT.html#a54f79b9b4f8d6ed8529f1b1f761ef59d">momentum::SequenceSolverFunctionT&lt; T &gt;</a>, <a class="el" href="classmomentum_1_1SequenceSolverFunctionT.html#a54f79b9b4f8d6ed8529f1b1f761ef59d">momentum::SequenceSolverFunctionT&lt; double &gt;</a>, <a class="el" href="classmomentum_1_1SequenceSolverFunctionT.html#a54f79b9b4f8d6ed8529f1b1f761ef59d">momentum::SequenceSolverFunctionT&lt; float &gt;</a>, <a class="el" href="classmomentum_1_1SkeletonSolverFunctionT.html#aa9f5a32874b11bdbee054d50422705fa">momentum::SkeletonSolverFunctionT&lt; T &gt;</a>, <a class="el" href="classmomentum_1_1SkeletonSolverFunctionT.html#aa9f5a32874b11bdbee054d50422705fa">momentum::SkeletonSolverFunctionT&lt; double &gt;</a>, and <a class="el" href="classmomentum_1_1SkeletonSolverFunctionT.html#aa9f5a32874b11bdbee054d50422705fa">momentum::SkeletonSolverFunctionT&lt; float &gt;</a>.</p>
+<p>Reimplemented in <a class="el" href="classmomentum_1_1MultiposeSolverFunctionT.html#a664640ce8105f079e9b45d3a1d7f2f5d">momentum::MultiposeSolverFunctionT&lt; T &gt;</a>, <a class="el" href="classmomentum_1_1MultiposeSolverFunctionT.html#a664640ce8105f079e9b45d3a1d7f2f5d">momentum::MultiposeSolverFunctionT&lt; double &gt;</a>, <a class="el" href="classmomentum_1_1MultiposeSolverFunctionT.html#a664640ce8105f079e9b45d3a1d7f2f5d">momentum::MultiposeSolverFunctionT&lt; float &gt;</a>, <a class="el" href="classmomentum_1_1SkeletonSolverFunctionT.html#aa9f5a32874b11bdbee054d50422705fa">momentum::SkeletonSolverFunctionT&lt; T &gt;</a>, <a class="el" href="classmomentum_1_1SkeletonSolverFunctionT.html#aa9f5a32874b11bdbee054d50422705fa">momentum::SkeletonSolverFunctionT&lt; double &gt;</a>, and <a class="el" href="classmomentum_1_1SkeletonSolverFunctionT.html#aa9f5a32874b11bdbee054d50422705fa">momentum::SkeletonSolverFunctionT&lt; float &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00170">170</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00169">169</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="solver__function_8cpp_source.html#l00022">getJacobian()</a>, and <a class="el" href="solver__function_8cpp_source.html#l00074">getJtJR()</a>.</p>
 
@@ -317,7 +317,7 @@ template&lt;typename T&gt; </div>
 
 <p>Returns the number of parameters currently enabled for optimization. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00154">154</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00153">153</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
 
 <p class="reference">References <a class="el" href="solver__function_8h_source.html#l00185">actualParameters_</a>.</p>
 
@@ -489,7 +489,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00022">22</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="#a5095f8478207ef1b92de69e22c583141">computeJacobianBlock()</a>, <a class="el" href="solver__function_8cpp_source.html#l00170">finalizeJacobianComputation()</a>, <a class="el" href="#ab0560e343c466e6a740765f5d57a87fd">getJacobianBlockCount()</a>, <a class="el" href="#afe80061c521fec526def775c3481fd9b">getJacobianBlockSize()</a>, <a class="el" href="#a84aa68fadfbcaa68d9c2603fbd45ae98">initializeJacobianComputation()</a>, and <a class="el" href="solver__function_8h_source.html#l00027">momentum::padToSimdAlignment()</a>.</p>
+<p class="reference">References <a class="el" href="#a5095f8478207ef1b92de69e22c583141">computeJacobianBlock()</a>, <a class="el" href="solver__function_8cpp_source.html#l00169">finalizeJacobianComputation()</a>, <a class="el" href="#ab0560e343c466e6a740765f5d57a87fd">getJacobianBlockCount()</a>, <a class="el" href="#afe80061c521fec526def775c3481fd9b">getJacobianBlockSize()</a>, <a class="el" href="#a84aa68fadfbcaa68d9c2603fbd45ae98">initializeJacobianComputation()</a>, and <a class="el" href="solver__function_8h_source.html#l00027">momentum::padToSimdAlignment()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="fully__differentiable__body__ik_8cpp_source.html#l00112">momentum::d_modelParams_d_inputs()</a>.</p>
 
@@ -616,9 +616,9 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00074">74</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="solver__function_8h_source.html#l00185">actualParameters_</a>, <a class="el" href="#a5095f8478207ef1b92de69e22c583141">computeJacobianBlock()</a>, <a class="el" href="solver__function_8cpp_source.html#l00170">finalizeJacobianComputation()</a>, <a class="el" href="#ab0560e343c466e6a740765f5d57a87fd">getJacobianBlockCount()</a>, <a class="el" href="#afe80061c521fec526def775c3481fd9b">getJacobianBlockSize()</a>, <a class="el" href="#a84aa68fadfbcaa68d9c2603fbd45ae98">initializeJacobianComputation()</a>, <a class="el" href="solver__function_8h_source.html#l00027">momentum::padToSimdAlignment()</a>, <a class="el" href="solver__function_8h_source.html#l00190">tJacobian_</a>, and <a class="el" href="solver__function_8h_source.html#l00191">tResidual_</a>.</p>
+<p class="reference">References <a class="el" href="solver__function_8h_source.html#l00185">actualParameters_</a>, <a class="el" href="#a5095f8478207ef1b92de69e22c583141">computeJacobianBlock()</a>, <a class="el" href="solver__function_8cpp_source.html#l00169">finalizeJacobianComputation()</a>, <a class="el" href="#ab0560e343c466e6a740765f5d57a87fd">getJacobianBlockCount()</a>, <a class="el" href="#afe80061c521fec526def775c3481fd9b">getJacobianBlockSize()</a>, <a class="el" href="#a84aa68fadfbcaa68d9c2603fbd45ae98">initializeJacobianComputation()</a>, <a class="el" href="solver__function_8h_source.html#l00027">momentum::padToSimdAlignment()</a>, <a class="el" href="solver__function_8h_source.html#l00188">tJacobian_</a>, and <a class="el" href="solver__function_8h_source.html#l00189">tResidual_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="solver__function_8cpp_source.html#l00137">getSolverDerivatives()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="solver__function_8cpp_source.html#l00136">getSolverDerivatives()</a>.</p>
 
 </div>
 </div>
@@ -667,7 +667,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Objective function value </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00124">124</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00123">123</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
 
 </div>
 </div>
@@ -698,7 +698,7 @@ template&lt;typename T&gt; </div>
 
 <p>Returns the total number of parameters in the optimization problem. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00149">149</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00148">148</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
 
 <p class="reference">References <a class="el" href="solver__function_8h_source.html#l00180">numParameters_</a>.</p>
 
@@ -749,7 +749,7 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Objective function value </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00137">137</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00136">136</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
 
 <p class="reference">References <a class="el" href="solver__function_8cpp_source.html#l00074">getJtJR()</a>.</p>
 
@@ -827,7 +827,7 @@ template&lt;typename T&gt; </div>
 
 <p>Reimplemented in <a class="el" href="classmomentum_1_1MultiposeSolverFunctionT.html#a91e52676b24b51b0667b830332b9f307">momentum::MultiposeSolverFunctionT&lt; T &gt;</a>, <a class="el" href="classmomentum_1_1MultiposeSolverFunctionT.html#a91e52676b24b51b0667b830332b9f307">momentum::MultiposeSolverFunctionT&lt; double &gt;</a>, <a class="el" href="classmomentum_1_1MultiposeSolverFunctionT.html#a91e52676b24b51b0667b830332b9f307">momentum::MultiposeSolverFunctionT&lt; float &gt;</a>, <a class="el" href="classmomentum_1_1SequenceSolverFunctionT.html#a949d1314dd090f79d17b53dc128c1883">momentum::SequenceSolverFunctionT&lt; T &gt;</a>, <a class="el" href="classmomentum_1_1SequenceSolverFunctionT.html#a949d1314dd090f79d17b53dc128c1883">momentum::SequenceSolverFunctionT&lt; double &gt;</a>, <a class="el" href="classmomentum_1_1SequenceSolverFunctionT.html#a949d1314dd090f79d17b53dc128c1883">momentum::SequenceSolverFunctionT&lt; float &gt;</a>, <a class="el" href="classmomentum_1_1SkeletonSolverFunctionT.html#ab743f448d9c241064f7b797345d890ac">momentum::SkeletonSolverFunctionT&lt; T &gt;</a>, <a class="el" href="classmomentum_1_1SkeletonSolverFunctionT.html#ab743f448d9c241064f7b797345d890ac">momentum::SkeletonSolverFunctionT&lt; double &gt;</a>, and <a class="el" href="classmomentum_1_1SkeletonSolverFunctionT.html#ab743f448d9c241064f7b797345d890ac">momentum::SkeletonSolverFunctionT&lt; float &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00146">146</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00145">145</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
 
 </div>
 </div>
@@ -875,7 +875,7 @@ template&lt;typename T&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00159">159</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver__function_8cpp_source.html#l00158">158</a> of file <a class="el" href="solver__function_8cpp_source.html">solver_function.cpp</a>.</p>
 
 </div>
 </div>
@@ -947,7 +947,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver__function_8h_source.html#l00185">185</a> of file <a class="el" href="solver__function_8h_source.html">solver_function.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="solver__function_8cpp_source.html#l00154">getActualParameters()</a>, <a class="el" href="solver__function_8cpp_source.html#l00074">getJtJR()</a>, <a class="el" href="skeleton__solver__function_8cpp_source.html#l00115">momentum::SkeletonSolverFunctionT&lt; T &gt;::getSolverDerivatives()</a>, <a class="el" href="multipose__solver__function_8cpp_source.html#l00020">momentum::MultiposeSolverFunctionT&lt; T &gt;::MultiposeSolverFunctionT()</a>, <a class="el" href="multipose__solver__function_8cpp_source.html#l00060">momentum::MultiposeSolverFunctionT&lt; T &gt;::setEnabledParameters()</a>, <a class="el" href="skeleton__solver__function_8cpp_source.html#l00045">momentum::SkeletonSolverFunctionT&lt; T &gt;::setEnabledParameters()</a>, and <a class="el" href="skeleton__solver__function_8cpp_source.html#l00025">momentum::SkeletonSolverFunctionT&lt; T &gt;::SkeletonSolverFunctionT()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="solver__function_8cpp_source.html#l00153">getActualParameters()</a>, <a class="el" href="solver__function_8cpp_source.html#l00074">getJtJR()</a>, <a class="el" href="skeleton__solver__function_8cpp_source.html#l00115">momentum::SkeletonSolverFunctionT&lt; T &gt;::getSolverDerivatives()</a>, <a class="el" href="multipose__solver__function_8cpp_source.html#l00020">momentum::MultiposeSolverFunctionT&lt; T &gt;::MultiposeSolverFunctionT()</a>, <a class="el" href="multipose__solver__function_8cpp_source.html#l00060">momentum::MultiposeSolverFunctionT&lt; T &gt;::setEnabledParameters()</a>, <a class="el" href="skeleton__solver__function_8cpp_source.html#l00045">momentum::SkeletonSolverFunctionT&lt; T &gt;::setEnabledParameters()</a>, and <a class="el" href="skeleton__solver__function_8cpp_source.html#l00025">momentum::SkeletonSolverFunctionT&lt; T &gt;::SkeletonSolverFunctionT()</a>.</p>
 
 </div>
 </div>
@@ -977,12 +977,12 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver__function_8h_source.html#l00180">180</a> of file <a class="el" href="solver__function_8h_source.html">solver_function.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="multipose__solver__function_8cpp_source.html#l00105">momentum::MultiposeSolverFunctionT&lt; T &gt;::getJoinedParameterVector()</a>, <a class="el" href="sequence__solver__function_8cpp_source.html#l00120">momentum::SequenceSolverFunctionT&lt; T &gt;::getJoinedParameterVectorFromFrameParameters()</a>, <a class="el" href="solver__function_8cpp_source.html#l00149">getNumParameters()</a>, <a class="el" href="multipose__solver__function_8cpp_source.html#l00020">momentum::MultiposeSolverFunctionT&lt; T &gt;::MultiposeSolverFunctionT()</a>, <a class="el" href="skeleton__solver__function_8cpp_source.html#l00045">momentum::SkeletonSolverFunctionT&lt; T &gt;::setEnabledParameters()</a>, and <a class="el" href="skeleton__solver__function_8cpp_source.html#l00025">momentum::SkeletonSolverFunctionT&lt; T &gt;::SkeletonSolverFunctionT()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="multipose__solver__function_8cpp_source.html#l00105">momentum::MultiposeSolverFunctionT&lt; T &gt;::getJoinedParameterVector()</a>, <a class="el" href="sequence__solver__function_8cpp_source.html#l00120">momentum::SequenceSolverFunctionT&lt; T &gt;::getJoinedParameterVectorFromFrameParameters()</a>, <a class="el" href="solver__function_8cpp_source.html#l00148">getNumParameters()</a>, <a class="el" href="multipose__solver__function_8cpp_source.html#l00020">momentum::MultiposeSolverFunctionT&lt; T &gt;::MultiposeSolverFunctionT()</a>, <a class="el" href="skeleton__solver__function_8cpp_source.html#l00045">momentum::SkeletonSolverFunctionT&lt; T &gt;::setEnabledParameters()</a>, and <a class="el" href="skeleton__solver__function_8cpp_source.html#l00025">momentum::SkeletonSolverFunctionT&lt; T &gt;::SkeletonSolverFunctionT()</a>.</p>
 
 </div>
 </div>
-<a id="adcdb81b8ab3d755f35220ff9c297fc73" name="adcdb81b8ab3d755f35220ff9c297fc73"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adcdb81b8ab3d755f35220ff9c297fc73">&#9670;&#160;</a></span>tJacobian_</h2>
+<a id="a909c915455e93fc5c3d0c371333c69e4" name="a909c915455e93fc5c3d0c371333c69e4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a909c915455e93fc5c3d0c371333c69e4">&#9670;&#160;</a></span>tJacobian_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -993,7 +993,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classmomentum_1_1ResizeableMatrix.html">ResizeableMatrix</a>&lt;T&gt; <a class="el" href="classmomentum_1_1SolverFunctionT.html">momentum::SolverFunctionT</a>&lt; T &gt;::tJacobian_</td>
+          <td class="memname"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt;T&gt; <a class="el" href="classmomentum_1_1SolverFunctionT.html">momentum::SolverFunctionT</a>&lt; T &gt;::tJacobian_</td>
         </tr>
       </table>
   </td>
@@ -1003,17 +1003,16 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Pre-allocated temporary storage for block-wise JtJ computation. </p>
-<p>Uses <a class="el" href="classmomentum_1_1ResizeableMatrix.html" title="A dense column-major matrix whose underlying storage capacity grows monotonically and is reused acros...">ResizeableMatrix</a> to avoid reallocations when size fluctuates </p>
+<p>Reusable storage for block-wise JtJ computation, kept zero between blocks. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver__function_8h_source.html#l00190">190</a> of file <a class="el" href="solver__function_8h_source.html">solver_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver__function_8h_source.html#l00188">188</a> of file <a class="el" href="solver__function_8h_source.html">solver_function.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="solver__function_8cpp_source.html#l00074">getJtJR()</a>.</p>
 
 </div>
 </div>
-<a id="a70a7bf51c96f716a40b916c6eae59b52" name="a70a7bf51c96f716a40b916c6eae59b52"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a70a7bf51c96f716a40b916c6eae59b52">&#9670;&#160;</a></span>tResidual_</h2>
+<a id="a30c4ae9d05b000a65f8b075447256ddc" name="a30c4ae9d05b000a65f8b075447256ddc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30c4ae9d05b000a65f8b075447256ddc">&#9670;&#160;</a></span>tResidual_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1024,7 +1023,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="classmomentum_1_1ResizeableMatrix.html">ResizeableMatrix</a>&lt;T&gt; <a class="el" href="classmomentum_1_1SolverFunctionT.html">momentum::SolverFunctionT</a>&lt; T &gt;::tResidual_</td>
+          <td class="memname"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt;T&gt; <a class="el" href="classmomentum_1_1SolverFunctionT.html">momentum::SolverFunctionT</a>&lt; T &gt;::tResidual_</td>
         </tr>
       </table>
   </td>
@@ -1034,7 +1033,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver__function_8h_source.html#l00191">191</a> of file <a class="el" href="solver__function_8h_source.html">solver_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver__function_8h_source.html#l00189">189</a> of file <a class="el" href="solver__function_8h_source.html">solver_function.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="solver__function_8cpp_source.html#l00074">getJtJR()</a>.</p>
 

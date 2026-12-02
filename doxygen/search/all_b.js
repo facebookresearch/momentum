@@ -1,6 +1,6 @@
 var searchData=
 [
-  ['kalignment_0',['kAlignment',['../classmomentum_1_1ResizeableMatrix.html#ababf2c1c21f4f645f06e974b19d003cc',1,'momentum::ResizeableMatrix']]],
+  ['kalignment_0',['kAlignment',['../classmomentum_1_1ScratchMatrix.html#a9252ca5c45698b436bc44c2b36ff786e',1,'momentum::ScratchMatrix']]],
   ['kallframes_1',['kAllFrames',['../namespacemomentum.html#a2b47b8c684f633c3d64046a9d456d00e',1,'momentum']]],
   ['kcauchy_2',['kCauchy',['../classmomentum_1_1GeneralizedLossT.html#a266d4dafb5030fdaf150baa40b5a0489',1,'momentum::GeneralizedLossT']]],
   ['kcollisionweight_3',['kCollisionWeight',['../classmomentum_1_1CollisionErrorFunctionT.html#a4ac0af72ca533eae70d5639de40d555a',1,'momentum::CollisionErrorFunctionT::kCollisionWeight'],['../classmomentum_1_1CollisionErrorFunctionStatelessT.html#a9a7fba5838fdb6a04b9eecc8a446be83',1,'momentum::CollisionErrorFunctionStatelessT::kCollisionWeight'],['../classmomentum_1_1PlaneCollisionErrorFunctionT.html#ab3fd0271ea60fc9af2cf3562f3357797',1,'momentum::PlaneCollisionErrorFunctionT::kCollisionWeight']]],

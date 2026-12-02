@@ -46,7 +46,7 @@ var searchData=
   ['triangulate_43',['triangulate',['../namespacemomentum.html#aa7598274bca20ed8c4e65a0f6a2901c2',1,'momentum']]],
   ['trim_44',['trim',['../namespacemomentum.html#a1b06073550742d4ffb0e68c403825722',1,'momentum::trim(const StringType &amp;text, const char *whiteChars=&quot; \\t&quot;)'],['../namespacemomentum.html#afba1aa748c54330e30a7027696eb0505',1,'momentum::trim(const std::string &amp;text, const char *whiteChars)'],['../namespacemomentum.html#a34f7aacc1cd853d890f03c1656ce8399',1,'momentum::trim(const std::string_view &amp;text, const char *whiteChars)'],['../namespacemomentum.html#a3861ba67bd9896ed1e15620408eceba7',1,'momentum::trim(const char *text, const char *whiteChars=&quot; \\t&quot;)']]],
   ['trustregionqroptions_45',['TrustRegionQROptions',['../structmomentum_1_1TrustRegionQROptions.html#ae071c7bc96ed6e437322002c3535a1b8',1,'momentum::TrustRegionQROptions::TrustRegionQROptions()=default'],['../structmomentum_1_1TrustRegionQROptions.html#a4ce3a0ce9aed78e64bda79ff99b2cd5a',1,'momentum::TrustRegionQROptions::TrustRegionQROptions(const SolverOptions &amp;baseOptions)']]],
-  ['trustregionqrt_46',['TrustRegionQRT',['../classmomentum_1_1TrustRegionQRT.html#abd34b4bafb4f60868cee02c7bf759e0d',1,'momentum::TrustRegionQRT']]],
+  ['trustregionqrt_46',['TrustRegionQRT',['../classmomentum_1_1TrustRegionQRT.html#ae13f5368279b4b21062bebadce9a7366',1,'momentum::TrustRegionQRT']]],
   ['trustregionsubproblem_47',['TrustRegionSubproblem',['../classmomentum_1_1detail_1_1TrustRegionSubproblem.html#a9fb25f3fe4d01d064b7146d49656edb4',1,'momentum::detail::TrustRegionSubproblem']]],
   ['twopi_48',['twopi',['../namespacemomentum.html#ad04627e7b435d62a5fd5f4a8e9854264',1,'momentum']]]
 ];
