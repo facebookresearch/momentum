@@ -13,11 +13,11 @@
 #include <momentum/character_sequence_solver/sequence_error_function.h>
 #include <momentum/character_sequence_solver/sequence_solver.h>
 #include <momentum/character_sequence_solver/sequence_solver_function.h>
-#include <momentum/character_solver/gauss_newton_solver_qr.h>
 #include <momentum/character_solver/skeleton_error_function.h>
 #include <momentum/character_solver/skeleton_solver_function.h>
 #include <momentum/character_solver/transform_pose.h>
 #include <momentum/solver/gauss_newton_solver.h>
+#include <momentum/solver/gauss_newton_solver_qr.h>
 #include <momentum/solver/subset_gauss_newton_solver.h>
 
 #include <dispenso/parallel_for.h> // @manual

@@ -5,7 +5,7 @@
  * LICENSE file in the root directory of this source tree.
  */
 
-#include "momentum/character_solver/trust_region_qr.h"
+#include "momentum/solver/trust_region_qr.h"
 
 #include "momentum/common/checks.h"
 #include "momentum/common/log.h"
