@@ -120,6 +120,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a77f1a582b84ffb5ed9bb6af14ca22384" id="r_a77f1a582b84ffb5ed9bb6af14ca22384"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a77f1a582b84ffb5ed9bb6af14ca22384">getError</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState) final</td></tr>
 <tr class="memitem:af8fc5e425d8e7b554d21c2424b647e7a" id="r_af8fc5e425d8e7b554d21c2424b647e7a"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af8fc5e425d8e7b554d21c2424b647e7a">getGradient</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; gradient) override</td></tr>
 <tr class="memitem:a68d8803cb86fa9499405fafc9f4c0029" id="r_a68d8803cb86fa9499405fafc9f4c0029"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68d8803cb86fa9499405fafc9f4c0029">getJacobian</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt; jacobian, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; residual, int &amp;usedRows) override</td></tr>
+<tr class="memdesc:a68d8803cb86fa9499405fafc9f4c0029"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the residual and its Jacobian with respect to the model parameters.  <br /></td></tr>
 <tr class="memitem:a1b490f28c40bcbcfa034e93dfbfb2dc9" id="r_a1b490f28c40bcbcfa034e93dfbfb2dc9"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b490f28c40bcbcfa034e93dfbfb2dc9">getJacobianSize</a> () const final</td></tr>
 <tr class="memitem:a5b32e5c440df954b136c1ad22e11e13d" id="r_a5b32e5c440df954b136c1ad22e11e13d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5b32e5c440df954b136c1ad22e11e13d">addConstraint</a> (const <a class="el" href="#ade56baf39fc3359d9a421c3c8f24fc9b">ConstraintType</a> &amp;constraint)</td></tr>
 <tr class="memdesc:a5b32e5c440df954b136c1ad22e11e13d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds a center of mass constraint.  <br /></td></tr>
@@ -240,7 +241,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="center__of__mass__error__function_8cpp_source.html#l00094">94</a> of file <a class="el" href="center__of__mass__error__function_8cpp_source.html">center_of_mass_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="skeleton__error__function_8h_source.html#l00147">momentum::SkeletonErrorFunctionT&lt; T &gt;::activeJointParams_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00148">momentum::SkeletonErrorFunctionT&lt; T &gt;::enabledParameters_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00021">momentum::SkeletonErrorFunctionT&lt; T &gt;::SkeletonErrorFunctionT()</a>.</p>
+<p class="reference">References <a class="el" href="skeleton__error__function_8h_source.html#l00157">momentum::SkeletonErrorFunctionT&lt; T &gt;::activeJointParams_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00158">momentum::SkeletonErrorFunctionT&lt; T &gt;::enabledParameters_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00021">momentum::SkeletonErrorFunctionT&lt; T &gt;::SkeletonErrorFunctionT()</a>.</p>
 
 </div>
 </div>
@@ -299,7 +300,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="center__of__mass__error__function_8cpp_source.html#l00105">105</a> of file <a class="el" href="center__of__mass__error__function_8cpp_source.html">center_of_mass_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="center__of__mass__error__function_8h_source.html#l00043">momentum::CenterOfMassConstraintT&lt; T &gt;::jointIndices</a>, <a class="el" href="center__of__mass__error__function_8h_source.html#l00046">momentum::CenterOfMassConstraintT&lt; T &gt;::masses</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="center__of__mass__error__function_8h_source.html#l00053">momentum::CenterOfMassConstraintT&lt; T &gt;::offsets</a>, <a class="el" href="center__of__mass__error__function_8h_source.html#l00068">momentum::CenterOfMassConstraintT&lt; T &gt;::projectionD</a>, <a class="el" href="center__of__mass__error__function_8h_source.html#l00065">momentum::CenterOfMassConstraintT&lt; T &gt;::projectionNormal</a>, <a class="el" href="center__of__mass__error__function_8h_source.html#l00062">momentum::CenterOfMassConstraintT&lt; T &gt;::projectToPlane</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00144">momentum::SkeletonErrorFunctionT&lt; T &gt;::skeleton_</a>, and <a class="el" href="center__of__mass__error__function_8cpp_source.html#l00085">momentum::CenterOfMassConstraintT&lt; T &gt;::totalMass()</a>.</p>
+<p class="reference">References <a class="el" href="center__of__mass__error__function_8h_source.html#l00043">momentum::CenterOfMassConstraintT&lt; T &gt;::jointIndices</a>, <a class="el" href="center__of__mass__error__function_8h_source.html#l00046">momentum::CenterOfMassConstraintT&lt; T &gt;::masses</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="center__of__mass__error__function_8h_source.html#l00053">momentum::CenterOfMassConstraintT&lt; T &gt;::offsets</a>, <a class="el" href="center__of__mass__error__function_8h_source.html#l00068">momentum::CenterOfMassConstraintT&lt; T &gt;::projectionD</a>, <a class="el" href="center__of__mass__error__function_8h_source.html#l00065">momentum::CenterOfMassConstraintT&lt; T &gt;::projectionNormal</a>, <a class="el" href="center__of__mass__error__function_8h_source.html#l00062">momentum::CenterOfMassConstraintT&lt; T &gt;::projectToPlane</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00154">momentum::SkeletonErrorFunctionT&lt; T &gt;::skeleton_</a>, and <a class="el" href="center__of__mass__error__function_8cpp_source.html#l00085">momentum::CenterOfMassConstraintT&lt; T &gt;::totalMass()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="center__of__mass__error__function_8cpp_source.html#l00137">setConstraints()</a>.</p>
 
@@ -397,7 +398,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="center__of__mass__error__function_8cpp_source.html#l00162">162</a> of file <a class="el" href="center__of__mass__error__function_8cpp_source.html">center_of_mass_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="skeleton__state_8h_source.html#l00050">momentum::SkeletonStateT&lt; T &gt;::jointState</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="skeleton__state_8h_source.html#l00050">momentum::SkeletonStateT&lt; T &gt;::jointState</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -444,7 +445,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="center__of__mass__error__function_8cpp_source.html#l00182">182</a> of file <a class="el" href="center__of__mass__error__function_8cpp_source.html">center_of_mass_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="skeleton__state_8h_source.html#l00050">momentum::SkeletonStateT&lt; T &gt;::jointState</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00145">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="skeleton__state_8h_source.html#l00050">momentum::SkeletonStateT&lt; T &gt;::jointState</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00155">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -462,27 +463,27 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="memname">double <a class="el" href="classmomentum_1_1CenterOfMassErrorFunctionT.html">momentum::CenterOfMassErrorFunctionT</a>&lt; T &gt;::getJacobian </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>params</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>meshState</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>jacobian</em></span>, </td>
+          <td class="paramtype">Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>residual</em></span>, </td>
+          <td class="paramtype">Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -497,11 +498,21 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
+<p>Computes the residual and its Jacobian with respect to the model parameters. </p>
+<p>The caller passes a zero-initialized <code class="param">jacobian</code> and <code class="param">residual</code> with at least <a class="el" href="#a1b490f28c40bcbcfa034e93dfbfb2dc9">getJacobianSize()</a> rows; implementations add their entries without clearing them first. Implementations write only the first <code class="param">usedRows</code> rows, so a caller may place the next block directly after them.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">usedRows</td><td>Set to the number of leading rows the residual occupies, at most <a class="el" href="#a1b490f28c40bcbcfa034e93dfbfb2dc9">getJacobianSize()</a> and independent of the size of the block passed in. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The error, matching <a class="el" href="#a77f1a582b84ffb5ed9bb6af14ca22384">getError()</a>. </dd></dl>
+
 <p>Reimplemented from <a class="el" href="classmomentum_1_1SkeletonErrorFunctionT.html#a68eb5c4782e23bc8e92ec7701947d6cf">momentum::SkeletonErrorFunctionT&lt; T &gt;</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="center__of__mass__error__function_8cpp_source.html#l00258">258</a> of file <a class="el" href="center__of__mass__error__function_8cpp_source.html">center_of_mass_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="skeleton__state_8h_source.html#l00050">momentum::SkeletonStateT&lt; T &gt;::jointState</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="skeleton__state_8h_source.html#l00050">momentum::SkeletonStateT&lt; T &gt;::jointState</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>

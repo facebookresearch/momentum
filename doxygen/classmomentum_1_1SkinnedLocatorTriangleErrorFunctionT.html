@@ -119,6 +119,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1a519263f3034713b8f000c91c8a55a1" id="r_a1a519263f3034713b8f000c91c8a55a1"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1a519263f3034713b8f000c91c8a55a1">getError</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;modelParameters, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState) final</td></tr>
 <tr class="memitem:a0149fbc78eadf75f112fadcb3a590de9" id="r_a0149fbc78eadf75f112fadcb3a590de9"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0149fbc78eadf75f112fadcb3a590de9">getGradient</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;modelParameters, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; gradient) final</td></tr>
 <tr class="memitem:a1022ec12af55091e9343a1e3f684722d" id="r_a1022ec12af55091e9343a1e3f684722d"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1022ec12af55091e9343a1e3f684722d">getJacobian</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;modelParameters, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt; jacobian, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; residual, int &amp;usedRows) final</td></tr>
+<tr class="memdesc:a1022ec12af55091e9343a1e3f684722d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the residual and its Jacobian with respect to the model parameters.  <br /></td></tr>
 <tr class="memitem:a9a3e5aff26a83148a61cf838960d6cd2" id="r_a9a3e5aff26a83148a61cf838960d6cd2"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a3e5aff26a83148a61cf838960d6cd2">getJacobianSize</a> () const final</td></tr>
 <tr class="memitem:a9ee6cee8f39ec91feaaff7111cf8a1cc" id="r_a9ee6cee8f39ec91feaaff7111cf8a1cc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9ee6cee8f39ec91feaaff7111cf8a1cc">addConstraint</a> (int locatorIndex, const Eigen::Vector3i &amp;triangleIndices, const Eigen::Vector3&lt; T &gt; &amp;triangleBaryCoords, float depth=0, T weight=1)</td></tr>
 <tr class="memitem:a680c2411d6d692e6ab02d36d2f204a67" id="r_a680c2411d6d692e6ab02d36d2f204a67"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a680c2411d6d692e6ab02d36d2f204a67">clearConstraints</a> ()</td></tr>
@@ -438,7 +439,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="skinned__locator__triangle__error__function_8cpp_source.html#l00253">253</a> of file <a class="el" href="skinned__locator__triangle__error__function_8cpp_source.html">skinned_locator_triangle_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="point__triangle__vertex__error__function_8cpp_source.html#l00072">momentum::computeTargetBaryPosition()</a>, <a class="el" href="point__triangle__vertex__error__function_8cpp_source.html#l00090">momentum::computeTargetPosition()</a>, <a class="el" href="point__triangle__vertex__error__function_8cpp_source.html#l00081">momentum::computeTargetTriangleNormal()</a>, <a class="el" href="skinned__locator__triangle__error__function_8h_source.html#l00036">momentum::SkinnedLocatorTriangleConstraintT&lt; T &gt;::depth</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="error__function__types_8h_source.html#l00064">momentum::Plane</a>, <a class="el" href="error__function__types_8h_source.html#l00063">momentum::Position</a>, <a class="el" href="mesh__state_8h_source.html#l00030">momentum::MeshStateT&lt; T &gt;::restMesh_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="point__triangle__vertex__error__function_8cpp_source.html#l00072">momentum::computeTargetBaryPosition()</a>, <a class="el" href="point__triangle__vertex__error__function_8cpp_source.html#l00090">momentum::computeTargetPosition()</a>, <a class="el" href="point__triangle__vertex__error__function_8cpp_source.html#l00081">momentum::computeTargetTriangleNormal()</a>, <a class="el" href="skinned__locator__triangle__error__function_8h_source.html#l00036">momentum::SkinnedLocatorTriangleConstraintT&lt; T &gt;::depth</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="error__function__types_8h_source.html#l00064">momentum::Plane</a>, <a class="el" href="error__function__types_8h_source.html#l00063">momentum::Position</a>, <a class="el" href="mesh__state_8h_source.html#l00030">momentum::MeshStateT&lt; T &gt;::restMesh_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -485,7 +486,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="skinned__locator__triangle__error__function_8cpp_source.html#l00566">566</a> of file <a class="el" href="skinned__locator__triangle__error__function_8cpp_source.html">skinned_locator_triangle_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="skinned__locator__triangle__error__function_8h_source.html#l00033">momentum::SkinnedLocatorTriangleConstraintT&lt; T &gt;::locatorIndex</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="error__function__types_8h_source.html#l00064">momentum::Plane</a>, <a class="el" href="error__function__types_8h_source.html#l00063">momentum::Position</a>, <a class="el" href="mesh__state_8h_source.html#l00030">momentum::MeshStateT&lt; T &gt;::restMesh_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="skinned__locator__triangle__error__function_8h_source.html#l00033">momentum::SkinnedLocatorTriangleConstraintT&lt; T &gt;::locatorIndex</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="error__function__types_8h_source.html#l00064">momentum::Plane</a>, <a class="el" href="error__function__types_8h_source.html#l00063">momentum::Position</a>, <a class="el" href="mesh__state_8h_source.html#l00030">momentum::MeshStateT&lt; T &gt;::restMesh_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -503,27 +504,27 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="memname">double <a class="el" href="classmomentum_1_1SkinnedLocatorTriangleErrorFunctionT.html">momentum::SkinnedLocatorTriangleErrorFunctionT</a>&lt; T &gt;::getJacobian </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>modelParameters</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>meshState</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>jacobian</em></span>, </td>
+          <td class="paramtype">Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>residual</em></span>, </td>
+          <td class="paramtype">Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -537,6 +538,16 @@ template&lt;typename T&gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
+
+<p>Computes the residual and its Jacobian with respect to the model parameters. </p>
+<p>The caller passes a zero-initialized <code class="param">jacobian</code> and <code class="param">residual</code> with at least <a class="el" href="#a9a3e5aff26a83148a61cf838960d6cd2">getJacobianSize()</a> rows; implementations add their entries without clearing them first. Implementations write only the first <code class="param">usedRows</code> rows, so a caller may place the next block directly after them.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">usedRows</td><td>Set to the number of leading rows the residual occupies, at most <a class="el" href="#a9a3e5aff26a83148a61cf838960d6cd2">getJacobianSize()</a> and independent of the size of the block passed in. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The error, matching <a class="el" href="#a1a519263f3034713b8f000c91c8a55a1">getError()</a>. </dd></dl>
 
 <p>Reimplemented from <a class="el" href="classmomentum_1_1SkeletonErrorFunctionT.html#a68eb5c4782e23bc8e92ec7701947d6cf">momentum::SkeletonErrorFunctionT&lt; T &gt;</a>.</p>
 

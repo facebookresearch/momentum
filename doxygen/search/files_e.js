@@ -28,11 +28,13 @@ var searchData=
   ['pose_5fshape_5fio_2eh_25',['pose_shape_io.h',['../pose__shape__io_8h.html',1,'']]],
   ['position_5ferror_5ffunction_2ecpp_26',['position_error_function.cpp',['../position__error__function_8cpp.html',1,'']]],
   ['position_5ferror_5ffunction_2eh_27',['position_error_function.h',['../position__error__function_8h.html',1,'']]],
-  ['process_5fmarkers_2ecpp_28',['process_markers.cpp',['../process__markers_8cpp.html',1,'']]],
-  ['process_5fmarkers_2eh_29',['process_markers.h',['../process__markers_8h.html',1,'']]],
-  ['profile_2eh_30',['profile.h',['../profile_8h.html',1,'']]],
-  ['progress_5fbar_2ecpp_31',['progress_bar.cpp',['../progress__bar_8cpp.html',1,'']]],
-  ['progress_5fbar_2eh_32',['progress_bar.h',['../progress__bar_8h.html',1,'']]],
-  ['projection_5ferror_5ffunction_2ecpp_33',['projection_error_function.cpp',['../projection__error__function_8cpp.html',1,'']]],
-  ['projection_5ferror_5ffunction_2eh_34',['projection_error_function.h',['../projection__error__function_8h.html',1,'']]]
+  ['position_5fsequence_5ferror_5ffunction_2ecpp_28',['position_sequence_error_function.cpp',['../position__sequence__error__function_8cpp.html',1,'']]],
+  ['position_5fsequence_5ferror_5ffunction_2eh_29',['position_sequence_error_function.h',['../position__sequence__error__function_8h.html',1,'']]],
+  ['process_5fmarkers_2ecpp_30',['process_markers.cpp',['../process__markers_8cpp.html',1,'']]],
+  ['process_5fmarkers_2eh_31',['process_markers.h',['../process__markers_8h.html',1,'']]],
+  ['profile_2eh_32',['profile.h',['../profile_8h.html',1,'']]],
+  ['progress_5fbar_2ecpp_33',['progress_bar.cpp',['../progress__bar_8cpp.html',1,'']]],
+  ['progress_5fbar_2eh_34',['progress_bar.h',['../progress__bar_8h.html',1,'']]],
+  ['projection_5ferror_5ffunction_2ecpp_35',['projection_error_function.cpp',['../projection__error__function_8cpp.html',1,'']]],
+  ['projection_5ferror_5ffunction_2eh_36',['projection_error_function.h',['../projection__error__function_8h.html',1,'']]]
 ];

@@ -115,6 +115,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a6fdd20ae181aea340f49129c42fd7a53" id="r_a6fdd20ae181aea340f49129c42fd7a53"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6fdd20ae181aea340f49129c42fd7a53">getGradient</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; gradient) final</td></tr>
 <tr class="memitem:a5396ec8c214913adef19552a598f2ebb" id="r_a5396ec8c214913adef19552a598f2ebb"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5396ec8c214913adef19552a598f2ebb">logProbability</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params) const</td></tr>
 <tr class="memitem:a176cb4e812e5bd4a12e611bb7fb1fef8" id="r_a176cb4e812e5bd4a12e611bb7fb1fef8"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a176cb4e812e5bd4a12e611bb7fb1fef8">getJacobian</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt; jacobian, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; residual, int &amp;usedRows) final</td></tr>
+<tr class="memdesc:a176cb4e812e5bd4a12e611bb7fb1fef8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the residual and its Jacobian with respect to the model parameters.  <br /></td></tr>
 <tr class="memitem:a34f8f2f1ab80d4cfa701d603d875fba8" id="r_a34f8f2f1ab80d4cfa701d603d875fba8"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34f8f2f1ab80d4cfa701d603d875fba8">getJacobianSize</a> () const final</td></tr>
 <tr class="memitem:a3d29e92d4cdf75a45f2715c3e80c7c1f" id="r_a3d29e92d4cdf75a45f2715c3e80c7c1f"><td class="memItemLeft" align="right" valign="top">Eigen::VectorX&lt; T &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3d29e92d4cdf75a45f2715c3e80c7c1f">getMeanShape</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params) const</td></tr>
 <tr class="inherit_header pub_methods_classmomentum_1_1SkeletonErrorFunctionT"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_methods_classmomentum_1_1SkeletonErrorFunctionT')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Member Functions inherited from <a class="el" href="classmomentum_1_1SkeletonErrorFunctionT.html">momentum::SkeletonErrorFunctionT&lt; T &gt;</a></td></tr>
@@ -311,7 +312,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="pose__prior__error__function_8cpp_source.html#l00086">86</a> of file <a class="el" href="pose__prior__error__function_8cpp_source.html">pose_prior_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="pose__prior__error__function_8h_source.html#l00073">kPosePriorWeight</a>, <a class="el" href="pose__prior__error__function_8cpp_source.html#l00068">logProbability()</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="pose__prior__error__function_8h_source.html#l00073">kPosePriorWeight</a>, <a class="el" href="pose__prior__error__function_8cpp_source.html#l00068">logProbability()</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -358,7 +359,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="pose__prior__error__function_8cpp_source.html#l00095">95</a> of file <a class="el" href="pose__prior__error__function_8cpp_source.html">pose_prior_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="pose__prior__error__function_8cpp_source.html#l00218">getBestFitMode()</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00064">invMap_</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00073">kPosePriorWeight</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00070">posePrior_</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00063">ppMap_</a>, <a class="el" href="character_2types_8h_source.html#l00087">momentum::EigenStrongType&lt; Derived, EigenType &gt;::size()</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="pose__prior__error__function_8cpp_source.html#l00218">getBestFitMode()</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00064">invMap_</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00073">kPosePriorWeight</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00070">posePrior_</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00063">ppMap_</a>, <a class="el" href="character_2types_8h_source.html#l00087">momentum::EigenStrongType&lt; Derived, EigenType &gt;::size()</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -376,27 +377,27 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="memname">double <a class="el" href="classmomentum_1_1PosePriorErrorFunctionT.html">momentum::PosePriorErrorFunctionT</a>&lt; T &gt;::getJacobian </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>params</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>meshState</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>jacobian</em></span>, </td>
+          <td class="paramtype">Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>residual</em></span>, </td>
+          <td class="paramtype">Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -411,11 +412,21 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
+<p>Computes the residual and its Jacobian with respect to the model parameters. </p>
+<p>The caller passes a zero-initialized <code class="param">jacobian</code> and <code class="param">residual</code> with at least <a class="el" href="#a34f8f2f1ab80d4cfa701d603d875fba8">getJacobianSize()</a> rows; implementations add their entries without clearing them first. Implementations write only the first <code class="param">usedRows</code> rows, so a caller may place the next block directly after them.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">usedRows</td><td>Set to the number of leading rows the residual occupies, at most <a class="el" href="#a34f8f2f1ab80d4cfa701d603d875fba8">getJacobianSize()</a> and independent of the size of the block passed in. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The error, matching <a class="el" href="#ac74435b8bee3f6b3eb927921fa4ef369">getError()</a>. </dd></dl>
+
 <p>Reimplemented from <a class="el" href="classmomentum_1_1SkeletonErrorFunctionT.html#a68eb5c4782e23bc8e92ec7701947d6cf">momentum::SkeletonErrorFunctionT&lt; T &gt;</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="pose__prior__error__function_8cpp_source.html#l00147">147</a> of file <a class="el" href="pose__prior__error__function_8cpp_source.html">pose_prior_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="pose__prior__error__function_8cpp_source.html#l00218">getBestFitMode()</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00064">invMap_</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00073">kPosePriorWeight</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00070">posePrior_</a>, <a class="el" href="character_2types_8h_source.html#l00087">momentum::EigenStrongType&lt; Derived, EigenType &gt;::size()</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="pose__prior__error__function_8cpp_source.html#l00218">getBestFitMode()</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00064">invMap_</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00073">kPosePriorWeight</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00070">posePrior_</a>, <a class="el" href="character_2types_8h_source.html#l00087">momentum::EigenStrongType&lt; Derived, EigenType &gt;::size()</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -479,7 +490,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="pose__prior__error__function_8cpp_source.html#l00204">204</a> of file <a class="el" href="pose__prior__error__function_8cpp_source.html">pose_prior_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="pose__prior__error__function_8cpp_source.html#l00218">getBestFitMode()</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00064">invMap_</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="pose__prior__error__function_8cpp_source.html#l00057">momentum::mapParameters()</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00145">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, and <a class="el" href="pose__prior__error__function_8h_source.html#l00070">posePrior_</a>.</p>
+<p class="reference">References <a class="el" href="pose__prior__error__function_8cpp_source.html#l00218">getBestFitMode()</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00064">invMap_</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="pose__prior__error__function_8cpp_source.html#l00057">momentum::mapParameters()</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00155">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, and <a class="el" href="pose__prior__error__function_8h_source.html#l00070">posePrior_</a>.</p>
 
 </div>
 </div>
@@ -510,7 +521,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="pose__prior__error__function_8cpp_source.html#l00041">41</a> of file <a class="el" href="pose__prior__error__function_8cpp_source.html">pose_prior_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="pose__prior__error__function_8h_source.html#l00064">invMap_</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00145">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00070">posePrior_</a>, and <a class="el" href="pose__prior__error__function_8h_source.html#l00063">ppMap_</a>.</p>
+<p class="reference">References <a class="el" href="pose__prior__error__function_8h_source.html#l00064">invMap_</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00155">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, <a class="el" href="pose__prior__error__function_8h_source.html#l00070">posePrior_</a>, and <a class="el" href="pose__prior__error__function_8h_source.html#l00063">ppMap_</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="pose__prior__error__function_8cpp_source.html#l00017">PosePriorErrorFunctionT()</a>, and <a class="el" href="pose__prior__error__function_8cpp_source.html#l00034">setPosePrior()</a>.</p>
 

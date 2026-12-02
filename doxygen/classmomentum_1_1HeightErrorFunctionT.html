@@ -120,6 +120,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a67e252cd35a68193dbc70db28a134516" id="r_a67e252cd35a68193dbc70db28a134516"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a67e252cd35a68193dbc70db28a134516">getError</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;modelParameters, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState) final</td></tr>
 <tr class="memitem:aef1eb1aafa4eb92049590943b282b13b" id="r_aef1eb1aafa4eb92049590943b282b13b"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aef1eb1aafa4eb92049590943b282b13b">getGradient</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;modelParameters, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; gradient) final</td></tr>
 <tr class="memitem:a3c9c380e2b5d5d0e97c196353fd33c74" id="r_a3c9c380e2b5d5d0e97c196353fd33c74"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c9c380e2b5d5d0e97c196353fd33c74">getJacobian</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;modelParameters, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt; jacobian, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; residual, int &amp;usedRows) final</td></tr>
+<tr class="memdesc:a3c9c380e2b5d5d0e97c196353fd33c74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the residual and its Jacobian with respect to the model parameters.  <br /></td></tr>
 <tr class="memitem:a958fb67fb0aba5ee4a0155e931e27d3c" id="r_a958fb67fb0aba5ee4a0155e931e27d3c"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a958fb67fb0aba5ee4a0155e931e27d3c">getJacobianSize</a> () const final</td></tr>
 <tr class="memitem:a2b06b822b8e719a4530ec6fa9be51c0d" id="r_a2b06b822b8e719a4530ec6fa9be51c0d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b06b822b8e719a4530ec6fa9be51c0d">setTargetHeight</a> (T height)</td></tr>
 <tr class="memdesc:a2b06b822b8e719a4530ec6fa9be51c0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the target height.  <br /></td></tr>
@@ -373,7 +374,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="height__error__function_8cpp_source.html#l00200">200</a> of file <a class="el" href="height__error__function_8cpp_source.html">height_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00145">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00155">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -420,7 +421,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="height__error__function_8cpp_source.html#l00223">223</a> of file <a class="el" href="height__error__function_8cpp_source.html">height_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00145">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00155">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -438,27 +439,27 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="memname">double <a class="el" href="classmomentum_1_1HeightErrorFunctionT.html">momentum::HeightErrorFunctionT</a>&lt; T &gt;::getJacobian </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>modelParameters</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>meshState</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>jacobian</em></span>, </td>
+          <td class="paramtype">Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>residual</em></span>, </td>
+          <td class="paramtype">Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -473,11 +474,21 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
+<p>Computes the residual and its Jacobian with respect to the model parameters. </p>
+<p>The caller passes a zero-initialized <code class="param">jacobian</code> and <code class="param">residual</code> with at least <a class="el" href="#a958fb67fb0aba5ee4a0155e931e27d3c">getJacobianSize()</a> rows; implementations add their entries without clearing them first. Implementations write only the first <code class="param">usedRows</code> rows, so a caller may place the next block directly after them.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">usedRows</td><td>Set to the number of leading rows the residual occupies, at most <a class="el" href="#a958fb67fb0aba5ee4a0155e931e27d3c">getJacobianSize()</a> and independent of the size of the block passed in. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The error, matching <a class="el" href="#a67e252cd35a68193dbc70db28a134516">getError()</a>. </dd></dl>
+
 <p>Reimplemented from <a class="el" href="classmomentum_1_1SkeletonErrorFunctionT.html#a68eb5c4782e23bc8e92ec7701947d6cf">momentum::SkeletonErrorFunctionT&lt; T &gt;</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="height__error__function_8cpp_source.html#l00265">265</a> of file <a class="el" href="height__error__function_8cpp_source.html">height_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00145">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00155">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>

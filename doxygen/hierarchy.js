@@ -195,6 +195,7 @@ var hierarchy =
     [ "momentum::PoseTransformSolverT&lt; T &gt;", "classmomentum_1_1PoseTransformSolverT.html", null ],
     [ "momentum::PositionConstraintStateT&lt; T &gt;", "structmomentum_1_1PositionConstraintStateT.html", null ],
     [ "momentum::PositionConstraintT&lt; T &gt;", "structmomentum_1_1PositionConstraintT.html", null ],
+    [ "momentum::PositionSequenceConstraintT&lt; T &gt;", "structmomentum_1_1PositionSequenceConstraintT.html", null ],
     [ "momentum::ProgressBar", "classmomentum_1_1ProgressBar.html", null ],
     [ "momentum::ProjectionConstraintDataT&lt; T &gt;", "structmomentum_1_1ProjectionConstraintDataT.html", null ],
     [ "momentum::ProjectionConstraintT&lt; T &gt;", "structmomentum_1_1ProjectionConstraintT.html", null ],
@@ -215,7 +216,9 @@ var hierarchy =
         [ "momentum::JerkSequenceErrorFunctionT< T >", "classmomentum_1_1JerkSequenceErrorFunctionT.html", null ]
       ] ],
       [ "momentum::JointToJointSequenceErrorFunctionT< T >", "classmomentum_1_1JointToJointSequenceErrorFunctionT.html", null ],
+      [ "momentum::ModelParametersDifferenceSequenceErrorFunctionT< T >", "classmomentum_1_1ModelParametersDifferenceSequenceErrorFunctionT.html", null ],
       [ "momentum::ModelParametersSequenceErrorFunctionT< T >", "classmomentum_1_1ModelParametersSequenceErrorFunctionT.html", null ],
+      [ "momentum::PositionSequenceErrorFunctionT< T >", "classmomentum_1_1PositionSequenceErrorFunctionT.html", null ],
       [ "momentum::SDFCollisionSequenceErrorFunctionT< T, SdfColliderType >", "classmomentum_1_1SDFCollisionSequenceErrorFunctionT.html", null ],
       [ "momentum::StateSequenceErrorFunctionT< T >", "classmomentum_1_1StateSequenceErrorFunctionT.html", null ],
       [ "momentum::VelocityMagnitudeSequenceErrorFunctionT< T >", "classmomentum_1_1VelocityMagnitudeSequenceErrorFunctionT.html", null ],
@@ -227,7 +230,9 @@ var hierarchy =
         [ "momentum::JerkSequenceErrorFunctionT< double >", "classmomentum_1_1JerkSequenceErrorFunctionT.html", null ]
       ] ],
       [ "momentum::JointToJointSequenceErrorFunctionT< double >", "classmomentum_1_1JointToJointSequenceErrorFunctionT.html", null ],
+      [ "momentum::ModelParametersDifferenceSequenceErrorFunctionT< double >", "classmomentum_1_1ModelParametersDifferenceSequenceErrorFunctionT.html", null ],
       [ "momentum::ModelParametersSequenceErrorFunctionT< double >", "classmomentum_1_1ModelParametersSequenceErrorFunctionT.html", null ],
+      [ "momentum::PositionSequenceErrorFunctionT< double >", "classmomentum_1_1PositionSequenceErrorFunctionT.html", null ],
       [ "momentum::SDFCollisionSequenceErrorFunctionT< double >", "classmomentum_1_1SDFCollisionSequenceErrorFunctionT.html", null ],
       [ "momentum::StateSequenceErrorFunctionT< double >", "classmomentum_1_1StateSequenceErrorFunctionT.html", null ],
       [ "momentum::VelocityMagnitudeSequenceErrorFunctionT< double >", "classmomentum_1_1VelocityMagnitudeSequenceErrorFunctionT.html", null ],
@@ -239,7 +244,9 @@ var hierarchy =
         [ "momentum::JerkSequenceErrorFunctionT< float >", "classmomentum_1_1JerkSequenceErrorFunctionT.html", null ]
       ] ],
       [ "momentum::JointToJointSequenceErrorFunctionT< float >", "classmomentum_1_1JointToJointSequenceErrorFunctionT.html", null ],
+      [ "momentum::ModelParametersDifferenceSequenceErrorFunctionT< float >", "classmomentum_1_1ModelParametersDifferenceSequenceErrorFunctionT.html", null ],
       [ "momentum::ModelParametersSequenceErrorFunctionT< float >", "classmomentum_1_1ModelParametersSequenceErrorFunctionT.html", null ],
+      [ "momentum::PositionSequenceErrorFunctionT< float >", "classmomentum_1_1PositionSequenceErrorFunctionT.html", null ],
       [ "momentum::SDFCollisionSequenceErrorFunctionT< float >", "classmomentum_1_1SDFCollisionSequenceErrorFunctionT.html", null ],
       [ "momentum::StateSequenceErrorFunctionT< float >", "classmomentum_1_1StateSequenceErrorFunctionT.html", null ],
       [ "momentum::VelocityMagnitudeSequenceErrorFunctionT< float >", "classmomentum_1_1VelocityMagnitudeSequenceErrorFunctionT.html", null ],

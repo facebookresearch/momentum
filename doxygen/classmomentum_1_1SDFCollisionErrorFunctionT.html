@@ -120,6 +120,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a3f3178fc58c688d60a097b9384e2a081" id="r_a3f3178fc58c688d60a097b9384e2a081"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3f3178fc58c688d60a097b9384e2a081">getError</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState) override</td></tr>
 <tr class="memitem:a8d13715ab889867c7d5539894eacc2d5" id="r_a8d13715ab889867c7d5539894eacc2d5"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8d13715ab889867c7d5539894eacc2d5">getGradient</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; gradient) override</td></tr>
 <tr class="memitem:a4be08b3b995a531883fa38991cad472e" id="r_a4be08b3b995a531883fa38991cad472e"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4be08b3b995a531883fa38991cad472e">getJacobian</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt; jacobian, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; residual, int &amp;usedRows) override</td></tr>
+<tr class="memdesc:a4be08b3b995a531883fa38991cad472e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the residual and its Jacobian with respect to the model parameters.  <br /></td></tr>
 <tr class="memitem:a906fabc32140ac650a53ad9112c98f96" id="r_a906fabc32140ac650a53ad9112c98f96"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a906fabc32140ac650a53ad9112c98f96">getJacobianSize</a> () const override</td></tr>
 <tr class="memitem:a066a1e4f8242f9926b1711530b1c88f6" id="r_a066a1e4f8242f9926b1711530b1c88f6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a066a1e4f8242f9926b1711530b1c88f6">needsMesh</a> () const override</td></tr>
 <tr class="memitem:a0f5155cadf6e3624b1137f896620a4c4" id="r_a0f5155cadf6e3624b1137f896620a4c4"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="structmomentum_1_1Character.html">Character</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f5155cadf6e3624b1137f896620a4c4">getCharacter</a> () const override</td></tr>
@@ -387,7 +388,7 @@ template&lt;typename T, typename SdfColliderType&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="sdf__collision__error__function_8h_source.html#l00411">411</a> of file <a class="el" href="sdf__collision__error__function_8h_source.html">sdf_collision_error_function.h</a>.</p>
 
-<p class="reference">References <a class="el" href="sdf__collision__error__function_8h_source.html#l00136">kSDFCollisionWeight</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="sdf__collision__error__function_8h_source.html#l00136">kSDFCollisionWeight</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -434,7 +435,7 @@ template&lt;typename T, typename SdfColliderType&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="sdf__collision__error__function_8h_source.html#l00535">535</a> of file <a class="el" href="sdf__collision__error__function_8h_source.html">sdf_collision_error_function.h</a>.</p>
 
-<p class="reference">References <a class="el" href="sdf__collision__utility_8h_source.html#l00044">momentum::detail_sdf_collision::findCommonAncestorForVertex()</a>, <a class="el" href="skinning__weight__iterator_8cpp_source.html#l00079">momentum::SkinningWeightIteratorT&lt; T &gt;::finished()</a>, <a class="el" href="skeleton__state_8h_source.html#l00050">momentum::SkeletonStateT&lt; T &gt;::jointState</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="character_2types_8h_source.html#l00021">momentum::kParametersPerJoint</a>, <a class="el" href="sdf__collision__error__function_8h_source.html#l00136">kSDFCollisionWeight</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skinning__weight__iterator_8cpp_source.html#l00086">momentum::SkinningWeightIteratorT&lt; T &gt;::next()</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, <a class="el" href="mesh__state_8h_source.html#l00030">momentum::MeshStateT&lt; T &gt;::restMesh_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00144">momentum::SkeletonErrorFunctionT&lt; T &gt;::skeleton_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="sdf__collision__utility_8h_source.html#l00044">momentum::detail_sdf_collision::findCommonAncestorForVertex()</a>, <a class="el" href="skinning__weight__iterator_8cpp_source.html#l00079">momentum::SkinningWeightIteratorT&lt; T &gt;::finished()</a>, <a class="el" href="skeleton__state_8h_source.html#l00050">momentum::SkeletonStateT&lt; T &gt;::jointState</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="character_2types_8h_source.html#l00021">momentum::kParametersPerJoint</a>, <a class="el" href="sdf__collision__error__function_8h_source.html#l00136">kSDFCollisionWeight</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skinning__weight__iterator_8cpp_source.html#l00086">momentum::SkinningWeightIteratorT&lt; T &gt;::next()</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, <a class="el" href="mesh__state_8h_source.html#l00030">momentum::MeshStateT&lt; T &gt;::restMesh_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00154">momentum::SkeletonErrorFunctionT&lt; T &gt;::skeleton_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -452,27 +453,27 @@ template&lt;typename T, typename SdfColliderType&gt; </div>
         <tr>
           <td class="memname">double <a class="el" href="classmomentum_1_1SDFCollisionErrorFunctionT.html">momentum::SDFCollisionErrorFunctionT</a>&lt; T, SdfColliderType &gt;::getJacobian </td>
           <td>(</td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>params</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>state</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>meshState</em></span>, </td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>jacobian</em></span>, </td>
+          <td class="paramtype">Eigen::Ref&lt; Eigen::MatrixX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>residual</em></span>, </td>
+          <td class="paramtype">Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -487,11 +488,21 @@ template&lt;typename T, typename SdfColliderType&gt; </div>
 </table>
 </div><div class="memdoc">
 
+<p>Computes the residual and its Jacobian with respect to the model parameters. </p>
+<p>The caller passes a zero-initialized <code class="param">jacobian</code> and <code class="param">residual</code> with at least <a class="el" href="#a906fabc32140ac650a53ad9112c98f96">getJacobianSize()</a> rows; implementations add their entries without clearing them first. Implementations write only the first <code class="param">usedRows</code> rows, so a caller may place the next block directly after them.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">usedRows</td><td>Set to the number of leading rows the residual occupies, at most <a class="el" href="#a906fabc32140ac650a53ad9112c98f96">getJacobianSize()</a> and independent of the size of the block passed in. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The error, matching <a class="el" href="#a3f3178fc58c688d60a097b9384e2a081">getError()</a>. </dd></dl>
+
 <p>Reimplemented from <a class="el" href="classmomentum_1_1SkeletonErrorFunctionT.html#a68eb5c4782e23bc8e92ec7701947d6cf">momentum::SkeletonErrorFunctionT&lt; T &gt;</a>.</p>
 
 <p class="definition">Definition at line <a class="el" href="sdf__collision__error__function_8h_source.html#l00625">625</a> of file <a class="el" href="sdf__collision__error__function_8h_source.html">sdf_collision_error_function.h</a>.</p>
 
-<p class="reference">References <a class="el" href="sdf__collision__utility_8h_source.html#l00044">momentum::detail_sdf_collision::findCommonAncestorForVertex()</a>, <a class="el" href="skinning__weight__iterator_8cpp_source.html#l00079">momentum::SkinningWeightIteratorT&lt; T &gt;::finished()</a>, <a class="el" href="skeleton__state_8h_source.html#l00050">momentum::SkeletonStateT&lt; T &gt;::jointState</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="character_2types_8h_source.html#l00021">momentum::kParametersPerJoint</a>, <a class="el" href="sdf__collision__error__function_8h_source.html#l00136">kSDFCollisionWeight</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skinning__weight__iterator_8cpp_source.html#l00086">momentum::SkinningWeightIteratorT&lt; T &gt;::next()</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, <a class="el" href="mesh__state_8h_source.html#l00030">momentum::MeshStateT&lt; T &gt;::restMesh_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00144">momentum::SkeletonErrorFunctionT&lt; T &gt;::skeleton_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00146">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="sdf__collision__utility_8h_source.html#l00044">momentum::detail_sdf_collision::findCommonAncestorForVertex()</a>, <a class="el" href="skinning__weight__iterator_8cpp_source.html#l00079">momentum::SkinningWeightIteratorT&lt; T &gt;::finished()</a>, <a class="el" href="skeleton__state_8h_source.html#l00050">momentum::SkeletonStateT&lt; T &gt;::jointState</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, <a class="el" href="character_2types_8h_source.html#l00021">momentum::kParametersPerJoint</a>, <a class="el" href="sdf__collision__error__function_8h_source.html#l00136">kSDFCollisionWeight</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="skinning__weight__iterator_8cpp_source.html#l00086">momentum::SkinningWeightIteratorT&lt; T &gt;::next()</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, <a class="el" href="mesh__state_8h_source.html#l00030">momentum::MeshStateT&lt; T &gt;::restMesh_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00154">momentum::SkeletonErrorFunctionT&lt; T &gt;::skeleton_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
