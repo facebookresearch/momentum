@@ -40,6 +40,9 @@ struct SkinWeights {
   /// Joint influence weights per vertex. Weights for a vertex are expected to
   /// sum to 1.0; unused slots are set to 0.0. Loaders/setters do not enforce
   /// normalization — callers are responsible for normalized input.
+  ///
+  /// The skinning code stops at the first zero weight of a vertex, so the nonzero
+  /// weights of each vertex must come first; `sortByWeight()` establishes this.
   WeightMatrix weight;
 
   /// Populates `index` and `weight` from ragged per-vertex influence lists.
@@ -50,6 +53,14 @@ struct SkinWeights {
   /// @pre For each vertex i, `wgt[i].size() >= min(ind[i].size(), kMaxSkinJoints)`;
   ///   shorter weight rows produce out-of-bounds reads.
   void set(const std::vector<std::vector<size_t>>& ind, const std::vector<std::vector<float>>& wgt);
+
+  /// Sorts the influences of each vertex by descending weight, in place, moving each joint index
+  /// with its weight.
+  ///
+  /// The sort is stable, so influences of equal weight keep their slot order. With non-negative
+  /// weights, the zero weights of a vertex go last, which the skinning code relies on: it stops at
+  /// the first zero weight of a vertex.
+  void sortByWeight();
 
   /// Approximate equality on `index` and `weight` using Eigen's `isApprox`.
   bool operator==(const SkinWeights& skinWeights) const;

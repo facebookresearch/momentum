@@ -571,6 +571,9 @@ std::tuple<Mesh_u, SkinWeights_u, BlendShape_u> loadSkinnedMesh(
             skinWeights->index.rows());
       }
     }
+    // The glTF format allows a zero weight before a nonzero one, but the skinning code stops at the
+    // first zero weight of a vertex. Sorted once here rather than per primitive.
+    skinWeights->sortByWeight();
   } else if (!unskinnedNodes.empty()) {
     for (auto nodeId : unskinnedNodes) {
       // NOLINTBEGIN(facebook-hte-ParameterUncheckedArrayBounds)
