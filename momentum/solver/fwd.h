@@ -150,6 +150,25 @@ using GradientDescentSolverd_const_u = ::std::unique_ptr<const GradientDescentSo
 using GradientDescentSolverd_const_w = ::std::weak_ptr<const GradientDescentSolverd>;
 
 template <typename T>
+class JtJAccumulatorT;
+using JtJAccumulator = JtJAccumulatorT<float>;
+using JtJAccumulatord = JtJAccumulatorT<double>;
+
+using JtJAccumulator_p = ::std::shared_ptr<JtJAccumulator>;
+using JtJAccumulator_u = ::std::unique_ptr<JtJAccumulator>;
+using JtJAccumulator_w = ::std::weak_ptr<JtJAccumulator>;
+using JtJAccumulator_const_p = ::std::shared_ptr<const JtJAccumulator>;
+using JtJAccumulator_const_u = ::std::unique_ptr<const JtJAccumulator>;
+using JtJAccumulator_const_w = ::std::weak_ptr<const JtJAccumulator>;
+
+using JtJAccumulatord_p = ::std::shared_ptr<JtJAccumulatord>;
+using JtJAccumulatord_u = ::std::unique_ptr<JtJAccumulatord>;
+using JtJAccumulatord_w = ::std::weak_ptr<JtJAccumulatord>;
+using JtJAccumulatord_const_p = ::std::shared_ptr<const JtJAccumulatord>;
+using JtJAccumulatord_const_u = ::std::unique_ptr<const JtJAccumulatord>;
+using JtJAccumulatord_const_w = ::std::weak_ptr<const JtJAccumulatord>;
+
+template <typename T>
 class SubsetGaussNewtonSolverT;
 using SubsetGaussNewtonSolver = SubsetGaussNewtonSolverT<float>;
 using SubsetGaussNewtonSolverd = SubsetGaussNewtonSolverT<double>;

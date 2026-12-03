@@ -10,6 +10,7 @@
 #include <momentum/math/online_householder_qr.h>
 #include <momentum/math/scratch_matrix.h>
 #include <momentum/solver/fwd.h>
+#include <momentum/solver/jtj_accumulator.h>
 #include <momentum/solver/solver.h>
 
 namespace momentum {
@@ -39,6 +40,12 @@ struct GaussNewtonSolverOptions : GaussNewtonSolverBaseOptions {
   ///
   /// Can improve performance for problems with specialized structure
   bool useBlockJtJ = false;
+
+  /// Skips zero Jacobian entries when it builds JᵀJ and JᵀR from the stacked rows
+  ///
+  /// The result is the dense product up to the order of the float sums. It is faster when most
+  /// Jacobian entries are zero, as in skeleton problems. It has no effect with useBlockJtJ.
+  bool useSparseJtJ = false;
 
   /// Target number of Jacobian rows to accumulate before computing JᵀJ
   ///
@@ -109,6 +116,9 @@ class GaussNewtonSolverT : public SolverT<T> {
   /// Whether to use pre-computed JᵀJ and JᵀR from solver function
   bool useBlockJtJ_{};
 
+  /// Skip zero Jacobian entries when we add up JᵀJ and JᵀR
+  bool useSparseJtJ_{};
+
   /// Whether to perform line search during parameter updates
   bool doLineSearch_;
 
@@ -117,6 +127,13 @@ class GaussNewtonSolverT : public SolverT<T> {
 
   /// Residual storage for one chunk of blocks, kept zero between chunks
   ScratchMatrix<T> residual_;
+
+  /// Row count of each Jacobian block in this step
+  std::vector<size_t> blockSizes_;
+
+  /// Adds up JᵀJ and JᵀR from the Jacobian chunks and skips zero entries. Used with
+  /// useSparseJtJ.
+  JtJAccumulatorT<T> jtjAccumulator_;
 
   /// Target rows per chunk for Jacobian processing
   size_t targetRowsPerChunk_;
@@ -129,6 +146,15 @@ class GaussNewtonSolverT : public SolverT<T> {
 
   /// Dense Cholesky factorization solver
   Eigen::LLT<Eigen::MatrixX<T>> llt_;
+
+  /// Step for just the enabled entries, in order
+  Eigen::VectorX<T> subsetDelta_;
+
+  /// Step for all parameters. It is zero for the disabled ones.
+  Eigen::VectorX<T> delta_;
+
+  /// Parameters at the start of a line search
+  Eigen::VectorX<T> parametersOrig_;
 
   /// Regularization parameter
   T regularization_;

@@ -584,3 +584,151 @@ TYPED_TEST(TransformPoseTest, ValidateTransformsContinuousWithSkips) {
     lastPose = modelParams_final[iPose];
   }
 }
+
+template <typename T>
+struct GaussNewtonEnabledParametersTest : testing::Test {
+  using Type = T;
+  Random<> rng{12345};
+};
+
+TYPED_TEST_SUITE(GaussNewtonEnabledParametersTest, Types);
+
+// The Jacobian is sparse and the enabled parameters have gaps. Each GaussNewtonSolver mode must:
+// - build JtJ and JtR equal to the dense product of the enabled Jacobian columns,
+// - take the same steps as the dense SubsetGaussNewtonSolver,
+// - not change the disabled parameters.
+// The modes are the whole Jacobian and per-block chunks, each with dense or sparse JtJ, and
+// block JtJ.
+TYPED_TEST(GaussNewtonEnabledParametersTest, MatchesDenseSubsetProblem) {
+  using T = typename TestFixture::Type;
+
+  // A 40-joint chain with one model parameter per joint parameter. Each position constraint uses
+  // only the parameters of its ancestors. Thus the Jacobian has both sparse and dense row tiles.
+  Character character = createTestCharacter(40);
+  character.parameterTransform = ParameterTransform::identity(character.skeleton.getJointNames());
+  character.parameterLimits.clear();
+  const ParameterTransformT<T> parameterTransform = character.parameterTransform.cast<T>();
+  const auto nParams = character.parameterTransform.numAllModelParameters();
+
+  const ModelParametersT<T> targetParams =
+      this->rng.template uniform<VectorX<T>>(nParams, T(-0.3), T(0.3));
+  const SkeletonStateT<T> targetState(parameterTransform.apply(targetParams), character.skeleton);
+  const auto parametersInit = this->rng.template uniform<VectorX<T>>(nParams, T(-0.1), T(0.1));
+
+  SkeletonSolverFunctionT<T> solverFunction(character, parameterTransform);
+  auto positionError = std::make_shared<PositionErrorFunctionT<T>>(character);
+  for (size_t iJoint = 0; iJoint < character.skeleton.joints.size(); ++iJoint) {
+    positionError->addConstraint(
+        PositionDataT<T>(
+            Eigen::Vector3<T>::UnitX(),
+            targetState.jointState[iJoint].transform * Eigen::Vector3<T>::UnitX(),
+            iJoint,
+            1.0));
+  }
+  solverFunction.addErrorFunction(positionError);
+  auto priorError = std::make_shared<ModelParametersErrorFunctionT<T>>(character);
+  priorError->setTargetParameters(targetParams, VectorX<T>::Ones(nParams));
+  priorError->setWeight(1.0f);
+  solverFunction.addErrorFunction(priorError);
+
+  // Enable the root translation and the joint rotations, but skip every fourth one. Then the
+  // enabled parameters spread over the whole range.
+  ParameterSet enabled;
+  for (Eigen::Index i = 0; i < 3; ++i) {
+    enabled.set(i);
+  }
+  for (Eigen::Index i = 0; i < nParams; ++i) {
+    if (i % kParametersPerJoint >= 3 && i % kParametersPerJoint < 6 && i % 4 != 1) {
+      enabled.set(i);
+    }
+  }
+
+  std::vector<Eigen::Index> enabledIndices;
+  for (Eigen::Index i = 0; i < nParams; ++i) {
+    if (enabled.test(i)) {
+      enabledIndices.push_back(i);
+    }
+  }
+  const auto nEnabled = static_cast<Eigen::Index>(enabledIndices.size());
+
+  // Get the reference JtJ and JtR from the dense Jacobian at the start values.
+  solverFunction.setEnabledParameters(enabled);
+  Eigen::MatrixX<T> jacobian;
+  Eigen::VectorX<T> residual;
+  size_t jacobianRows = 0;
+  solverFunction.getJacobian(parametersInit, jacobian, residual, jacobianRows);
+  Eigen::MatrixX<T> enabledJacobian(jacobianRows, nEnabled);
+  for (Eigen::Index j = 0; j < nEnabled; ++j) {
+    enabledJacobian.col(j) = jacobian.col(enabledIndices[j]).head(jacobianRows);
+  }
+  const Eigen::MatrixX<T> expectedJtJ = enabledJacobian.transpose() * enabledJacobian;
+  const Eigen::VectorX<T> expectedJtR = enabledJacobian.transpose() * residual.head(jacobianRows);
+
+  constexpr float kRegularization = 0.05f;
+  SolverOptions baseOptions;
+  baseOptions.threshold = 0.0f;
+
+  GaussNewtonSolverOptions wholeJacobian(baseOptions);
+  wholeJacobian.regularization = kRegularization;
+  GaussNewtonSolverOptions perBlock = wholeJacobian;
+  perBlock.targetRowsPerChunk = 0;
+  GaussNewtonSolverOptions blockJtJ = wholeJacobian;
+  blockJtJ.useBlockJtJ = true;
+  GaussNewtonSolverOptions wholeJacobianSparse = wholeJacobian;
+  wholeJacobianSparse.useSparseJtJ = true;
+  GaussNewtonSolverOptions perBlockSparse = perBlock;
+  perBlockSparse.useSparseJtJ = true;
+
+  SubsetGaussNewtonSolverOptions subsetOptions(baseOptions);
+  subsetOptions.regularization = kRegularization;
+  subsetOptions.minIterations = 3;
+  subsetOptions.maxIterations = 3;
+  SubsetGaussNewtonSolverT<T> subsetSolver(subsetOptions, &solverFunction);
+  subsetSolver.setEnabledParameters(enabled);
+  Eigen::VectorX<T> expectedSolution = parametersInit;
+  subsetSolver.solve(expectedSolution);
+
+  // A long chain makes the steps sensitive to rounding; float only checks JtJ and JtR.
+  const T tolerance = std::is_same_v<T, float> ? T(1e-5) : T(1e-10);
+  for (auto options : {wholeJacobian, perBlock, blockJtJ, wholeJacobianSparse, perBlockSparse}) {
+    SCOPED_TRACE(
+        fmt::format(
+            "useBlockJtJ={} useSparseJtJ={} targetRowsPerChunk={}",
+            options.useBlockJtJ,
+            options.useSparseJtJ,
+            options.targetRowsPerChunk));
+
+    options.minIterations = 1;
+    options.maxIterations = 1;
+    GaussNewtonSolverT<T> oneStep(options, &solverFunction);
+    oneStep.setEnabledParameters(enabled);
+    Eigen::VectorX<T> parameters = parametersInit;
+    oneStep.solve(parameters);
+
+    Eigen::MatrixX<T> jtj = oneStep.getLastJtJ().topLeftCorner(nEnabled, nEnabled);
+    jtj.diagonal().array() -= kRegularization;
+    const Eigen::MatrixX<T> jtjError = (jtj - expectedJtJ).template triangularView<Eigen::Lower>();
+    EXPECT_LE(jtjError.cwiseAbs().maxCoeff(), tolerance * expectedJtJ.cwiseAbs().maxCoeff());
+    EXPECT_LE(
+        (oneStep.getLastJtR().head(nEnabled) - expectedJtR).cwiseAbs().maxCoeff(),
+        tolerance * expectedJtR.cwiseAbs().maxCoeff());
+
+    options.minIterations = 3;
+    options.maxIterations = 3;
+    GaussNewtonSolverT<T> solver(options, &solverFunction);
+    solver.setEnabledParameters(enabled);
+    parameters = parametersInit;
+    solver.solve(parameters);
+    for (Eigen::Index i = 0; i < nParams; ++i) {
+      if (!enabled.test(i)) {
+        EXPECT_EQ(parameters(i), parametersInit(i)) << "disabled parameter " << i << " changed";
+      } else if constexpr (std::is_same_v<T, double>) {
+        EXPECT_NEAR(
+            parameters(i), expectedSolution(i), 1e-8 * (1.0 + std::abs(expectedSolution(i))))
+            << "parameter " << i;
+      }
+    }
+  }
+  // The solve must move the enabled parameters, or the test proves nothing.
+  EXPECT_GT((expectedSolution - parametersInit).cwiseAbs().maxCoeff(), T(0.01));
+}
