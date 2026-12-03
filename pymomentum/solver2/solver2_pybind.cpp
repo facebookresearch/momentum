@@ -750,16 +750,23 @@ Note that if you're trying to actually solve a problem using SGD, you should con
       std::shared_ptr<mm::GaussNewtonSolverQROptions>>(
       m, "GaussNewtonSolverQROptions", "Options specific to the Gauss-Newton QR solver")
       .def(py::init<>())
-      .def("__repr__", [](const mm::GaussNewtonSolverQROptions& self) {
-        return fmt::format(
-            "GaussNewtonSolverQROptions(min_iterations={}, max_iterations={}, threshold={}, verbose={}, regularization={}, do_line_search={})",
-            self.minIterations,
-            self.maxIterations,
-            self.threshold,
-            boolToString(self.verbose),
-            self.regularization,
-            boolToString(self.doLineSearch));
-      });
+      .def(
+          "__repr__",
+          [](const mm::GaussNewtonSolverQROptions& self) {
+            return fmt::format(
+                "GaussNewtonSolverQROptions(min_iterations={}, max_iterations={}, threshold={}, verbose={}, regularization={}, do_line_search={}, use_sparse_qr={})",
+                self.minIterations,
+                self.maxIterations,
+                self.threshold,
+                boolToString(self.verbose),
+                self.regularization,
+                boolToString(self.doLineSearch),
+                boolToString(self.useSparseQR));
+          })
+      .def_readwrite(
+          "use_sparse_qr",
+          &mm::GaussNewtonSolverQROptions::useSparseQR,
+          "Factorizes the whole Jacobian at once with a QR that skips zero entries, eliminating the parameters that affect the fewest Jacobian rows first. The step equals the dense QR step up to floating-point rounding; faster when most Jacobian entries are zero, as in skeletal problems, but stores the whole Jacobian at once.");
 
   py::class_<
       mm::TrustRegionQROptions,
