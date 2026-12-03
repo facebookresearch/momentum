@@ -13,6 +13,7 @@
 
 #include <Eigen/Core>
 
+#include <cstdint>
 #include <deque>
 #include <vector>
 
@@ -413,11 +414,15 @@ class OnlineBandedHouseholderQR {
   /// @param bandwidth Maximum number of banded columns any single row may touch.
   /// @param lambda LM-style damping; emulates the augmented system
   ///   `| [lambda*I; A] [x] - [0; b] |^2` without materializing the extra rows.
+  /// @param useSparseTiles Reduce the banded rows in tiles. A tile touches only the banded columns
+  ///   that its rows use and the columns that R links to them. It is faster for sparse rows. The
+  ///   result is the column-by-column result up to float rounding.
   explicit OnlineBandedHouseholderQR(
       Eigen::Index n_band,
       Eigen::Index n_common,
       Eigen::Index bandwidth,
-      T lambda = T(0));
+      T lambda = T(0),
+      bool useSparseTiles = false);
 
   /// Copying overload of `addMutating()` that takes both banded and common contributions.
   void add(size_t iCol_offset, MatrixType A_band, MatrixType A_common, VectorType b) {
@@ -530,6 +535,24 @@ class OnlineBandedHouseholderQR {
   /// factorization without materializing the `lambda*I` augmentation.
   void initializeDiagonal();
 
+  /// Reduces the banded contribution one column at a time over all its rows; see
+  /// `zeroBandedPart()`.
+  void zeroBandedColumns(
+      Eigen::Index iCol_offset,
+      ColumnIndexedMatrix<MatrixType>& A_band,
+      ColumnIndexedMatrix<MatrixType>& A_common,
+      Eigen::Ref<VectorType>& b);
+
+  /// Reduces rows [rowStart, rowStart + tileRows) of the banded part. See `zeroBandedPart()`.
+  template <Eigen::Index kRows>
+  void zeroBandedTile(
+      Eigen::Index iCol_offset,
+      ColumnIndexedMatrix<MatrixType>& A_band,
+      ColumnIndexedMatrix<MatrixType>& A_common,
+      Eigen::Ref<VectorType>& b,
+      Eigen::Index rowStart,
+      Eigen::Index tileRows);
+
   [[nodiscard]] T R_band_entry(Eigen::Index iRow, Eigen::Index jCol) const {
     const auto bandwidth = R_band_.rows();
     MT_CHECK(iRow <= jCol);
@@ -572,6 +595,15 @@ class OnlineBandedHouseholderQR {
 
   /// Transformed right-hand side `Q * b`.
   VectorType y_;
+
+  /// Whether zeroBandedPart() reduces the rows in sparse tiles.
+  bool useSparseTiles_ = false;
+
+  /// For each banded row of R, a bitmask of the offsets d in [0, bandwidth) where the entry
+  /// (row, row + d) can be nonzero. Each row has `rowPatternWords_` 64-bit words. It is kept only
+  /// with useSparseTiles_.
+  std::vector<uint64_t> rowPatterns_;
+  Eigen::Index rowPatternWords_ = 0;
 };
 
 } // namespace momentum

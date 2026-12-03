@@ -847,18 +847,25 @@ Note that if you're trying to actually solve a problem using SGD, you should con
       std::shared_ptr<mm::SequenceSolverOptions>>(
       m, "SequenceSolverOptions", "Options specific to the sequence solver")
       .def(py::init<>())
-      .def("__repr__", [](const mm::SequenceSolverOptions& self) {
-        return fmt::format(
-            "SequenceSolverOptions(min_iterations={}, max_iterations={}, threshold={}, verbose={}, regularization={}, do_line_search={}, multithreaded={}, progress_bar={})",
-            self.minIterations,
-            self.maxIterations,
-            self.threshold,
-            boolToString(self.verbose),
-            self.regularization,
-            boolToString(self.doLineSearch),
-            boolToString(self.multithreaded),
-            boolToString(self.progressBar));
-      });
+      .def(
+          "__repr__",
+          [](const mm::SequenceSolverOptions& self) {
+            return fmt::format(
+                "SequenceSolverOptions(min_iterations={}, max_iterations={}, threshold={}, verbose={}, regularization={}, do_line_search={}, multithreaded={}, progress_bar={}, use_sparse_qr={})",
+                self.minIterations,
+                self.maxIterations,
+                self.threshold,
+                boolToString(self.verbose),
+                self.regularization,
+                boolToString(self.doLineSearch),
+                boolToString(self.multithreaded),
+                boolToString(self.progressBar),
+                boolToString(self.useSparseQR));
+          })
+      .def_readwrite(
+          "use_sparse_qr",
+          &mm::SequenceSolverOptions::useSparseQR,
+          "Exploit the sparsity of the per-frame Jacobian rows in the banded QR: reduce the rows in tiles that skip zero entries and factorize each frame's parameters starting from those that affect the smallest part of the skeleton. The step equals the dense banded QR step up to floating-point rounding.");
 
   py::class_<
       mm::SequenceCholeskySolverOptions,
