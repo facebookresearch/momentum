@@ -158,6 +158,7 @@ solver_public_headers = [
     "solver/subset_gauss_newton_solver.h",
     "solver/gradient_descent_solver.h",
     "solver/gauss_newton_solver_qr.h",
+    "solver/online_qr_accumulation.h",
     "solver/trust_region_qr.h",
 ]
 
@@ -169,12 +170,14 @@ solver_sources = [
     "solver/subset_gauss_newton_solver.cpp",
     "solver/gradient_descent_solver.cpp",
     "solver/gauss_newton_solver_qr.cpp",
+    "solver/online_qr_accumulation.cpp",
     "solver/trust_region_qr.cpp",
 ]
 
 solver_test_sources = [
     "test/solver/gauss_newton_solver_test.cpp",
     "test/solver/gradient_descent_solver_test.cpp",
+    "test/solver/online_qr_accumulation_test.cpp",
     "test/solver/solver_function_test.cpp",
     "test/solver/solver_test.cpp",
     "test/solver/subset_gauss_newton_solver_test.cpp",
@@ -188,6 +191,7 @@ gauss_newton_solver_test_sources = [
 
 # Built as its own CMake test; see the solver_test TODO in CMakeLists.txt.
 trust_region_qr_test_sources = [
+    "test/solver/online_qr_accumulation_test.cpp",
     "test/solver/trust_region_qr_test.cpp",
 ]
 

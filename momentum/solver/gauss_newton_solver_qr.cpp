@@ -8,6 +8,7 @@
 #include "momentum/solver/gauss_newton_solver_qr.h"
 
 #include "momentum/common/profile.h"
+#include "momentum/solver/online_qr_accumulation.h"
 #include "momentum/solver/solver_function.h"
 
 namespace momentum {
@@ -50,12 +51,6 @@ template <typename T>
 void GaussNewtonSolverQRT<T>::doIteration() {
   MT_PROFILE_FUNCTION();
 
-  // Initialize Jacobian computation (sets up SkeletonState, MeshState, etc.)
-  {
-    MT_PROFILE_EVENT("Initialize Jacobian computation");
-    this->solverFunction_->initializeJacobianComputation(this->parameters_);
-  }
-
   const auto nFullParams = static_cast<Eigen::Index>(this->parameters_.size());
 
   std::vector<Eigen::Index> enabledParameters;
@@ -76,41 +71,13 @@ void GaussNewtonSolverQRT<T>::doIteration() {
   // the QR solver wants the square root of that lambda.
   qrSolver_.reset(nSubsetParams, std::sqrt(regularization_));
 
-  double error_orig = 0.0;
-  const size_t numBlocks = this->solverFunction_->getJacobianBlockCount();
-
-  for (size_t blockIdx = 0; blockIdx < numBlocks; ++blockIdx) {
-    const size_t blockSize = this->solverFunction_->getJacobianBlockSize(blockIdx);
-    if (blockSize == 0) {
-      continue;
-    }
-
-    const auto paddedBlockSize = padToSimdAlignment(blockSize);
-    const auto rows = static_cast<Eigen::Index>(paddedBlockSize);
-
-    jacobian_.resize(rows, nFullParams);
-    residual_.resize(rows);
-
-    size_t usedRows = 0;
-    error_orig += this->solverFunction_->computeJacobianBlock(
-        this->parameters_, blockIdx, jacobian_.mat(), residual_.vec(), usedRows);
-
-    if (usedRows > 0) {
-      qrSolver_.addMutating(
-          ColumnIndexedMatrix<Eigen::MatrixX<T>>(
-              jacobian_.mat().topRows(usedRows), enabledParameters),
-          residual_.vec().head(usedRows));
-    }
-
-    jacobian_.clearRows(usedRows);
-    residual_.clearRows(usedRows);
-  }
-
-  // Finalize Jacobian computation
-  {
-    MT_PROFILE_EVENT("Finalize Jacobian computation");
-    this->solverFunction_->finalizeJacobianComputation();
-  }
+  const double error_orig = detail::accumulateJacobianQR<T>(
+      *this->solverFunction_,
+      this->parameters_,
+      enabledParameters,
+      qrSolver_,
+      jacobian_,
+      residual_);
 
   this->error_ = error_orig;
 
