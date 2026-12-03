@@ -182,9 +182,9 @@ Additional Inherited Members</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename T&gt;<br />
 class momentum::TrustRegionQRT&lt; T &gt;</div><p>Trust region solver for least-squares problems that factors the Jacobian with an online QR. </p>
-<p>Works with any <a class="el" href="classmomentum_1_1SolverFunctionT.html" title="Abstract base class for optimization objective functions.">SolverFunctionT</a> that implements the block-wise Jacobian interface; each block is folded into the QR factorization as it is computed, so the full Jacobian is never stored. </p>
+<p>Works with any <a class="el" href="classmomentum_1_1SolverFunctionT.html" title="Abstract base class for optimization objective functions.">SolverFunctionT</a> that implements the block-wise Jacobian interface. Blocks are folded into the QR factorization in chunks of a few hundred rows as they are computed, so the full Jacobian is never stored. </p>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8h_source.html#l00087">87</a> of file <a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8h_source.html#l00088">88</a> of file <a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ae13f5368279b4b21062bebadce9a7366" name="ae13f5368279b4b21062bebadce9a7366"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ae13f5368279b4b21062bebadce9a7366">&#9670;&#160;</a></span>TrustRegionQRT()</h2>
@@ -207,9 +207,9 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00239">239</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00240">240</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="trust__region__qr_8cpp_source.html#l00259">setOptions()</a>, <a class="el" href="solver_8cpp_source.html#l00020">momentum::SolverT&lt; T &gt;::SolverT()</a>, and <a class="el" href="trust__region__qr_8h_source.html#l00025">momentum::TrustRegionQROptions::trustRegionRadius_</a>.</p>
+<p class="reference">References <a class="el" href="trust__region__qr_8cpp_source.html#l00260">setOptions()</a>, <a class="el" href="solver_8cpp_source.html#l00020">momentum::SolverT&lt; T &gt;::SolverT()</a>, and <a class="el" href="trust__region__qr_8h_source.html#l00025">momentum::TrustRegionQROptions::trustRegionRadius_</a>.</p>
 
 </div>
 </div>
@@ -243,11 +243,11 @@ template&lt;typename T&gt; </div>
 
 <p>Implements <a class="el" href="classmomentum_1_1SolverT.html#a32a0ad18ba9f9d3685c46d8d7817484c">momentum::SolverT&lt; T &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00338">338</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00311">311</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="solver_8h_source.html#l00126">momentum::SolverT&lt; T &gt;::error_</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00173">momentum::detail::TrustRegionSubproblem&lt; T &gt;::findLambda()</a>, <a class="el" href="log_8h_source.html#l00185">MT_LOGI_IF</a>, <a class="el" href="profile_8h_source.html#l00112">MT_PROFILE_EVENT</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="solver_8h_source.html#l00109">momentum::SolverT&lt; T &gt;::parameters_</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00219">momentum::detail::TrustRegionSubproblem&lt; T &gt;::parameterStep()</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00210">momentum::detail::TrustRegionSubproblem&lt; T &gt;::predictedDecrease()</a>, <a class="el" href="solver_8h_source.html#l00106">momentum::SolverT&lt; T &gt;::solverFunction_</a>, and <a class="el" href="solver_8h_source.html#l00142">momentum::SolverT&lt; T &gt;::verbose_</a>.</p>
+<p class="reference">References <a class="el" href="solver_8h_source.html#l00126">momentum::SolverT&lt; T &gt;::error_</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00174">momentum::detail::TrustRegionSubproblem&lt; T &gt;::findLambda()</a>, <a class="el" href="log_8h_source.html#l00185">MT_LOGI_IF</a>, <a class="el" href="profile_8h_source.html#l00112">MT_PROFILE_EVENT</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="solver_8h_source.html#l00109">momentum::SolverT&lt; T &gt;::parameters_</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00220">momentum::detail::TrustRegionSubproblem&lt; T &gt;::parameterStep()</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00211">momentum::detail::TrustRegionSubproblem&lt; T &gt;::predictedDecrease()</a>, <a class="el" href="solver_8h_source.html#l00106">momentum::SolverT&lt; T &gt;::solverFunction_</a>, and <a class="el" href="solver_8h_source.html#l00142">momentum::SolverT&lt; T &gt;::verbose_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="trust__region__qr_8h_source.html#l00095">momentum::TrustRegionQRT&lt; float &gt;::iter()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="trust__region__qr_8h_source.html#l00096">momentum::TrustRegionQRT&lt; float &gt;::iter()</a>.</p>
 
 </div>
 </div>
@@ -280,7 +280,7 @@ template&lt;typename T&gt; </div>
 
 <p>Implements <a class="el" href="classmomentum_1_1SolverT.html#a47f157512a85dc424e0f4fba0fb495ad">momentum::SolverT&lt; T &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00249">249</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00250">250</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
 
 </div>
 </div>
@@ -309,7 +309,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8h_source.html#l00105">105</a> of file <a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8h_source.html#l00106">106</a> of file <a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a>.</p>
 
 </div>
 </div>
@@ -338,7 +338,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8h_source.html#l00100">100</a> of file <a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8h_source.html#l00101">101</a> of file <a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a>.</p>
 
 </div>
 </div>
@@ -371,9 +371,9 @@ template&lt;typename T&gt; </div>
 
 <p>Implements <a class="el" href="classmomentum_1_1SolverT.html#aca3cea8b7d3df7da0ae68e7aeae55cfa">momentum::SolverT&lt; T &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00254">254</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00255">255</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="trust__region__qr_8h_source.html#l00100">momentum::TrustRegionQRT&lt; float &gt;::init()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="trust__region__qr_8h_source.html#l00101">momentum::TrustRegionQRT&lt; float &gt;::init()</a>.</p>
 
 </div>
 </div>
@@ -402,7 +402,7 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8h_source.html#l00095">95</a> of file <a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8h_source.html#l00096">96</a> of file <a class="el" href="trust__region__qr_8h_source.html">trust_region_qr.h</a>.</p>
 
 </div>
 </div>
@@ -435,11 +435,11 @@ template&lt;typename T&gt; </div>
 
 <p>Reimplemented from <a class="el" href="classmomentum_1_1SolverT.html#a199af677b34be0c2221ca6ad62698e62">momentum::SolverT&lt; T &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00259">259</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="trust__region__qr_8cpp_source.html#l00260">260</a> of file <a class="el" href="trust__region__qr_8cpp_source.html">trust_region_qr.cpp</a>.</p>
 
 <p class="reference">References <a class="el" href="solver_8cpp_source.html#l00032">momentum::SolverT&lt; T &gt;::setOptions()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00239">TrustRegionQRT()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00240">TrustRegionQRT()</a>.</p>
 
 </div>
 </div>

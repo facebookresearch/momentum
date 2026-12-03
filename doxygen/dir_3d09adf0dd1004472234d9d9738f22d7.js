@@ -9,6 +9,8 @@ var dir_3d09adf0dd1004472234d9d9738f22d7 =
     [ "gauss_newton_solver_sparse.h", "gauss__newton__solver__sparse_8h.html", "gauss__newton__solver__sparse_8h" ],
     [ "gradient_descent_solver.cpp", "gradient__descent__solver_8cpp.html", null ],
     [ "gradient_descent_solver.h", "gradient__descent__solver_8h.html", "gradient__descent__solver_8h" ],
+    [ "online_qr_accumulation.cpp", "online__qr__accumulation_8cpp.html", "online__qr__accumulation_8cpp" ],
+    [ "online_qr_accumulation.h", "online__qr__accumulation_8h.html", "online__qr__accumulation_8h" ],
     [ "solver.cpp", "solver_8cpp.html", null ],
     [ "solver.h", "solver_8h.html", "solver_8h" ],
     [ "solver_function.cpp", "solver__function_8cpp.html", null ],

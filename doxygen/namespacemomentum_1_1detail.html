@@ -156,6 +156,11 @@ Functions</h2></td></tr>
 <tr class="memitem:a5162b7ceb2183a56cfe8b729e9d8fd9c template"><td class="memItemLeft" align="right" valign="top">Derived::PlainObject&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5162b7ceb2183a56cfe8b729e9d8fd9c">generateMatrixNormal</a> (const Eigen::MatrixBase&lt; Derived &gt; &amp;mean, const Eigen::MatrixBase&lt; Derived &gt; &amp;sigma, Generator &amp;generator)</td></tr>
 <tr class="memitem:a34e8d0b886d19a599e6436575d90a500" id="r_a34e8d0b886d19a599e6436575d90a500"><td class="memTemplParams" colspan="2">template&lt;typename T, typename Generator&gt; </td></tr>
 <tr class="memitem:a34e8d0b886d19a599e6436575d90a500 template"><td class="memItemLeft" align="right" valign="top">T&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a34e8d0b886d19a599e6436575d90a500">generateNormal</a> (const T &amp;mean, const T &amp;sigma, Generator &amp;generator)</td></tr>
+<tr class="memitem:a27468550d0d5d10395930a796164fc13" id="r_a27468550d0d5d10395930a796164fc13"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
+<tr class="memitem:a27468550d0d5d10395930a796164fc13 template"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a27468550d0d5d10395930a796164fc13">accumulateJacobianQR</a> (<a class="el" href="classmomentum_1_1SolverFunctionT.html">SolverFunctionT</a>&lt; T &gt; &amp;solverFunction, const Eigen::VectorX&lt; T &gt; &amp;parameters, <a class="el" href="namespacemomentum.html#ac6fd5c9bb7384ad88c338a40b8206158">span</a>&lt; const Eigen::Index &gt; enabledParameters, <a class="el" href="classmomentum_1_1OnlineHouseholderQR.html">OnlineHouseholderQR</a>&lt; T &gt; &amp;qr, <a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; T &gt; &amp;jacobian, <a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; T &gt; &amp;residual, size_t targetRowsPerChunk=<a class="el" href="#ab096646ba1e4ca00d9289cd7cd3f4da7">kQrTargetRowsPerChunk</a>)</td></tr>
+<tr class="memdesc:a27468550d0d5d10395930a796164fc13"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the Jacobian of a solver function block by block and folds it into an online QR.  <br /></td></tr>
+<tr class="memitem:a82550fe03cbc7d26fae78cf442acc6b0" id="r_a82550fe03cbc7d26fae78cf442acc6b0"><td class="memItemLeft" align="right" valign="top">template double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a82550fe03cbc7d26fae78cf442acc6b0">accumulateJacobianQR&lt; float &gt;</a> (<a class="el" href="classmomentum_1_1SolverFunctionT.html">SolverFunctionT</a>&lt; float &gt; &amp;, const Eigen::VectorXf &amp;, <a class="el" href="namespacemomentum.html#ac6fd5c9bb7384ad88c338a40b8206158">span</a>&lt; const Eigen::Index &gt;, <a class="el" href="classmomentum_1_1OnlineHouseholderQR.html">OnlineHouseholderQR</a>&lt; float &gt; &amp;, <a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; float &gt; &amp;, <a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; float &gt; &amp;, size_t)</td></tr>
+<tr class="memitem:a1b0cfd54ec94f3b67ae34edfb837b2ac" id="r_a1b0cfd54ec94f3b67ae34edfb837b2ac"><td class="memItemLeft" align="right" valign="top">template double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1b0cfd54ec94f3b67ae34edfb837b2ac">accumulateJacobianQR&lt; double &gt;</a> (<a class="el" href="classmomentum_1_1SolverFunctionT.html">SolverFunctionT</a>&lt; double &gt; &amp;, const Eigen::VectorXd &amp;, <a class="el" href="namespacemomentum.html#ac6fd5c9bb7384ad88c338a40b8206158">span</a>&lt; const Eigen::Index &gt;, <a class="el" href="classmomentum_1_1OnlineHouseholderQR.html">OnlineHouseholderQR</a>&lt; double &gt; &amp;, <a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; double &gt; &amp;, <a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; double &gt; &amp;, size_t)</td></tr>
 <tr class="memitem:aa6cd5fae2e3400ce7a7ddb13b2c83717" id="r_aa6cd5fae2e3400ce7a7ddb13b2c83717"><td class="memTemplParams" colspan="2">template&lt;typename ErrorFunctionType&gt; </td></tr>
 <tr class="memitem:aa6cd5fae2e3400ce7a7ddb13b2c83717 template"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6cd5fae2e3400ce7a7ddb13b2c83717">computeJacobianSize</a> (const std::vector&lt; std::shared_ptr&lt; ErrorFunctionType &gt; &gt; &amp;functions)</td></tr>
 <tr class="memitem:ae7650c2c01f359691644123a093519eb" id="r_ae7650c2c01f359691644123a093519eb"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
@@ -191,6 +196,8 @@ Variables</h2></td></tr>
 <tr class="memitem:a00c056f5c0aaa3a107413897bfcfc8d8 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a00c056f5c0aaa3a107413897bfcfc8d8">is_compatible_to_uniform_int_distribution_v</a></td></tr>
 <tr class="memitem:a9763013f6c3661770f83e7a1ed7e523e" id="r_a9763013f6c3661770f83e7a1ed7e523e"><td class="memTemplParams" colspan="2">template&lt;typename T&gt; </td></tr>
 <tr class="memitem:a9763013f6c3661770f83e7a1ed7e523e template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9763013f6c3661770f83e7a1ed7e523e">is_base_of_matrix_v</a> = <a class="el" href="#ac9db2ee62bc8c7ddc07b69cfb3623d9b">is_base_of_matrix</a>&lt;T&gt;::value</td></tr>
+<tr class="memitem:ab096646ba1e4ca00d9289cd7cd3f4da7" id="r_ab096646ba1e4ca00d9289cd7cd3f4da7"><td class="memItemLeft" align="right" valign="top">constexpr size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab096646ba1e4ca00d9289cd7cd3f4da7">kQrTargetRowsPerChunk</a> = 256</td></tr>
+<tr class="memdesc:ab096646ba1e4ca00d9289cd7cd3f4da7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Default number of Jacobian rows folded into the QR factorization per update.  <br /></td></tr>
 </table>
 <a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Typedef Documentation</h2>
 <a id="a9db8d54cf95b3884085a5a6d6346c2a4" name="a9db8d54cf95b3884085a5a6d6346c2a4"></a>
@@ -368,6 +375,168 @@ template&lt;typename RealType&gt; </div>
 <p class="reference">References <a class="el" href="accessor__utils_8h_source.html#l00166">bufferViewAt()</a>, <a class="el" href="accessor__utils_8h_source.html#l00180">bufferViewBytes()</a>, <a class="el" href="accessor__utils_8h_source.html#l00030">momentum::getComponentSize()</a>, <a class="el" href="accessor__utils_8h_source.html#l00047">momentum::getTypeSize()</a>, and <a class="el" href="exception_8h_source.html#l00055">MT_THROW_IF</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="accessor__utils_8h_source.html#l00427">momentum::copyAccessorBuffer()</a>.</p>
+
+</div>
+</div>
+<a id="a27468550d0d5d10395930a796164fc13" name="a27468550d0d5d10395930a796164fc13"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a27468550d0d5d10395930a796164fc13">&#9670;&#160;</a></span>accumulateJacobianQR()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">double momentum::detail::accumulateJacobianQR </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1SolverFunctionT.html">SolverFunctionT</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>solverFunction</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::VectorX&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>parameters</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacemomentum.html#ac6fd5c9bb7384ad88c338a40b8206158">span</a>&lt; const Eigen::Index &gt;</td>          <td class="paramname"><span class="paramname"><em>enabledParameters</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1OnlineHouseholderQR.html">OnlineHouseholderQR</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>qr</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>jacobian</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; T &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>residual</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>targetRowsPerChunk</em></span><span class="paramdefsep"> = </span><span class="paramdefval"><a class="el" href="#ab096646ba1e4ca00d9289cd7cd3f4da7">kQrTargetRowsPerChunk</a></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Computes the Jacobian of a solver function block by block and folds it into an online QR. </p>
+<p>Consecutive blocks are packed into chunks of up to <code class="param">targetRowsPerChunk</code> rows (a chunk always holds at least one block, since blocks are never split), and each chunk is added to <code class="param">qr</code> with one update. Calls initializeJacobianComputation() and finalizeJacobianComputation() on <code class="param">solverFunction</code>.</p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">solverFunction</td><td>The solver function whose Jacobian blocks are accumulated. </td></tr>
+    <tr><td class="paramname">parameters</td><td>The full parameter vector to evaluate the Jacobian at. </td></tr>
+    <tr><td class="paramname">enabledParameters</td><td>Indices of the parameters (Jacobian columns) the QR solves for; <code class="param">qr</code> must have been reset to this many columns. </td></tr>
+    <tr><td class="paramname">qr</td><td>The QR factorization to add the Jacobian rows and residuals to. </td></tr>
+    <tr><td class="paramname">jacobian</td><td>Scratch storage for a chunk of Jacobian rows. </td></tr>
+    <tr><td class="paramname">residual</td><td>Scratch storage for a chunk of residuals. </td></tr>
+    <tr><td class="paramname">targetRowsPerChunk</td><td>Target number of rows per QR update. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>The total error summed over all blocks. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="online__qr__accumulation_8cpp_source.html#l00018">18</a> of file <a class="el" href="online__qr__accumulation_8cpp_source.html">online_qr_accumulation.cpp</a>.</p>
+
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00172">momentum::OnlineHouseholderQR&lt; T &gt;::addMutating()</a>, <a class="el" href="scratch__matrix_8h_source.html#l00073">momentum::ScratchMatrix&lt; T &gt;::clearRows()</a>, <a class="el" href="classmomentum_1_1SolverFunctionT.html#a5095f8478207ef1b92de69e22c583141">momentum::SolverFunctionT&lt; T &gt;::computeJacobianBlock()</a>, <a class="el" href="solver__function_8cpp_source.html#l00169">momentum::SolverFunctionT&lt; T &gt;::finalizeJacobianComputation()</a>, <a class="el" href="classmomentum_1_1SolverFunctionT.html#ab0560e343c466e6a740765f5d57a87fd">momentum::SolverFunctionT&lt; T &gt;::getJacobianBlockCount()</a>, <a class="el" href="classmomentum_1_1SolverFunctionT.html#afe80061c521fec526def775c3481fd9b">momentum::SolverFunctionT&lt; T &gt;::getJacobianBlockSize()</a>, <a class="el" href="classmomentum_1_1SolverFunctionT.html#a84aa68fadfbcaa68d9c2603fbd45ae98">momentum::SolverFunctionT&lt; T &gt;::initializeJacobianComputation()</a>, <a class="el" href="scratch__matrix_8h_source.html#l00098">momentum::ScratchMatrix&lt; T &gt;::mat()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="solver__function_8h_source.html#l00027">momentum::padToSimdAlignment()</a>, <a class="el" href="scratch__matrix_8h_source.html#l00057">momentum::ScratchMatrix&lt; T &gt;::resize()</a>, and <a class="el" href="scratch__matrix_8h_source.html#l00103">momentum::ScratchMatrix&lt; T &gt;::vec()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00051">momentum::GaussNewtonSolverQRT&lt; T &gt;::doIteration()</a>.</p>
+
+</div>
+</div>
+<a id="a1b0cfd54ec94f3b67ae34edfb837b2ac" name="a1b0cfd54ec94f3b67ae34edfb837b2ac"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1b0cfd54ec94f3b67ae34edfb837b2ac">&#9670;&#160;</a></span>accumulateJacobianQR&lt; double &gt;()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">template double <a class="el" href="#a27468550d0d5d10395930a796164fc13">momentum::detail::accumulateJacobianQR</a>&lt; double &gt; </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1SolverFunctionT.html">SolverFunctionT</a>&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::VectorXd &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacemomentum.html#ac6fd5c9bb7384ad88c338a40b8206158">span</a>&lt; const Eigen::Index &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1OnlineHouseholderQR.html">OnlineHouseholderQR</a>&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; double &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a82550fe03cbc7d26fae78cf442acc6b0" name="a82550fe03cbc7d26fae78cf442acc6b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a82550fe03cbc7d26fae78cf442acc6b0">&#9670;&#160;</a></span>accumulateJacobianQR&lt; float &gt;()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">template double <a class="el" href="#a27468550d0d5d10395930a796164fc13">momentum::detail::accumulateJacobianQR</a>&lt; float &gt; </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1SolverFunctionT.html">SolverFunctionT</a>&lt; float &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::VectorXf &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespacemomentum.html#ac6fd5c9bb7384ad88c338a40b8206158">span</a>&lt; const Eigen::Index &gt;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1OnlineHouseholderQR.html">OnlineHouseholderQR</a>&lt; float &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; float &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a>&lt; float &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
 
 </div>
 </div>
@@ -1192,6 +1361,33 @@ template&lt;typename T&gt; </div>
 <p class="definition">Definition at line <a class="el" href="random-inl_8h_source.html#l00046">46</a> of file <a class="el" href="random-inl_8h_source.html">random-inl.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="random-inl_8h_source.html#l00124">generateScalarNormal()</a>, and <a class="el" href="random-inl_8h_source.html#l00069">generateScalarUniform()</a>.</p>
+
+</div>
+</div>
+<a id="ab096646ba1e4ca00d9289cd7cd3f4da7" name="ab096646ba1e4ca00d9289cd7cd3f4da7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab096646ba1e4ca00d9289cd7cd3f4da7">&#9670;&#160;</a></span>kQrTargetRowsPerChunk</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t momentum::detail::kQrTargetRowsPerChunk = 256</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Default number of Jacobian rows folded into the QR factorization per update. </p>
+<p>Every <a class="el" href="classmomentum_1_1OnlineHouseholderQR.html" title="Online (incremental) Householder QR solver for tall, column-sparse least-squares problems.">OnlineHouseholderQR</a> update sweeps the whole R factor, so updating once per small Jacobian block wastes most of the work on that sweep, while assembling the full Jacobian of a tall problem falls out of cache. Chunks of a few hundred rows avoid both. </p>
+
+<p class="definition">Definition at line <a class="el" href="online__qr__accumulation_8h_source.html#l00026">26</a> of file <a class="el" href="online__qr__accumulation_8h_source.html">online_qr_accumulation.h</a>.</p>
 
 </div>
 </div>

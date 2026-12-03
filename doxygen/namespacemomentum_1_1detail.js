@@ -23,6 +23,9 @@ var namespacemomentum_1_1detail =
       [ "UnsignedInt", "namespacemomentum_1_1detail.html#a3bd1eb98a6d8430bf05cdf4c24e8c6b7ac93cff91b6b9a57fa32bbe1863150070", null ]
     ] ],
     [ "accessorElementCount", "namespacemomentum_1_1detail.html#a6d00819527298e10a101f6c622c9dc6a", null ],
+    [ "accumulateJacobianQR", "namespacemomentum_1_1detail.html#a27468550d0d5d10395930a796164fc13", null ],
+    [ "accumulateJacobianQR< double >", "namespacemomentum_1_1detail.html#a1b0cfd54ec94f3b67ae34edfb837b2ac", null ],
+    [ "accumulateJacobianQR< float >", "namespacemomentum_1_1detail.html#a82550fe03cbc7d26fae78cf442acc6b0", null ],
     [ "bufferViewAt", "namespacemomentum_1_1detail.html#a79ca25b0ffc9cba834379a958fad68aa", null ],
     [ "bufferViewBytes", "namespacemomentum_1_1detail.html#a03f76793522f77461883ab09a8a8d955", null ],
     [ "buildSequenceColumnIndices", "namespacemomentum_1_1detail.html#ae7650c2c01f359691644123a093519eb", null ],
@@ -46,5 +49,6 @@ var namespacemomentum_1_1detail =
     [ "throwImpl", "namespacemomentum_1_1detail.html#a1809e5f22ece83c7f57a9887a8b114bd", null ],
     [ "throwImpl", "namespacemomentum_1_1detail.html#a7bfc6cd509e5a82687cf5f420b553aff", null ],
     [ "is_base_of_matrix_v", "namespacemomentum_1_1detail.html#a9763013f6c3661770f83e7a1ed7e523e", null ],
-    [ "is_compatible_to_uniform_int_distribution_v", "namespacemomentum_1_1detail.html#a00c056f5c0aaa3a107413897bfcfc8d8", null ]
+    [ "is_compatible_to_uniform_int_distribution_v", "namespacemomentum_1_1detail.html#a00c056f5c0aaa3a107413897bfcfc8d8", null ],
+    [ "kQrTargetRowsPerChunk", "namespacemomentum_1_1detail.html#ab096646ba1e4ca00d9289cd7cd3f4da7", null ]
 ];
