@@ -52,7 +52,28 @@ class JtJAccumulatorT {
       Eigen::Ref<MatrixX<T>> jtj,
       Eigen::Ref<VectorX<T>> jtr);
 
+  /// Same as `accumulate()` for a float Jacobian, with the products formed in T.
+  ///
+  /// Used to build double-precision normal equations from float Jacobian rows.
+  void accumulateFromFloat(
+      const Eigen::Ref<const MatrixX<float>>& jacobian,
+      const Eigen::Ref<const VectorX<float>>& residual,
+      Eigen::Ref<MatrixX<T>> jtj,
+      Eigen::Ref<VectorX<T>> jtr);
+
  private:
+  template <typename InputScalar>
+  void accumulateImpl(
+      const Eigen::Ref<const MatrixX<InputScalar>>& jacobian,
+      const Eigen::Ref<const VectorX<InputScalar>>& residual,
+      Eigen::Ref<MatrixX<T>> jtj,
+      Eigen::Ref<VectorX<T>> jtr);
+
+  /// Dense row runs of a float Jacobian converted to T, for accumulateFromFloat(); only the top
+  /// rows are used.
+  MatrixX<T> convertedRows_;
+  VectorX<T> convertedResidual_;
+
   /// Indices of the columns that are nonzero in the current tile.
   std::vector<Eigen::Index> activeColumns_;
 

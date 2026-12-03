@@ -18,6 +18,7 @@
 #include "momentum/common/log.h"
 #include "momentum/common/profile.h"
 #include "momentum/common/progress_bar.h"
+#include "momentum/solver/jtj_accumulator.h"
 
 #include <dispenso/parallel_for.h>
 #include <dispenso/thread_pool.h>
@@ -188,11 +189,17 @@ class NormalEquationBlock {
       const Eigen::MatrixBase<JacobianDerived>& jacobian,
       Eigen::Index nBandColumns,
       const Eigen::MatrixBase<ResidualDerived>& residual,
-      size_t targetRowsPerJtJChunk) {
+      size_t targetRowsPerJtJChunk,
+      bool useSparseJtJ) {
     MT_CHECK(jacobian.rows() == residual.rows());
     MT_CHECK(iColOffset >= iColOffset_);
     MT_CHECK(iColOffset + nBandColumns <= iColOffset_ + nBand());
     MT_CHECK(jacobian.cols() == nBandColumns + nCommon());
+
+    if (useSparseJtJ) {
+      addSparse(iColOffset, jacobian, nBandColumns, residual, targetRowsPerJtJChunk);
+      return;
+    }
 
     const Eigen::Index nCommonColumns = nCommon();
     const Eigen::Index nRows = jacobian.rows();
@@ -257,6 +264,93 @@ class NormalEquationBlock {
       }
     }
   }
+  // This is add() with useSparseJtJ. JtJAccumulatorT builds the local J^T J of all rows and skips
+  // the zero entries. Then one pass adds it to the band, the common part and the right side.
+  template <typename JacobianDerived, typename ResidualDerived>
+  void addSparse(
+      Eigen::Index iColOffset,
+      const Eigen::MatrixBase<JacobianDerived>& jacobian,
+      Eigen::Index nBandColumns,
+      const Eigen::MatrixBase<ResidualDerived>& residual,
+      size_t targetRowsPerJtJChunk) {
+    using InputScalar = typename JacobianDerived::Scalar;
+    static_assert(std::is_same_v<InputScalar, typename ResidualDerived::Scalar>);
+
+    const Eigen::Index nCommonColumns = nCommon();
+    const Eigen::Index nColumns = nBandColumns + nCommonColumns;
+    const Eigen::Index nRows = jacobian.rows();
+    const Eigen::Index rowChunkSize = static_cast<Eigen::Index>(
+        std::max<size_t>(1, std::min<size_t>(targetRowsPerJtJChunk, nRows)));
+    const Eigen::Index localBandOffset = iColOffset - iColOffset_;
+
+    // This holds the lower triangle of the local J^T J.
+    localHessian_.setZero(nColumns, nColumns);
+    localRhs_.setZero(nColumns);
+    for (Eigen::Index rowStart = 0; rowStart < nRows; rowStart += rowChunkSize) {
+      const Eigen::Index rowsCur = std::min(rowChunkSize, nRows - rowStart);
+      const auto jacobianRows = jacobian.derived().middleRows(rowStart, rowsCur);
+      const auto residualRows = residual.derived().segment(rowStart, rowsCur);
+      if constexpr (std::is_same_v<InputScalar, T>) {
+        jtjAccumulator_.accumulate(jacobianRows, residualRows, localHessian_, localRhs_);
+      } else {
+        static_assert(std::is_same_v<InputScalar, float>);
+        jtjAccumulator_.accumulateFromFloat(jacobianRows, residualRows, localHessian_, localRhs_);
+      }
+    }
+
+    // Symmetric entry (i, j) of the local J^T J.
+    const auto localEntry = [&](Eigen::Index i, Eigen::Index j) {
+      return i >= j ? localHessian_(i, j) : localHessian_(j, i);
+    };
+
+    rhs_.segment(localBandOffset, nBandColumns).noalias() += localRhs_.head(nBandColumns);
+    if (nCommonColumns > 0) {
+      rhs_.tail(nCommonColumns).noalias() += localRhs_.tail(nCommonColumns);
+      common_.middleRows(localBandOffset, nBandColumns).noalias() +=
+          localHessian_.bottomLeftCorner(nCommonColumns, nBandColumns).transpose();
+      auto commonCommon = common_.bottomRows(nCommonColumns);
+      for (Eigen::Index j = 0; j < nCommonColumns; ++j) {
+        for (Eigen::Index i = 0; i < nCommonColumns; ++i) {
+          commonCommon(i, j) += localEntry(nBandColumns + i, nBandColumns + j);
+        }
+      }
+    }
+
+    if (hasBlockBand() && localBandOffset % blockSize_ == 0 && nBandColumns % blockSize_ == 0) {
+      const Eigen::Index blockOffset = localBandOffset / blockSize_;
+      const Eigen::Index nBlocks = nBandColumns / blockSize_;
+      for (Eigen::Index iBlock = 0; iBlock < nBlocks; ++iBlock) {
+        for (Eigen::Index jBlock = 0; jBlock <= iBlock; ++jBlock) {
+          const Eigen::Index iGlobalBlock = blockOffset + iBlock;
+          const Eigen::Index jGlobalBlock = blockOffset + jBlock;
+          if (iGlobalBlock - jGlobalBlock >= blockBandwidth_) {
+            continue;
+          }
+          auto block = blockBandBlock(iGlobalBlock, jGlobalBlock);
+          for (Eigen::Index j = 0; j < blockSize_; ++j) {
+            for (Eigen::Index i = 0; i < blockSize_; ++i) {
+              const Eigen::Index iGlobal = iGlobalBlock * blockSize_ + i;
+              const Eigen::Index jGlobal = jGlobalBlock * blockSize_ + j;
+              if (std::abs(iGlobal - jGlobal) < bandwidth_) {
+                block(i, j) += localEntry(iBlock * blockSize_ + i, jBlock * blockSize_ + j);
+              }
+            }
+          }
+        }
+      }
+    } else {
+      for (Eigen::Index iBand = 0; iBand < nBandColumns; ++iBand) {
+        const Eigen::Index iLocal = localBandOffset + iBand;
+        for (Eigen::Index jBand = iBand; jBand < nBandColumns; ++jBand) {
+          const Eigen::Index jLocal = localBandOffset + jBand;
+          if (jLocal - iLocal >= bandwidth()) {
+            continue;
+          }
+          bandEntry(iLocal, jLocal) += localHessian_(jBand, iBand);
+        }
+      }
+    }
+  }
 
   void mergeBlock(const NormalEquationBlock& rhs) {
     MT_CHECK(nCommon() == rhs.nCommon());
@@ -300,6 +394,11 @@ class NormalEquationBlock {
   MatrixType blockBand_;
   MatrixType common_;
   VectorType rhs_;
+
+  // Scratch for add(), kept to avoid allocating per call.
+  JtJAccumulatorT<T> jtjAccumulator_;
+  MatrixType localHessian_;
+  VectorType localRhs_;
 };
 
 template <typename T>
@@ -499,7 +598,8 @@ AccumulationResult<T, NormalEquationScalar> processChunk(
     size_t chunkStart,
     size_t chunkEnd,
     size_t bandwidthFrames,
-    size_t targetRowsPerJtJChunk) {
+    size_t targetRowsPerJtJChunk,
+    bool useSparseJtJ) {
   const Eigen::Index perFrameParams = fn->getPerFrameParameterIndices().size();
   const Eigen::Index storageBlockSize = std::max<Eigen::Index>(1, perFrameParams);
   const Eigen::Index nCommon = fn->getUniversalParameterIndices().size();
@@ -528,7 +628,8 @@ AccumulationResult<T, NormalEquationScalar> processChunk(
           jacRes.jacobian,
           jacRes.nBandColumns,
           jacRes.residual.topRows(jacRes.usedRows),
-          targetRowsPerJtJChunk);
+          targetRowsPerJtJChunk,
+          useSparseJtJ);
     }
   }
 
@@ -544,7 +645,8 @@ AccumulationResult<T, NormalEquationScalar> processChunk(
             jacRes.jacobian,
             jacRes.nBandColumns,
             jacRes.residual.topRows(jacRes.usedRows),
-            targetRowsPerJtJChunk);
+            targetRowsPerJtJChunk,
+            useSparseJtJ);
       }
     }
   }
@@ -558,7 +660,8 @@ AccumulationResult<T, NormalEquationScalar> processBoundarySequenceFrame(
     size_t iFrame,
     size_t bandwidthFrames,
     size_t chunkEnd,
-    size_t targetRowsPerJtJChunk) {
+    size_t targetRowsPerJtJChunk,
+    bool useSparseJtJ) {
   const Eigen::Index perFrameParams = fn->getPerFrameParameterIndices().size();
   const Eigen::Index storageBlockSize = std::max<Eigen::Index>(1, perFrameParams);
   const Eigen::Index nCommon = fn->getUniversalParameterIndices().size();
@@ -579,7 +682,8 @@ AccumulationResult<T, NormalEquationScalar> processBoundarySequenceFrame(
         jacRes.jacobian,
         jacRes.nBandColumns,
         jacRes.residual.topRows(jacRes.usedRows),
-        targetRowsPerJtJChunk);
+        targetRowsPerJtJChunk,
+        useSparseJtJ);
   }
 
   return {
@@ -979,6 +1083,7 @@ SequenceCholeskySolverT<T>::SequenceCholeskySolverT(
   chunkSize_ = SequenceCholeskySolverOptions().chunkSize;
   targetRowsPerJtJChunk_ = SequenceCholeskySolverOptions().targetRowsPerJtJChunk;
   useBlockLdlt_ = SequenceCholeskySolverOptions().useBlockLdlt;
+  useSparseJtJ_ = SequenceCholeskySolverOptions().useSparseJtJ;
 
   setOptions(options);
 }
@@ -996,6 +1101,7 @@ void SequenceCholeskySolverT<T>::setOptions(const SolverOptions& options) {
     chunkSize_ = std::max<size_t>(1, derivedOptions->chunkSize);
     targetRowsPerJtJChunk_ = std::max<size_t>(1, derivedOptions->targetRowsPerJtJChunk);
     useBlockLdlt_ = derivedOptions->useBlockLdlt;
+    useSparseJtJ_ = derivedOptions->useSparseJtJ;
     useDoublePrecisionNormalEquations_ = derivedOptions->useDoublePrecisionNormalEquations;
   }
 }
@@ -1080,7 +1186,7 @@ void SequenceCholeskySolverT<T>::doIterationWithNormalEquationScalar() {
         const size_t chunkStart = iChunk * chunkSize;
         const size_t chunkEnd = std::min(fn.getNumFrames(), chunkStart + chunkSize);
         chunkResults[iResult] = processChunk<T, NormalEquationScalar>(
-            &fn, chunkStart, chunkEnd, this->bandwidth_, targetRowsPerJtJChunk_);
+            &fn, chunkStart, chunkEnd, this->bandwidth_, targetRowsPerJtJChunk_, useSparseJtJ_);
       });
       for (size_t iResult = 0; iResult < batchSize; ++iResult) {
         mergeChunkResult(chunkResults[iResult]);
@@ -1091,7 +1197,7 @@ void SequenceCholeskySolverT<T>::doIterationWithNormalEquationScalar() {
       const size_t chunkStart = iChunk * chunkSize;
       const size_t chunkEnd = std::min(fn.getNumFrames(), chunkStart + chunkSize);
       auto result = processChunk<T, NormalEquationScalar>(
-          &fn, chunkStart, chunkEnd, this->bandwidth_, targetRowsPerJtJChunk_);
+          &fn, chunkStart, chunkEnd, this->bandwidth_, targetRowsPerJtJChunk_, useSparseJtJ_);
       mergeChunkResult(result);
     }
   }
@@ -1108,7 +1214,7 @@ void SequenceCholeskySolverT<T>::doIterationWithNormalEquationScalar() {
       }
       for (size_t iFrame = boundaryStart; iFrame < chunkEnd; ++iFrame) {
         auto result = processBoundarySequenceFrame<T, NormalEquationScalar>(
-            &fn, iFrame, this->bandwidth_, chunkEnd, targetRowsPerJtJChunk_);
+            &fn, iFrame, this->bandwidth_, chunkEnd, targetRowsPerJtJChunk_, useSparseJtJ_);
         globalHessian.mergeBlock(*result.normalEquations);
         this->error_ += result.error;
         if (progress) {
