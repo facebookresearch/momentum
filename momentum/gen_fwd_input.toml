@@ -201,6 +201,7 @@ template_classes = [
     "GaussNewtonSolver",
     "SparseGaussNewtonSolver",
     "GradientDescentSolver",
+    "JtJAccumulator",
     "SubsetGaussNewtonSolver",
     "GaussNewtonSolverQR",
     "TrustRegionQR",
