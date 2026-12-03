@@ -75,14 +75,17 @@ online_qr_public_headers = [
     "math/online_householder_qr.h",
     "math/scratch_matrix.h",
     "math/span_compat.h",
+    "math/sparse_online_householder_qr.h",
 ]
 
 online_qr_sources = [
     "math/online_householder_qr.cpp",
+    "math/sparse_online_householder_qr.cpp",
 ]
 
 online_qr_test_sources = [
     "test/math/online_qr_test.cpp",
+    "test/math/sparse_online_qr_test.cpp",
 ]
 
 math_public_headers = [
