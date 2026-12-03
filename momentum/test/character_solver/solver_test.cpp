@@ -729,6 +729,32 @@ TYPED_TEST(GaussNewtonEnabledParametersTest, MatchesDenseSubsetProblem) {
       }
     }
   }
+
+  // GaussNewtonSolverQR, with the dense or the sparse QR, solves the same damped problem by QR of
+  // the enabled Jacobian columns.
+  for (const bool useSparseQR : {false, true}) {
+    SCOPED_TRACE(fmt::format("useSparseQR={}", useSparseQR));
+    GaussNewtonSolverQROptions qrOptions(baseOptions);
+    qrOptions.regularization = kRegularization;
+    qrOptions.minIterations = 3;
+    qrOptions.maxIterations = 3;
+    qrOptions.useSparseQR = useSparseQR;
+    GaussNewtonSolverQRT<T> qrSolver(qrOptions, &solverFunction);
+    qrSolver.setEnabledParameters(enabled);
+    Eigen::VectorX<T> qrSolution = parametersInit;
+    qrSolver.solve(qrSolution);
+    for (Eigen::Index i = 0; i < nParams; ++i) {
+      if (!enabled.test(i)) {
+        EXPECT_EQ(qrSolution(i), parametersInit(i)) << "QR changed disabled parameter " << i;
+      } else if constexpr (std::is_same_v<T, double>) {
+        // QR and the normal equations round differently on this long chain.
+        EXPECT_NEAR(
+            qrSolution(i), expectedSolution(i), 1e-5 * (1.0 + std::abs(expectedSolution(i))))
+            << "QR parameter " << i;
+      }
+    }
+  }
+
   // The solve must move the enabled parameters, or the test proves nothing.
   EXPECT_GT((expectedSolution - parametersInit).cwiseAbs().maxCoeff(), T(0.01));
 }

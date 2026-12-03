@@ -943,7 +943,9 @@ if(MOMENTUM_BUILD_TESTING)
   mt_test(
     NAME online_qr_test
     SOURCES_VARS online_qr_test_sources
-    LINK_LIBRARIES online_qr
+    LINK_LIBRARIES
+      math
+      online_qr
   )
 
   mt_test(
