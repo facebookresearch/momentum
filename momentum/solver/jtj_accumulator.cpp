@@ -11,6 +11,7 @@
 
 #include <algorithm>
 #include <array>
+#include <type_traits>
 
 namespace momentum {
 
@@ -33,6 +34,25 @@ template <typename T>
 void JtJAccumulatorT<T>::accumulate(
     const Eigen::Ref<const MatrixX<T>>& jacobian,
     const Eigen::Ref<const VectorX<T>>& residual,
+    Eigen::Ref<MatrixX<T>> jtj,
+    Eigen::Ref<VectorX<T>> jtr) {
+  accumulateImpl<T>(jacobian, residual, jtj, jtr);
+}
+
+template <typename T>
+void JtJAccumulatorT<T>::accumulateFromFloat(
+    const Eigen::Ref<const MatrixX<float>>& jacobian,
+    const Eigen::Ref<const VectorX<float>>& residual,
+    Eigen::Ref<MatrixX<T>> jtj,
+    Eigen::Ref<VectorX<T>> jtr) {
+  accumulateImpl<float>(jacobian, residual, jtj, jtr);
+}
+
+template <typename T>
+template <typename InputScalar>
+void JtJAccumulatorT<T>::accumulateImpl(
+    const Eigen::Ref<const MatrixX<InputScalar>>& jacobian,
+    const Eigen::Ref<const VectorX<InputScalar>>& residual,
     Eigen::Ref<MatrixX<T>> jtj,
     Eigen::Ref<VectorX<T>> jtr) {
   const Eigen::Index nRows = jacobian.rows();
@@ -69,15 +89,30 @@ void JtJAccumulatorT<T>::accumulate(
       return;
     }
     const auto rows = jacobian.middleRows(denseStart, end - denseStart);
-    jtj.template selfadjointView<Eigen::Lower>().rankUpdate(rows.transpose());
-    jtr.noalias() += rows.transpose() * residual.segment(denseStart, end - denseStart);
+    const auto rowResidual = residual.segment(denseStart, end - denseStart);
+    if constexpr (std::is_same_v<InputScalar, T>) {
+      jtj.template selfadjointView<Eigen::Lower>().rankUpdate(rows.transpose());
+      jtr.noalias() += rows.transpose() * rowResidual;
+    } else {
+      const Eigen::Index n = end - denseStart;
+      if (convertedRows_.rows() < n || convertedRows_.cols() != nCols) {
+        convertedRows_.resize(std::max(n, convertedRows_.rows()), nCols);
+        convertedResidual_.resize(convertedRows_.rows());
+      }
+      auto converted = convertedRows_.topRows(n);
+      auto convertedResidual = convertedResidual_.head(n);
+      converted = rows.template cast<T>();
+      convertedResidual = rowResidual.template cast<T>();
+      jtj.template selfadjointView<Eigen::Lower>().rankUpdate(converted.transpose());
+      jtr.noalias() += converted.transpose() * convertedResidual;
+    }
     denseStart = -1;
   };
 
   using Packet = Eigen::Matrix<T, kBlock, 1>;
   // Use enough sums to hide the FMA latency, but not so many that registers spill.
   constexpr Eigen::Index kCols = sizeof(T) == 4 ? 8 : 4;
-  const T* const jacobianData = jacobian.data();
+  const InputScalar* const jacobianData = jacobian.data();
   const Eigen::Index colStride = jacobian.outerStride();
 
   for (Eigen::Index r0 = 0; r0 < nRows; r0 += kTileRows) {
@@ -85,7 +120,7 @@ void JtJAccumulatorT<T>::accumulate(
 
     Eigen::Index nActive = 0;
     for (Eigen::Index c = 0; c < nCols; ++c) {
-      if (hasNonZero<T, kTileRows>(jacobianData + c * colStride + r0, tileRows)) {
+      if (hasNonZero<InputScalar, kTileRows>(jacobianData + c * colStride + r0, tileRows)) {
         activeColumns_[nActive++] = c;
       }
     }
@@ -112,9 +147,9 @@ void JtJAccumulatorT<T>::accumulate(
       std::fill(tile + r * rowStride + nActive, tile + (r + 1) * rowStride, T(0));
     }
     for (Eigen::Index j = 0; j < nActive; ++j) {
-      const T* src = jacobianData + activeColumns_[j] * colStride + r0;
+      const InputScalar* src = jacobianData + activeColumns_[j] * colStride + r0;
       for (Eigen::Index r = 0; r < tileRows; ++r) {
-        tile[r * rowStride + j] = src[r];
+        tile[r * rowStride + j] = static_cast<T>(src[r]);
       }
     }
 
@@ -144,7 +179,8 @@ void JtJAccumulatorT<T>::accumulate(
     for (Eigen::Index ib = 0; ib < nActive; ib += kBlock) {
       Packet acc = Packet::Zero();
       for (Eigen::Index r = 0; r < tileRows; ++r) {
-        acc.noalias() += Eigen::Map<const Packet>(tile + r * rowStride + ib) * residual(r0 + r);
+        acc.noalias() +=
+            Eigen::Map<const Packet>(tile + r * rowStride + ib) * static_cast<T>(residual(r0 + r));
       }
       Eigen::Map<Packet>(tileJtR + ib) = acc;
     }
