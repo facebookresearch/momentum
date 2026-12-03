@@ -19,6 +19,7 @@
 #include <momentum/solver/gauss_newton_solver.h>
 #include <momentum/solver/gauss_newton_solver_qr.h>
 #include <momentum/solver/subset_gauss_newton_solver.h>
+#include <momentum/solver/trust_region_qr.h>
 
 #include <dispenso/parallel_for.h> // @manual
 #include <fmt/format.h>
@@ -756,6 +757,32 @@ Note that if you're trying to actually solve a problem using SGD, you should con
       });
 
   py::class_<
+      mm::TrustRegionQROptions,
+      mm::SolverOptions,
+      std::shared_ptr<mm::TrustRegionQROptions>>(
+      m,
+      "TrustRegionQROptions",
+      R"(Options specific to the :class:`TrustRegionQR` solver.
+
+:ivar trust_region_radius: Initial radius of the trust region in model parameter space.)")
+      .def(py::init<>())
+      .def(
+          "__repr__",
+          [](const mm::TrustRegionQROptions& self) {
+            return fmt::format(
+                "TrustRegionQROptions(min_iterations={}, max_iterations={}, threshold={}, verbose={}, trust_region_radius={})",
+                self.minIterations,
+                self.maxIterations,
+                self.threshold,
+                boolToString(self.verbose),
+                self.trustRegionRadius_);
+          })
+      .def_readwrite(
+          "trust_region_radius",
+          &mm::TrustRegionQROptions::trustRegionRadius_,
+          "Initial radius of the trust region in model parameter space.  The solver grows or shrinks it each iteration based on how well the Gauss-Newton model predicted the actual error decrease.");
+
+  py::class_<
       mm::SubsetGaussNewtonSolverOptions,
       mm::GaussNewtonSolverBaseOptions,
       std::shared_ptr<mm::SubsetGaussNewtonSolverOptions>>(
@@ -918,7 +945,7 @@ Note that if you're trying to actually solve a problem using SGD, you should con
   py::class_<mm::GaussNewtonSolverQR, mm::Solver, std::shared_ptr<mm::GaussNewtonSolverQR>>(
       m, "GaussNewtonSolverQR", "Gauss-Newton solver with QR decomposition")
       .def(
-          py::init<>([](mm::SkeletonSolverFunction* solverFunction,
+          py::init<>([](mm::SolverFunction* solverFunction,
                         const std::optional<mm::GaussNewtonSolverQROptions>& options) {
             return std::make_shared<mm::GaussNewtonSolverQRT<float>>(
                 options.value_or(mm::GaussNewtonSolverQROptions{}), solverFunction);
@@ -926,6 +953,28 @@ Note that if you're trying to actually solve a problem using SGD, you should con
           py::keep_alive<1, 2>(),
           py::arg("solver_function"),
           py::arg("options") = std::optional<mm::GaussNewtonSolverQROptions>{});
+
+  py::class_<mm::TrustRegionQR, mm::Solver, std::shared_ptr<mm::TrustRegionQR>>(
+      m,
+      "TrustRegionQR",
+      R"(Trust region solver for nonlinear least squares, using a QR factorization of the Jacobian.
+
+Each iteration minimizes the Gauss-Newton model of the error within a trust region around the current parameters, finding the Levenberg-Marquardt damping that keeps the step inside the region.  The region grows when the model predicts the error decrease well and shrinks when it does not, so no regularization or line search settings are needed.
+
+Works with any :class:`SolverFunction`, e.g. :class:`SkeletonSolverFunction`.)")
+      .def(
+          py::init<>([](mm::SolverFunction* solverFunction,
+                        const std::optional<mm::TrustRegionQROptions>& options) {
+            return std::make_shared<mm::TrustRegionQR>(
+                options.value_or(mm::TrustRegionQROptions{}), solverFunction);
+          }),
+          py::keep_alive<1, 2>(),
+          R"(Creates a trust region solver.
+
+:param solver_function: The :class:`SolverFunction` to minimize.
+:param options: Solver options; defaults to :class:`TrustRegionQROptions` with default values.)",
+          py::arg("solver_function"),
+          py::arg("options") = std::optional<mm::TrustRegionQROptions>{});
 
   py::class_<mm::SubsetGaussNewtonSolver, mm::Solver, std::shared_ptr<mm::SubsetGaussNewtonSolver>>(
       m,
