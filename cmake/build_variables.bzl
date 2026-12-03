@@ -153,6 +153,7 @@ solver_public_headers = [
     "solver/fwd.h",
     "solver/gauss_newton_solver.h",
     "solver/gauss_newton_solver_sparse.h",
+    "solver/jtj_accumulator.h",
     "solver/solver_function.h",
     "solver/solver.h",
     "solver/subset_gauss_newton_solver.h",
@@ -165,6 +166,7 @@ solver_public_headers = [
 solver_sources = [
     "solver/gauss_newton_solver.cpp",
     "solver/gauss_newton_solver_sparse.cpp",
+    "solver/jtj_accumulator.cpp",
     "solver/solver_function.cpp",
     "solver/solver.cpp",
     "solver/subset_gauss_newton_solver.cpp",
@@ -177,6 +179,7 @@ solver_sources = [
 solver_test_sources = [
     "test/solver/gauss_newton_solver_test.cpp",
     "test/solver/gradient_descent_solver_test.cpp",
+    "test/solver/jtj_accumulator_test.cpp",
     "test/solver/online_qr_accumulation_test.cpp",
     "test/solver/solver_function_test.cpp",
     "test/solver/solver_test.cpp",
@@ -187,6 +190,7 @@ solver_test_sources = [
 # Built as its own CMake test; see the solver_test TODO in CMakeLists.txt.
 gauss_newton_solver_test_sources = [
     "test/solver/gauss_newton_solver_test.cpp",
+    "test/solver/jtj_accumulator_test.cpp",
 ]
 
 # Built as its own CMake test; see the solver_test TODO in CMakeLists.txt.

@@ -717,14 +717,15 @@ Note that if you're trying to actually solve a problem using SGD, you should con
           "__repr__",
           [](const mm::GaussNewtonSolverOptions& self) {
             return fmt::format(
-                "GaussNewtonSolverOptions(min_iterations={}, max_iterations={}, threshold={}, verbose={}, regularization={}, do_line_search={}, use_block_jtj={})",
+                "GaussNewtonSolverOptions(min_iterations={}, max_iterations={}, threshold={}, verbose={}, regularization={}, do_line_search={}, use_block_jtj={}, use_sparse_jtj={})",
                 self.minIterations,
                 self.maxIterations,
                 self.threshold,
                 boolToString(self.verbose),
                 self.regularization,
                 boolToString(self.doLineSearch),
-                boolToString(self.useBlockJtJ));
+                boolToString(self.useBlockJtJ),
+                boolToString(self.useSparseJtJ));
           })
       .def_readwrite(
           "regularization",
@@ -737,7 +738,11 @@ Note that if you're trying to actually solve a problem using SGD, you should con
       .def_readwrite(
           "use_block_jtj",
           &mm::GaussNewtonSolverOptions::useBlockJtJ,
-          "Uses pre-computed JᵀJ and JᵀR from the solver function");
+          "Uses pre-computed JᵀJ and JᵀR from the solver function")
+      .def_readwrite(
+          "use_sparse_jtj",
+          &mm::GaussNewtonSolverOptions::useSparseJtJ,
+          "Skips zero Jacobian entries when building JᵀJ and JᵀR. The result equals the dense product up to floating-point summation order; faster when most Jacobian entries are zero, as in skeletal problems. Ignored when :attr:`use_block_jtj` is set.");
 
   py::class_<
       mm::GaussNewtonSolverQROptions,
