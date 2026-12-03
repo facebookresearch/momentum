@@ -122,8 +122,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2b58d7c27bc6405fea82e50956aa9fe9 inherit pub_methods_structmomentum_1_1SolverOptions" id="r_a2b58d7c27bc6405fea82e50956aa9fe9"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmomentum_1_1SolverOptions.html#a2b58d7c27bc6405fea82e50956aa9fe9">~SolverOptions</a> ()=default</td></tr>
 <tr class="memdesc:a2b58d7c27bc6405fea82e50956aa9fe9 inherit pub_methods_structmomentum_1_1SolverOptions"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor for polymorphic behavior.  <br /></td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
-Additional Inherited Members</h2></td></tr>
+<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Public Attributes</h2></td></tr>
+<tr class="memitem:a0aa5ef4c2ca2fa7f6954b58d907e6170" id="r_a0aa5ef4c2ca2fa7f6954b58d907e6170"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0aa5ef4c2ca2fa7f6954b58d907e6170">useSparseQR</a> = false</td></tr>
+<tr class="memdesc:a0aa5ef4c2ca2fa7f6954b58d907e6170"><td class="mdescLeft">&#160;</td><td class="mdescRight">Factors the whole Jacobian at once with a QR that skips zero entries.  <br /></td></tr>
 <tr class="inherit_header pub_attribs_structmomentum_1_1GaussNewtonSolverBaseOptions"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_attribs_structmomentum_1_1GaussNewtonSolverBaseOptions')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Attributes inherited from <a class="el" href="structmomentum_1_1GaussNewtonSolverBaseOptions.html">momentum::GaussNewtonSolverBaseOptions</a></td></tr>
 <tr class="memitem:ae326d544f4ca8fe0eb0e2a9d7066e227 inherit pub_attribs_structmomentum_1_1GaussNewtonSolverBaseOptions" id="r_ae326d544f4ca8fe0eb0e2a9d7066e227"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmomentum_1_1GaussNewtonSolverBaseOptions.html#ae326d544f4ca8fe0eb0e2a9d7066e227">regularization</a> = 0.05f</td></tr>
 <tr class="memdesc:ae326d544f4ca8fe0eb0e2a9d7066e227 inherit pub_attribs_structmomentum_1_1GaussNewtonSolverBaseOptions"><td class="mdescLeft">&#160;</td><td class="mdescRight">Damping parameter added to Hessian diagonal for numerical stability; see <a href="https://en.wikipedia.org/wiki/Levenberg%E2%80%93Marquardt_algorithm">https://en.wikipedia.org/wiki/Levenberg%E2%80%93Marquardt_algorithm</a>.  <br /></td></tr>
@@ -142,7 +144,7 @@ Additional Inherited Members</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Gauss-Newton solver with QR decomposition specific options. </p>
 
-<p class="definition">Definition at line <a class="el" href="gauss__newton__solver__qr_8h_source.html#l00021">21</a> of file <a class="el" href="gauss__newton__solver__qr_8h_source.html">gauss_newton_solver_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="gauss__newton__solver__qr_8h_source.html#l00024">24</a> of file <a class="el" href="gauss__newton__solver__qr_8h_source.html">gauss_newton_solver_qr.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="abc313ebe095df927910b8bdd506f731b" name="abc313ebe095df927910b8bdd506f731b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#abc313ebe095df927910b8bdd506f731b">&#9670;&#160;</a></span>GaussNewtonSolverQROptions() <span class="overload">[1/2]</span></h2>
@@ -192,9 +194,31 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="gauss__newton__solver__qr_8h_source.html#l00024">24</a> of file <a class="el" href="gauss__newton__solver__qr_8h_source.html">gauss_newton_solver_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="gauss__newton__solver__qr_8h_source.html#l00034">34</a> of file <a class="el" href="gauss__newton__solver__qr_8h_source.html">gauss_newton_solver_qr.h</a>.</p>
 
 <p class="reference">References <a class="el" href="structmomentum_1_1GaussNewtonSolverBaseOptions.html#a92d1b7015992bcc89f5664abfb9b04cb">momentum::GaussNewtonSolverBaseOptions::GaussNewtonSolverBaseOptions()</a>.</p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="a0aa5ef4c2ca2fa7f6954b58d907e6170" name="a0aa5ef4c2ca2fa7f6954b58d907e6170"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0aa5ef4c2ca2fa7f6954b58d907e6170">&#9670;&#160;</a></span>useSparseQR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool momentum::GaussNewtonSolverQROptions::useSparseQR = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Factors the whole Jacobian at once with a QR that skips zero entries. </p>
+<p>The parameters go in order of how many Jacobian rows they touch. This keeps R sparse for a skeleton. The step is the dense QR step up to float rounding. It is faster when most entries are zero, but it stores the whole Jacobian at once. </p>
+
+<p class="definition">Definition at line <a class="el" href="gauss__newton__solver__qr_8h_source.html#l00030">30</a> of file <a class="el" href="gauss__newton__solver__qr_8h_source.html">gauss_newton_solver_qr.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00019">momentum::GaussNewtonSolverQRT&lt; T &gt;::GaussNewtonSolverQRT()</a>.</p>
 
 </div>
 </div>

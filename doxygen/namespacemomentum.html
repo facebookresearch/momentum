@@ -136,6 +136,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A consolidated random number generator providing convenient APIs wrapping the C++ standard library <span class="tt">&lt;random&gt;</span>.  <a href="classmomentum_1_1Random.html#details">More...</a><br /></td></tr>
 <tr class="memitem:ScratchMatrix" id="r_ScratchMatrix"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1ScratchMatrix.html">ScratchMatrix</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reusable dense storage for Jacobian blocks that is kept zero between uses.  <a href="classmomentum_1_1ScratchMatrix.html#details">More...</a><br /></td></tr>
+<tr class="memitem:SparseOnlineHouseholderQR" id="r_SparseOnlineHouseholderQR"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1SparseOnlineHouseholderQR.html">SparseOnlineHouseholderQR</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Online Householder QR for least-squares problems whose matrix rows are mostly zero.  <a href="classmomentum_1_1SparseOnlineHouseholderQR.html#details">More...</a><br /></td></tr>
 <tr class="memitem:DeduceSpanType" id="r_DeduceSpanType"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmomentum_1_1DeduceSpanType.html">DeduceSpanType</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">A utility struct that facilitates the deduction of a <span class="tt"><a class="el" href="#ac6fd5c9bb7384ad88c338a40b8206158" title="Span type alias using gsl::span (C++17 fallback).">momentum::span</a></span> type from a given type.  <a href="structmomentum_1_1DeduceSpanType.html#details">More...</a><br /></td></tr>
 <tr class="memitem:SolverT" id="r_SolverT"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1SolverT.html">SolverT</a></td></tr>
@@ -148,6 +150,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sparse implementation of the Gauss-Newton optimization algorithm.  <a href="classmomentum_1_1SparseGaussNewtonSolverT.html#details">More...</a><br /></td></tr>
 <tr class="memitem:GradientDescentSolverT" id="r_GradientDescentSolverT"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1GradientDescentSolverT.html">GradientDescentSolverT</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">First-order optimization algorithm that follows the negative gradient.  <a href="classmomentum_1_1GradientDescentSolverT.html#details">More...</a><br /></td></tr>
+<tr class="memitem:JtJAccumulatorT" id="r_JtJAccumulatorT"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1JtJAccumulatorT.html">JtJAccumulatorT</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds up JᵀJ and Jᵀr from dense Jacobian rows and skips the zero entries.  <a href="classmomentum_1_1JtJAccumulatorT.html#details">More...</a><br /></td></tr>
 <tr class="memitem:SubsetGaussNewtonSolverT" id="r_SubsetGaussNewtonSolverT"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1SubsetGaussNewtonSolverT.html">SubsetGaussNewtonSolverT</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Gauss-Newton solver that optimizes only a selected subset of parameters.  <a href="classmomentum_1_1SubsetGaussNewtonSolverT.html#details">More...</a><br /></td></tr>
 <tr class="memitem:GaussNewtonSolverQRT" id="r_GaussNewtonSolverQRT"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1GaussNewtonSolverQRT.html">GaussNewtonSolverQRT</a></td></tr>
@@ -1069,6 +1073,20 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a3548acae71ddbdfec010a896297ecfa0" id="r_a3548acae71ddbdfec010a896297ecfa0"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3548acae71ddbdfec010a896297ecfa0">GradientDescentSolverd_const_p</a> = ::std::shared_ptr&lt;const <a class="el" href="#a5db4f4181cc463aa56f60be3c39c4556">GradientDescentSolverd</a>&gt;</td></tr>
 <tr class="memitem:a9e3bb37c9e3a35ee7eba9dc60e5b9b2e" id="r_a9e3bb37c9e3a35ee7eba9dc60e5b9b2e"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e3bb37c9e3a35ee7eba9dc60e5b9b2e">GradientDescentSolverd_const_u</a> = ::std::unique_ptr&lt;const <a class="el" href="#a5db4f4181cc463aa56f60be3c39c4556">GradientDescentSolverd</a>&gt;</td></tr>
 <tr class="memitem:a85aaf49169d9a1594813bb94f9de518d" id="r_a85aaf49169d9a1594813bb94f9de518d"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a85aaf49169d9a1594813bb94f9de518d">GradientDescentSolverd_const_w</a> = ::std::weak_ptr&lt;const <a class="el" href="#a5db4f4181cc463aa56f60be3c39c4556">GradientDescentSolverd</a>&gt;</td></tr>
+<tr class="memitem:ac5052a14e186af7dbb66f5523857ec25" id="r_ac5052a14e186af7dbb66f5523857ec25"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a> = <a class="el" href="classmomentum_1_1JtJAccumulatorT.html">JtJAccumulatorT</a>&lt;float&gt;</td></tr>
+<tr class="memitem:a2f378578dee58a9029edac30315a37dd" id="r_a2f378578dee58a9029edac30315a37dd"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a> = <a class="el" href="classmomentum_1_1JtJAccumulatorT.html">JtJAccumulatorT</a>&lt;double&gt;</td></tr>
+<tr class="memitem:a6ae456e3bbf383bfbb1c1fa93ab76360" id="r_a6ae456e3bbf383bfbb1c1fa93ab76360"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6ae456e3bbf383bfbb1c1fa93ab76360">JtJAccumulator_p</a> = ::std::shared_ptr&lt;<a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td></tr>
+<tr class="memitem:ae2e95a4ad2d177b9e5455a0b324a17f0" id="r_ae2e95a4ad2d177b9e5455a0b324a17f0"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae2e95a4ad2d177b9e5455a0b324a17f0">JtJAccumulator_u</a> = ::std::unique_ptr&lt;<a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td></tr>
+<tr class="memitem:ae979dc2590c46ed7dc1c9cc56417ec83" id="r_ae979dc2590c46ed7dc1c9cc56417ec83"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae979dc2590c46ed7dc1c9cc56417ec83">JtJAccumulator_w</a> = ::std::weak_ptr&lt;<a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td></tr>
+<tr class="memitem:a5c9f6daf1e2ca8dbaf63715c1ab2bae9" id="r_a5c9f6daf1e2ca8dbaf63715c1ab2bae9"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5c9f6daf1e2ca8dbaf63715c1ab2bae9">JtJAccumulator_const_p</a> = ::std::shared_ptr&lt;const <a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td></tr>
+<tr class="memitem:a76ff7949ae923bbf679d3bb4ed113b45" id="r_a76ff7949ae923bbf679d3bb4ed113b45"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a76ff7949ae923bbf679d3bb4ed113b45">JtJAccumulator_const_u</a> = ::std::unique_ptr&lt;const <a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td></tr>
+<tr class="memitem:a6554b7445a52583ca893a3af369ad385" id="r_a6554b7445a52583ca893a3af369ad385"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6554b7445a52583ca893a3af369ad385">JtJAccumulator_const_w</a> = ::std::weak_ptr&lt;const <a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td></tr>
+<tr class="memitem:aac1c5684975465b2115df4b5032e8797" id="r_aac1c5684975465b2115df4b5032e8797"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aac1c5684975465b2115df4b5032e8797">JtJAccumulatord_p</a> = ::std::shared_ptr&lt;<a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td></tr>
+<tr class="memitem:a6c038850dc802e1f2ac2987a93a5f887" id="r_a6c038850dc802e1f2ac2987a93a5f887"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6c038850dc802e1f2ac2987a93a5f887">JtJAccumulatord_u</a> = ::std::unique_ptr&lt;<a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td></tr>
+<tr class="memitem:a0d0e61eca348786221328de28f17ccb4" id="r_a0d0e61eca348786221328de28f17ccb4"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d0e61eca348786221328de28f17ccb4">JtJAccumulatord_w</a> = ::std::weak_ptr&lt;<a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td></tr>
+<tr class="memitem:a7b5f505dd455afb8e9d034f60ff3011a" id="r_a7b5f505dd455afb8e9d034f60ff3011a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7b5f505dd455afb8e9d034f60ff3011a">JtJAccumulatord_const_p</a> = ::std::shared_ptr&lt;const <a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td></tr>
+<tr class="memitem:a013a00f7d4ec53143663c31608f3f9e0" id="r_a013a00f7d4ec53143663c31608f3f9e0"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a013a00f7d4ec53143663c31608f3f9e0">JtJAccumulatord_const_u</a> = ::std::unique_ptr&lt;const <a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td></tr>
+<tr class="memitem:a25c08bfd9034f3a5231350b78d6fe8f1" id="r_a25c08bfd9034f3a5231350b78d6fe8f1"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a25c08bfd9034f3a5231350b78d6fe8f1">JtJAccumulatord_const_w</a> = ::std::weak_ptr&lt;const <a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td></tr>
 <tr class="memitem:a80384eeb5ba2548fd502a9c85101d6a2" id="r_a80384eeb5ba2548fd502a9c85101d6a2"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a80384eeb5ba2548fd502a9c85101d6a2">SubsetGaussNewtonSolver</a> = <a class="el" href="classmomentum_1_1SubsetGaussNewtonSolverT.html">SubsetGaussNewtonSolverT</a>&lt;float&gt;</td></tr>
 <tr class="memitem:a1f90878b183ddb0c564a8d4192a17e91" id="r_a1f90878b183ddb0c564a8d4192a17e91"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1f90878b183ddb0c564a8d4192a17e91">SubsetGaussNewtonSolverd</a> = <a class="el" href="classmomentum_1_1SubsetGaussNewtonSolverT.html">SubsetGaussNewtonSolverT</a>&lt;double&gt;</td></tr>
 <tr class="memitem:a8122812bde3634a228d50c5923cd3efa" id="r_a8122812bde3634a228d50c5923cd3efa"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8122812bde3634a228d50c5923cd3efa">SubsetGaussNewtonSolver_p</a> = ::std::shared_ptr&lt;<a class="el" href="#a80384eeb5ba2548fd502a9c85101d6a2">SubsetGaussNewtonSolver</a>&gt;</td></tr>
@@ -13203,7 +13221,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00173">173</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00192">192</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13219,7 +13237,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00179">179</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00198">198</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13235,7 +13253,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00180">180</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00199">199</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13251,7 +13269,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00181">181</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00200">200</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13267,7 +13285,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00176">176</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00195">195</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13283,7 +13301,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00177">177</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00196">196</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13299,7 +13317,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00178">178</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00197">197</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13315,7 +13333,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00174">174</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00193">193</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13331,7 +13349,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00186">186</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00205">205</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13347,7 +13365,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00187">187</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00206">206</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13363,7 +13381,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00188">188</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00207">207</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13379,7 +13397,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00183">183</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00202">202</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13395,7 +13413,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00184">184</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00203">203</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -13411,7 +13429,7 @@ template&lt;typename S&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00185">185</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00204">204</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -16981,6 +16999,230 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 
 <p class="definition">Definition at line <a class="el" href="character_2types_8h_source.html#l00027">27</a> of file <a class="el" href="character_2types_8h_source.html">types.h</a>.</p>
+
+</div>
+</div>
+<a id="ac5052a14e186af7dbb66f5523857ec25" name="ac5052a14e186af7dbb66f5523857ec25"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac5052a14e186af7dbb66f5523857ec25">&#9670;&#160;</a></span>JtJAccumulator</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">momentum::JtJAccumulator</a> = <a class="el" href="classmomentum_1_1JtJAccumulatorT.html">JtJAccumulatorT</a>&lt;float&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00154">154</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="a5c9f6daf1e2ca8dbaf63715c1ab2bae9" name="a5c9f6daf1e2ca8dbaf63715c1ab2bae9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5c9f6daf1e2ca8dbaf63715c1ab2bae9">&#9670;&#160;</a></span>JtJAccumulator_const_p</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a5c9f6daf1e2ca8dbaf63715c1ab2bae9">momentum::JtJAccumulator_const_p</a> = ::std::shared_ptr&lt;const <a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00160">160</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="a76ff7949ae923bbf679d3bb4ed113b45" name="a76ff7949ae923bbf679d3bb4ed113b45"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a76ff7949ae923bbf679d3bb4ed113b45">&#9670;&#160;</a></span>JtJAccumulator_const_u</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a76ff7949ae923bbf679d3bb4ed113b45">momentum::JtJAccumulator_const_u</a> = ::std::unique_ptr&lt;const <a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00161">161</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="a6554b7445a52583ca893a3af369ad385" name="a6554b7445a52583ca893a3af369ad385"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6554b7445a52583ca893a3af369ad385">&#9670;&#160;</a></span>JtJAccumulator_const_w</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a6554b7445a52583ca893a3af369ad385">momentum::JtJAccumulator_const_w</a> = ::std::weak_ptr&lt;const <a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00162">162</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="a6ae456e3bbf383bfbb1c1fa93ab76360" name="a6ae456e3bbf383bfbb1c1fa93ab76360"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6ae456e3bbf383bfbb1c1fa93ab76360">&#9670;&#160;</a></span>JtJAccumulator_p</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a6ae456e3bbf383bfbb1c1fa93ab76360">momentum::JtJAccumulator_p</a> = ::std::shared_ptr&lt;<a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00157">157</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="ae2e95a4ad2d177b9e5455a0b324a17f0" name="ae2e95a4ad2d177b9e5455a0b324a17f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2e95a4ad2d177b9e5455a0b324a17f0">&#9670;&#160;</a></span>JtJAccumulator_u</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ae2e95a4ad2d177b9e5455a0b324a17f0">momentum::JtJAccumulator_u</a> = ::std::unique_ptr&lt;<a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00158">158</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="ae979dc2590c46ed7dc1c9cc56417ec83" name="ae979dc2590c46ed7dc1c9cc56417ec83"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae979dc2590c46ed7dc1c9cc56417ec83">&#9670;&#160;</a></span>JtJAccumulator_w</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#ae979dc2590c46ed7dc1c9cc56417ec83">momentum::JtJAccumulator_w</a> = ::std::weak_ptr&lt;<a class="el" href="#ac5052a14e186af7dbb66f5523857ec25">JtJAccumulator</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00159">159</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="a2f378578dee58a9029edac30315a37dd" name="a2f378578dee58a9029edac30315a37dd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f378578dee58a9029edac30315a37dd">&#9670;&#160;</a></span>JtJAccumulatord</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a2f378578dee58a9029edac30315a37dd">momentum::JtJAccumulatord</a> = <a class="el" href="classmomentum_1_1JtJAccumulatorT.html">JtJAccumulatorT</a>&lt;double&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00155">155</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="a7b5f505dd455afb8e9d034f60ff3011a" name="a7b5f505dd455afb8e9d034f60ff3011a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7b5f505dd455afb8e9d034f60ff3011a">&#9670;&#160;</a></span>JtJAccumulatord_const_p</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a7b5f505dd455afb8e9d034f60ff3011a">momentum::JtJAccumulatord_const_p</a> = ::std::shared_ptr&lt;const <a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00167">167</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="a013a00f7d4ec53143663c31608f3f9e0" name="a013a00f7d4ec53143663c31608f3f9e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a013a00f7d4ec53143663c31608f3f9e0">&#9670;&#160;</a></span>JtJAccumulatord_const_u</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a013a00f7d4ec53143663c31608f3f9e0">momentum::JtJAccumulatord_const_u</a> = ::std::unique_ptr&lt;const <a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00168">168</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="a25c08bfd9034f3a5231350b78d6fe8f1" name="a25c08bfd9034f3a5231350b78d6fe8f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a25c08bfd9034f3a5231350b78d6fe8f1">&#9670;&#160;</a></span>JtJAccumulatord_const_w</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a25c08bfd9034f3a5231350b78d6fe8f1">momentum::JtJAccumulatord_const_w</a> = ::std::weak_ptr&lt;const <a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00169">169</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="aac1c5684975465b2115df4b5032e8797" name="aac1c5684975465b2115df4b5032e8797"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aac1c5684975465b2115df4b5032e8797">&#9670;&#160;</a></span>JtJAccumulatord_p</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#aac1c5684975465b2115df4b5032e8797">momentum::JtJAccumulatord_p</a> = ::std::shared_ptr&lt;<a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00164">164</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="a6c038850dc802e1f2ac2987a93a5f887" name="a6c038850dc802e1f2ac2987a93a5f887"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c038850dc802e1f2ac2987a93a5f887">&#9670;&#160;</a></span>JtJAccumulatord_u</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a6c038850dc802e1f2ac2987a93a5f887">momentum::JtJAccumulatord_u</a> = ::std::unique_ptr&lt;<a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00165">165</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+
+</div>
+</div>
+<a id="a0d0e61eca348786221328de28f17ccb4" name="a0d0e61eca348786221328de28f17ccb4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d0e61eca348786221328de28f17ccb4">&#9670;&#160;</a></span>JtJAccumulatord_w</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="#a0d0e61eca348786221328de28f17ccb4">momentum::JtJAccumulatord_w</a> = ::std::weak_ptr&lt;<a class="el" href="#a2f378578dee58a9029edac30315a37dd">JtJAccumulatord</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00166">166</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34499,7 +34741,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00154">154</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00173">173</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34515,7 +34757,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00160">160</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00179">179</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34531,7 +34773,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00161">161</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00180">180</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34547,7 +34789,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00162">162</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00181">181</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34563,7 +34805,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00157">157</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00176">176</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34579,7 +34821,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00158">158</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00177">177</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34595,7 +34837,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00159">159</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00178">178</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34611,7 +34853,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00155">155</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00174">174</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34627,7 +34869,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00167">167</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00186">186</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34643,7 +34885,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00168">168</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00187">187</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34659,7 +34901,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00169">169</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00188">188</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34675,7 +34917,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00164">164</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00183">183</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34691,7 +34933,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00165">165</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00184">184</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -34707,7 +34949,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00166">166</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00185">185</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -35986,7 +36228,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00192">192</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00211">211</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36002,7 +36244,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00198">198</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00217">217</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36018,7 +36260,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00199">199</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00218">218</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36034,7 +36276,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00200">200</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00219">219</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36050,7 +36292,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00195">195</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00214">214</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36066,7 +36308,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00196">196</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00215">215</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36082,7 +36324,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00197">197</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00216">216</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36098,7 +36340,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00193">193</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00212">212</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36114,7 +36356,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00205">205</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00224">224</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36130,7 +36372,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00206">206</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00225">225</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36146,7 +36388,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00207">207</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00226">226</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36162,7 +36404,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00202">202</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00221">221</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36178,7 +36420,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00203">203</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00222">222</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -36194,7 +36436,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00204">204</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_2fwd_8h_source.html#l00223">223</a> of file <a class="el" href="solver_2fwd_8h_source.html">fwd.h</a>.</p>
 
 </div>
 </div>
@@ -64978,7 +65220,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="marker__tracker_8cpp_source.html#l00801">801</a> of file <a class="el" href="marker__tracker_8cpp_source.html">marker_tracker.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="marker__tracker_8h_source.html#l00054">momentum::BaseConfig::debug</a>, <a class="el" href="parameter__transform_8cpp_source.html#l00173">momentum::ParameterTransformT&lt; T &gt;::getRigidParameters()</a>, <a class="el" href="marker__tracker_8h_source.html#l00050">momentum::BaseConfig::maxIter</a>, <a class="el" href="solver_8h_source.html#l00024">momentum::SolverOptions::maxIterations</a>, <a class="el" href="log_8h_source.html#l00185">MT_LOGI_IF</a>, <a class="el" href="solver_8cpp_source.html#l00040">momentum::SolverT&lt; T &gt;::setEnabledParameters()</a>, <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00041">momentum::GaussNewtonSolverQRT&lt; T &gt;::setOptions()</a>, <a class="el" href="marker__tracker_8h_source.html#l00097">momentum::TrackingConfig::smoothing</a>, and <a class="el" href="solver_8cpp_source.html#l00050">momentum::SolverT&lt; T &gt;::solve()</a>.</p>
+<p class="reference">References <a class="el" href="marker__tracker_8h_source.html#l00054">momentum::BaseConfig::debug</a>, <a class="el" href="parameter__transform_8cpp_source.html#l00173">momentum::ParameterTransformT&lt; T &gt;::getRigidParameters()</a>, <a class="el" href="marker__tracker_8h_source.html#l00050">momentum::BaseConfig::maxIter</a>, <a class="el" href="solver_8h_source.html#l00024">momentum::SolverOptions::maxIterations</a>, <a class="el" href="log_8h_source.html#l00185">MT_LOGI_IF</a>, <a class="el" href="solver_8cpp_source.html#l00040">momentum::SolverT&lt; T &gt;::setEnabledParameters()</a>, <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00044">momentum::GaussNewtonSolverQRT&lt; T &gt;::setOptions()</a>, <a class="el" href="marker__tracker_8h_source.html#l00097">momentum::TrackingConfig::smoothing</a>, and <a class="el" href="solver_8cpp_source.html#l00050">momentum::SolverT&lt; T &gt;::solve()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="marker__tracker_8cpp_source.html#l00848">trackPosesForFrames()</a>.</p>
 
@@ -66260,7 +66502,7 @@ template&lt;typename T = float&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="marker__tracker_8cpp_source.html#l00848">848</a> of file <a class="el" href="marker__tracker_8cpp_source.html">marker_tracker.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="marker__tracker_8h_source.html#l00110">momentum::TrackingConfig::activeParams</a>, <a class="el" href="sequence__solver__function_8cpp_source.html#l00647">momentum::SequenceSolverFunctionT&lt; T &gt;::addErrorFunction()</a>, <a class="el" href="character_8h_source.html#l00064">momentum::Character::collision</a>, <a class="el" href="marker__tracker_8h_source.html#l00099">momentum::TrackingConfig::collisionErrorWeight</a>, <a class="el" href="tracker__utils_8cpp_source.html#l00037">createConstraintData()</a>, <a class="el" href="#af7d4720300440ea3e81c4d7723305040">createFloorConstraints&lt; float &gt;()</a>, <a class="el" href="tracker__utils_8cpp_source.html#l00072">createSkinnedConstraintData()</a>, <a class="el" href="marker__tracker_8h_source.html#l00054">momentum::BaseConfig::debug</a>, <a class="el" href="gauss__newton__solver_8h_source.html#l00026">momentum::GaussNewtonSolverBaseOptions::doLineSearch</a>, <a class="el" href="marker__tracker_8h_source.html#l00119">momentum::TrackingConfig::gapFillConfig</a>, <a class="el" href="sequence__solver__function_8cpp_source.html#l00185">momentum::SequenceSolverFunctionT&lt; T &gt;::getError()</a>, <a class="el" href="parameter__transform_8cpp_source.html#l00217">momentum::ParameterTransformT&lt; T &gt;::getPoseParameters()</a>, <a class="el" href="parameter__transform_8cpp_source.html#l00173">momentum::ParameterTransformT&lt; T &gt;::getRigidParameters()</a>, <a class="el" href="progress__bar_8cpp_source.html#l00042">momentum::ProgressBar::increment()</a>, <a class="el" href="marker__tracker_8cpp_source.html#l00732">isGlobalTransformZero()</a>, <a class="el" href="plane__error__function_8h_source.html#l00086">momentum::PlaneErrorFunctionT&lt; float &gt;::kLegacyWeight</a>, <a class="el" href="position__error__function_8h_source.html#l00064">momentum::PositionErrorFunctionT&lt; float &gt;::kLegacyWeight</a>, <a class="el" href="character_8h_source.html#l00049">momentum::Character::locators</a>, <a class="el" href="marker__tracker_8h_source.html#l00048">momentum::BaseConfig::lossAlpha</a>, <a class="el" href="marker__tracker_8h_source.html#l00102">momentum::TrackingConfig::markerWeight</a>, <a class="el" href="marker__tracker_8h_source.html#l00050">momentum::BaseConfig::maxIter</a>, <a class="el" href="solver_8h_source.html#l00024">momentum::SolverOptions::maxIterations</a>, <a class="el" href="solver_8h_source.html#l00021">momentum::SolverOptions::minIterations</a>, <a class="el" href="marker__tracker_8h_source.html#l00045">momentum::BaseConfig::minVisPercent</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="log_8h_source.html#l00179">MT_LOGI</a>, <a class="el" href="log_8h_source.html#l00180">MT_LOGW</a>, <a class="el" href="parameter__transform_8h_source.html#l00157">momentum::ParameterTransformT&lt; T &gt;::numAllModelParameters()</a>, <a class="el" href="parameter__transform_8h_source.html#l00076">momentum::ParameterTransformT&lt; T &gt;::parameterSets</a>, <a class="el" href="character_8h_source.html#l00039">momentum::Character::parameterTransform</a>, <a class="el" href="marker__gap__fill_8cpp_source.html#l00376">preprocessMarkerGaps()</a>, <a class="el" href="marker__tracker_8h_source.html#l00052">momentum::BaseConfig::regularization</a>, <a class="el" href="gauss__newton__solver_8h_source.html#l00023">momentum::GaussNewtonSolverBaseOptions::regularization</a>, <a class="el" href="glove__utils_8cpp_source.html#l00352">setupGloveErrorFunctions()</a>, <a class="el" href="character_8h_source.html#l00052">momentum::Character::skinnedLocators</a>, <a class="el" href="marker__tracker_8h_source.html#l00097">momentum::TrackingConfig::smoothing</a>, <a class="el" href="marker__tracker_8cpp_source.html#l00801">solveRigidInitialization()</a>, <a class="el" href="solver_8h_source.html#l00027">momentum::SolverOptions::threshold</a>, <a class="el" href="marker__tracker_8cpp_source.html#l00712">updateGloveConstraintsForBothHands()</a>, and <a class="el" href="solver_8h_source.html#l00030">momentum::SolverOptions::verbose</a>.</p>
+<p class="reference">References <a class="el" href="marker__tracker_8h_source.html#l00110">momentum::TrackingConfig::activeParams</a>, <a class="el" href="sequence__solver__function_8cpp_source.html#l00647">momentum::SequenceSolverFunctionT&lt; T &gt;::addErrorFunction()</a>, <a class="el" href="character_8h_source.html#l00064">momentum::Character::collision</a>, <a class="el" href="marker__tracker_8h_source.html#l00099">momentum::TrackingConfig::collisionErrorWeight</a>, <a class="el" href="tracker__utils_8cpp_source.html#l00037">createConstraintData()</a>, <a class="el" href="#af7d4720300440ea3e81c4d7723305040">createFloorConstraints&lt; float &gt;()</a>, <a class="el" href="tracker__utils_8cpp_source.html#l00072">createSkinnedConstraintData()</a>, <a class="el" href="marker__tracker_8h_source.html#l00054">momentum::BaseConfig::debug</a>, <a class="el" href="gauss__newton__solver_8h_source.html#l00027">momentum::GaussNewtonSolverBaseOptions::doLineSearch</a>, <a class="el" href="marker__tracker_8h_source.html#l00119">momentum::TrackingConfig::gapFillConfig</a>, <a class="el" href="sequence__solver__function_8cpp_source.html#l00185">momentum::SequenceSolverFunctionT&lt; T &gt;::getError()</a>, <a class="el" href="parameter__transform_8cpp_source.html#l00217">momentum::ParameterTransformT&lt; T &gt;::getPoseParameters()</a>, <a class="el" href="parameter__transform_8cpp_source.html#l00173">momentum::ParameterTransformT&lt; T &gt;::getRigidParameters()</a>, <a class="el" href="progress__bar_8cpp_source.html#l00042">momentum::ProgressBar::increment()</a>, <a class="el" href="marker__tracker_8cpp_source.html#l00732">isGlobalTransformZero()</a>, <a class="el" href="plane__error__function_8h_source.html#l00086">momentum::PlaneErrorFunctionT&lt; float &gt;::kLegacyWeight</a>, <a class="el" href="position__error__function_8h_source.html#l00064">momentum::PositionErrorFunctionT&lt; float &gt;::kLegacyWeight</a>, <a class="el" href="character_8h_source.html#l00049">momentum::Character::locators</a>, <a class="el" href="marker__tracker_8h_source.html#l00048">momentum::BaseConfig::lossAlpha</a>, <a class="el" href="marker__tracker_8h_source.html#l00102">momentum::TrackingConfig::markerWeight</a>, <a class="el" href="marker__tracker_8h_source.html#l00050">momentum::BaseConfig::maxIter</a>, <a class="el" href="solver_8h_source.html#l00024">momentum::SolverOptions::maxIterations</a>, <a class="el" href="solver_8h_source.html#l00021">momentum::SolverOptions::minIterations</a>, <a class="el" href="marker__tracker_8h_source.html#l00045">momentum::BaseConfig::minVisPercent</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="log_8h_source.html#l00179">MT_LOGI</a>, <a class="el" href="log_8h_source.html#l00180">MT_LOGW</a>, <a class="el" href="parameter__transform_8h_source.html#l00157">momentum::ParameterTransformT&lt; T &gt;::numAllModelParameters()</a>, <a class="el" href="parameter__transform_8h_source.html#l00076">momentum::ParameterTransformT&lt; T &gt;::parameterSets</a>, <a class="el" href="character_8h_source.html#l00039">momentum::Character::parameterTransform</a>, <a class="el" href="marker__gap__fill_8cpp_source.html#l00376">preprocessMarkerGaps()</a>, <a class="el" href="marker__tracker_8h_source.html#l00052">momentum::BaseConfig::regularization</a>, <a class="el" href="gauss__newton__solver_8h_source.html#l00024">momentum::GaussNewtonSolverBaseOptions::regularization</a>, <a class="el" href="glove__utils_8cpp_source.html#l00352">setupGloveErrorFunctions()</a>, <a class="el" href="character_8h_source.html#l00052">momentum::Character::skinnedLocators</a>, <a class="el" href="marker__tracker_8h_source.html#l00097">momentum::TrackingConfig::smoothing</a>, <a class="el" href="marker__tracker_8cpp_source.html#l00801">solveRigidInitialization()</a>, <a class="el" href="solver_8h_source.html#l00027">momentum::SolverOptions::threshold</a>, <a class="el" href="marker__tracker_8cpp_source.html#l00712">updateGloveConstraintsForBothHands()</a>, and <a class="el" href="solver_8h_source.html#l00030">momentum::SolverOptions::verbose</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="marker__tracker_8cpp_source.html#l01789">calibrateLocators()</a>, <a class="el" href="marker__tracker_8cpp_source.html#l01479">calibrateModel()</a>, and <a class="el" href="marker__tracker_8cpp_source.html#l00754">trackPosesPerframe()</a>.</p>
 

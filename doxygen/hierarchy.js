@@ -156,6 +156,7 @@ var hierarchy =
     [ "momentum::JointToJointOrientationDataT&lt; T &gt;", "structmomentum_1_1JointToJointOrientationDataT.html", null ],
     [ "momentum::JointToJointPositionDataT&lt; T &gt;", "structmomentum_1_1JointToJointPositionDataT.html", null ],
     [ "momentum::JointToJointSequenceConstraintT&lt; T &gt;", "structmomentum_1_1JointToJointSequenceConstraintT.html", null ],
+    [ "momentum::JtJAccumulatorT&lt; T &gt;", "classmomentum_1_1JtJAccumulatorT.html", null ],
     [ "momentum::KeypointObservation", "structmomentum_1_1KeypointObservation.html", null ],
     [ "momentum::LimitData", "unionmomentum_1_1LimitData.html", null ],
     [ "momentum::LimitEllipsoid", "structmomentum_1_1LimitEllipsoid.html", null ],
@@ -512,6 +513,7 @@ var hierarchy =
       [ "momentum::SubsetGaussNewtonSolverT< float >", "classmomentum_1_1SubsetGaussNewtonSolverT.html", null ],
       [ "momentum::TrustRegionQRT< float >", "classmomentum_1_1TrustRegionQRT.html", null ]
     ] ],
+    [ "momentum::SparseOnlineHouseholderQR&lt; T &gt;", "classmomentum_1_1SparseOnlineHouseholderQR.html", null ],
     [ "momentum::StateSimilarity", "structmomentum_1_1StateSimilarity.html", null ],
     [ "std::streambuf", null, [
       [ "momentum::spanstreambuf", "structmomentum_1_1spanstreambuf.html", null ]

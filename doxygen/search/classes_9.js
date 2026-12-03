@@ -43,5 +43,8 @@ var searchData=
   ['jointtojointsequenceconstraintt_3c_20float_20_3e_40',['JointToJointSequenceConstraintT&lt; float &gt;',['../structmomentum_1_1JointToJointSequenceConstraintT.html',1,'momentum']]],
   ['jointtojointsequenceerrorfunctiont_41',['JointToJointSequenceErrorFunctionT',['../classmomentum_1_1JointToJointSequenceErrorFunctionT.html',1,'momentum']]],
   ['jointtojointsequenceerrorfunctiont_3c_20double_20_3e_42',['JointToJointSequenceErrorFunctionT&lt; double &gt;',['../classmomentum_1_1JointToJointSequenceErrorFunctionT.html',1,'momentum']]],
-  ['jointtojointsequenceerrorfunctiont_3c_20float_20_3e_43',['JointToJointSequenceErrorFunctionT&lt; float &gt;',['../classmomentum_1_1JointToJointSequenceErrorFunctionT.html',1,'momentum']]]
+  ['jointtojointsequenceerrorfunctiont_3c_20float_20_3e_43',['JointToJointSequenceErrorFunctionT&lt; float &gt;',['../classmomentum_1_1JointToJointSequenceErrorFunctionT.html',1,'momentum']]],
+  ['jtjaccumulatort_44',['JtJAccumulatorT',['../classmomentum_1_1JtJAccumulatorT.html',1,'momentum']]],
+  ['jtjaccumulatort_3c_20double_20_3e_45',['JtJAccumulatorT&lt; double &gt;',['../classmomentum_1_1JtJAccumulatorT.html',1,'momentum']]],
+  ['jtjaccumulatort_3c_20float_20_3e_46',['JtJAccumulatorT&lt; float &gt;',['../classmomentum_1_1JtJAccumulatorT.html',1,'momentum']]]
 ];

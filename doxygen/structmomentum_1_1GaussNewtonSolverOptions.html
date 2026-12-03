@@ -128,6 +128,8 @@ Public Member Functions</h2></td></tr>
 Public Attributes</h2></td></tr>
 <tr class="memitem:a1d234d7948668ce6cf46ab0642b229f0" id="r_a1d234d7948668ce6cf46ab0642b229f0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1d234d7948668ce6cf46ab0642b229f0">useBlockJtJ</a> = false</td></tr>
 <tr class="memdesc:a1d234d7948668ce6cf46ab0642b229f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Uses pre-computed JᵀJ and JᵀR from the solver function.  <br /></td></tr>
+<tr class="memitem:a0ea6339f794e72c7cc1bbae199479d60" id="r_a0ea6339f794e72c7cc1bbae199479d60"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0ea6339f794e72c7cc1bbae199479d60">useSparseJtJ</a> = false</td></tr>
+<tr class="memdesc:a0ea6339f794e72c7cc1bbae199479d60"><td class="mdescLeft">&#160;</td><td class="mdescRight">Skips zero Jacobian entries when it builds JᵀJ and JᵀR from the stacked rows.  <br /></td></tr>
 <tr class="memitem:ac7367af08efee009a2c72ba80f984d7e" id="r_ac7367af08efee009a2c72ba80f984d7e"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac7367af08efee009a2c72ba80f984d7e">targetRowsPerChunk</a> = SIZE_MAX</td></tr>
 <tr class="memdesc:ac7367af08efee009a2c72ba80f984d7e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Target number of Jacobian rows to accumulate before computing JᵀJ.  <br /></td></tr>
 <tr class="inherit_header pub_attribs_structmomentum_1_1GaussNewtonSolverBaseOptions"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_attribs_structmomentum_1_1GaussNewtonSolverBaseOptions')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Attributes inherited from <a class="el" href="structmomentum_1_1GaussNewtonSolverBaseOptions.html">momentum::GaussNewtonSolverBaseOptions</a></td></tr>
@@ -148,7 +150,7 @@ Public Attributes</h2></td></tr>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Extended options specific to the Gauss-Newton optimization algorithm. </p>
 
-<p class="definition">Definition at line <a class="el" href="gauss__newton__solver_8h_source.html#l00037">37</a> of file <a class="el" href="gauss__newton__solver_8h_source.html">gauss_newton_solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="gauss__newton__solver_8h_source.html#l00038">38</a> of file <a class="el" href="gauss__newton__solver_8h_source.html">gauss_newton_solver.h</a>.</p>
 </div><a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a45ece9b1b227660e41131dbcc4a15b9c" name="a45ece9b1b227660e41131dbcc4a15b9c"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a45ece9b1b227660e41131dbcc4a15b9c">&#9670;&#160;</a></span>GaussNewtonSolverOptions() <span class="overload">[1/2]</span></h2>
@@ -202,7 +204,7 @@ Public Attributes</h2></td></tr>
 
 <p>Construct from base solver options while preserving Gauss-Newton defaults. </p>
 
-<p class="definition">Definition at line <a class="el" href="gauss__newton__solver_8h_source.html#l00058">58</a> of file <a class="el" href="gauss__newton__solver_8h_source.html">gauss_newton_solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="gauss__newton__solver_8h_source.html#l00065">65</a> of file <a class="el" href="gauss__newton__solver_8h_source.html">gauss_newton_solver.h</a>.</p>
 
 <p class="reference">References <a class="el" href="structmomentum_1_1GaussNewtonSolverBaseOptions.html#a92d1b7015992bcc89f5664abfb9b04cb">momentum::GaussNewtonSolverBaseOptions::GaussNewtonSolverBaseOptions()</a>.</p>
 
@@ -229,7 +231,7 @@ Public Attributes</h2></td></tr>
 </ul>
 <p>Note: The effective minimum is the largest single block size, since we can't split individual error function blocks. </p>
 
-<p class="definition">Definition at line <a class="el" href="gauss__newton__solver_8h_source.html#l00052">52</a> of file <a class="el" href="gauss__newton__solver_8h_source.html">gauss_newton_solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="gauss__newton__solver_8h_source.html#l00059">59</a> of file <a class="el" href="gauss__newton__solver_8h_source.html">gauss_newton_solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver_8cpp_source.html#l00019">momentum::GaussNewtonSolverT&lt; T &gt;::GaussNewtonSolverT()</a>.</p>
 
@@ -250,9 +252,30 @@ Public Attributes</h2></td></tr>
 <p>Uses pre-computed JᵀJ and JᵀR from the solver function. </p>
 <p>Can improve performance for problems with specialized structure </p>
 
-<p class="definition">Definition at line <a class="el" href="gauss__newton__solver_8h_source.html#l00041">41</a> of file <a class="el" href="gauss__newton__solver_8h_source.html">gauss_newton_solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="gauss__newton__solver_8h_source.html#l00042">42</a> of file <a class="el" href="gauss__newton__solver_8h_source.html">gauss_newton_solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver_8cpp_source.html#l00019">momentum::GaussNewtonSolverT&lt; T &gt;::GaussNewtonSolverT()</a>, and <a class="el" href="transform__pose_8cpp_source.html#l00086">momentum::PoseTransformSolverT&lt; T &gt;::PoseTransformSolverT()</a>.</p>
+
+</div>
+</div>
+<a id="a0ea6339f794e72c7cc1bbae199479d60" name="a0ea6339f794e72c7cc1bbae199479d60"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0ea6339f794e72c7cc1bbae199479d60">&#9670;&#160;</a></span>useSparseJtJ</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool momentum::GaussNewtonSolverOptions::useSparseJtJ = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Skips zero Jacobian entries when it builds JᵀJ and JᵀR from the stacked rows. </p>
+<p>The result is the dense product up to the order of the float sums. It is faster when most Jacobian entries are zero, as in skeleton problems. It has no effect with useBlockJtJ. </p>
+
+<p class="definition">Definition at line <a class="el" href="gauss__newton__solver_8h_source.html#l00048">48</a> of file <a class="el" href="gauss__newton__solver_8h_source.html">gauss_newton_solver.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="gauss__newton__solver_8cpp_source.html#l00019">momentum::GaussNewtonSolverT&lt; T &gt;::GaussNewtonSolverT()</a>.</p>
 
 </div>
 </div>
