@@ -875,13 +875,14 @@ Note that if you're trying to actually solve a problem using SGD, you should con
 :ivar chunk_size: Number of frames to process in each independent accumulation chunk.
 :ivar target_rows_per_jtj_chunk: Target number of Jacobian rows for each local ``J.T @ J`` multiply.
 :ivar use_block_ldlt: Whether to use block LDLT instead of scalar banded LDLT for the linear solve.
-:ivar use_double_precision_normal_equations: Whether to accumulate compact normal equations in double precision.)")
+:ivar use_double_precision_normal_equations: Whether to accumulate compact normal equations in double precision.
+:ivar use_sparse_jtj: Whether to skip zero Jacobian entries when forming the local ``J.T @ J`` and ``J.T @ r``.)")
       .def(py::init<>())
       .def(
           "__repr__",
           [](const mm::SequenceCholeskySolverOptions& self) {
             return fmt::format(
-                "SequenceCholeskySolverOptions(min_iterations={}, max_iterations={}, threshold={}, verbose={}, regularization={}, do_line_search={}, multithreaded={}, progress_bar={}, chunk_size={}, target_rows_per_jtj_chunk={}, use_block_ldlt={}, use_double_precision_normal_equations={})",
+                "SequenceCholeskySolverOptions(min_iterations={}, max_iterations={}, threshold={}, verbose={}, regularization={}, do_line_search={}, multithreaded={}, progress_bar={}, chunk_size={}, target_rows_per_jtj_chunk={}, use_block_ldlt={}, use_double_precision_normal_equations={}, use_sparse_jtj={})",
                 self.minIterations,
                 self.maxIterations,
                 self.threshold,
@@ -893,7 +894,8 @@ Note that if you're trying to actually solve a problem using SGD, you should con
                 self.chunkSize,
                 self.targetRowsPerJtJChunk,
                 boolToString(self.useBlockLdlt),
-                boolToString(self.useDoublePrecisionNormalEquations));
+                boolToString(self.useDoublePrecisionNormalEquations),
+                boolToString(self.useSparseJtJ));
           })
       .def_readwrite(
           "chunk_size",
@@ -910,7 +912,11 @@ Note that if you're trying to actually solve a problem using SGD, you should con
       .def_readwrite(
           "use_double_precision_normal_equations",
           &mm::SequenceCholeskySolverOptions::useDoublePrecisionNormalEquations,
-          "Accumulate compact normal equations in double precision.");
+          "Accumulate compact normal equations in double precision.")
+      .def_readwrite(
+          "use_sparse_jtj",
+          &mm::SequenceCholeskySolverOptions::useSparseJtJ,
+          "Skip zero Jacobian entries when forming the local J.T @ J and J.T @ r. The result equals the dense product up to floating-point summation order; faster when most Jacobian entries are zero, as in skeletal problems.");
 
   py::class_<mm::Solver, std::shared_ptr<mm::Solver>>(m, "Solver")
       .def(

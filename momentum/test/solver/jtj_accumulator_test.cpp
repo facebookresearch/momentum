@@ -19,26 +19,31 @@ using namespace momentum;
 
 using Types = testing::Types<float, double>;
 
+/// A Jacobian with rows in groups of three. Each group has one random column pattern, like the rows
+/// of a 3D position constraint. `density` is the part of the columns that a group sets.
+template <typename T>
+MatrixX<T> makeSparseJacobian(Random<>& rng, Eigen::Index rows, Eigen::Index cols, float density) {
+  MatrixX<T> result = MatrixX<T>::Zero(rows, cols);
+  for (Eigen::Index r0 = 0; r0 < rows; r0 += 3) {
+    for (Eigen::Index c = 0; c < cols; ++c) {
+      if (rng.uniform<float>(0.0f, 1.0f) >= density) {
+        continue;
+      }
+      for (Eigen::Index r = r0; r < std::min(r0 + 3, rows); ++r) {
+        result(r, c) = rng.uniform<T>(T(-1), T(1));
+      }
+    }
+  }
+  return result;
+}
+
 template <typename T>
 struct JtJAccumulatorTest : testing::Test {
   using Type = T;
   Random<> rng{12345};
 
-  /// A Jacobian with rows in groups of three. Each group has one random column pattern, like the
-  /// rows of a 3D position constraint. `density` is the part of the columns that a group sets.
   MatrixX<T> makeSparseJacobian(Eigen::Index rows, Eigen::Index cols, float density) {
-    MatrixX<T> result = MatrixX<T>::Zero(rows, cols);
-    for (Eigen::Index r0 = 0; r0 < rows; r0 += 3) {
-      for (Eigen::Index c = 0; c < cols; ++c) {
-        if (rng.uniform<float>(0.0f, 1.0f) >= density) {
-          continue;
-        }
-        for (Eigen::Index r = r0; r < std::min(r0 + 3, rows); ++r) {
-          result(r, c) = rng.uniform<T>(T(-1), T(1));
-        }
-      }
-    }
-    return result;
+    return ::makeSparseJacobian<T>(rng, rows, cols, density);
   }
 };
 
@@ -124,6 +129,27 @@ TYPED_TEST(JtJAccumulatorTest, NonFiniteEntriesPropagate) {
   EXPECT_TRUE(std::isnan(jtr(13)));
   EXPECT_TRUE(std::isinf(jtj(30, 30)));
   EXPECT_TRUE(std::isinf(jtr(30)));
+}
+
+// Add a float Jacobian to double normal equations. The result is the double product of the float
+// entries, for sparse and dense tiles.
+TEST(JtJAccumulatorMixedPrecisionTest, FloatJacobianDoubleNormalEquations) {
+  Random<> rng{12345};
+  MatrixX<float> jacobian = makeSparseJacobian<float>(rng, 70, 50, 0.1f);
+  jacobian.topRows(20) = rng.uniform<MatrixX<float>>(20, 50, -1.0f, 1.0f);
+  const auto residual = rng.uniform<VectorX<float>>(70, -1.0f, 1.0f);
+
+  JtJAccumulatorT<double> accumulator;
+  MatrixX<double> jtj = MatrixX<double>::Zero(50, 50);
+  VectorX<double> jtr = VectorX<double>::Zero(50);
+  accumulator.accumulateFromFloat(jacobian, residual, jtj, jtr);
+
+  const MatrixX<double> jacobianDouble = jacobian.cast<double>();
+  const MatrixX<double> expectedJtJ = jacobianDouble.transpose() * jacobianDouble;
+  const MatrixX<double> lowerError = (jtj - expectedJtJ).triangularView<Eigen::Lower>();
+  EXPECT_LE(lowerError.cwiseAbs().maxCoeff(), 1e-12);
+  EXPECT_LE(
+      (jtr - jacobianDouble.transpose() * residual.cast<double>()).cwiseAbs().maxCoeff(), 1e-12);
 }
 
 } // namespace
