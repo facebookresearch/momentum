@@ -61,7 +61,7 @@ struct SimdJointToJointDistanceConstraints final {
 /// Multi-threaded scalar-per-constraint error function for joint-to-joint distance.
 ///
 /// Functionally equivalent to `JointToJointDistanceErrorFunctionT<float>` in `character_solver/`
-/// but parallelized across constraints with `dispenso::parallel_for`. Lives in
+/// but parallelized across constraints. Lives in
 /// `character_solver_simd/` for API consistency, even though the inner math is not SIMD-packet
 /// vectorized — see the constraint storage doc-comment for the architectural reason.
 ///
