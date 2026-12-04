@@ -50,7 +50,7 @@ struct VertexConstraintData {
 /// The base class handles:
 /// - Computing world-space vertex position from mesh state
 /// - Skinning weight-based derivative chain rule via SkeletonDerivativeT
-/// - Threading via dispenso
+/// - Optional multithreading across constraints (see setMaxThreads())
 /// - Generalized loss function
 ///
 /// @tparam T Scalar type (float or double)
@@ -118,7 +118,9 @@ class VertexErrorFunctionT : public SkeletonErrorFunctionT<T> {
     return FuncDim * constraints_.size();
   }
 
-  /// Sets the maximum number of threads for parallel execution.
+  /// Sets the maximum number of threads used to evaluate the constraints, including the calling
+  /// thread. Zero (the default) or one evaluates them on the calling thread. Ignored when Momentum
+  /// is built with `MOMENTUM_SINGLE_THREADED`.
   void setMaxThreads(size_t maxThreads) {
     maxThreads_ = maxThreads;
   }
