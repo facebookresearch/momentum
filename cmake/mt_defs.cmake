@@ -287,6 +287,11 @@ function(mt_library)
     ${public_or_interface} ${_ARG_PUBLIC_COMPILE_DEFINITIONS}
     ${private_or_interface} ${_ARG_PRIVATE_COMPILE_DEFINITIONS}
   )
+  if(MOMENTUM_SINGLE_THREADED)
+    target_compile_definitions(${_ARG_NAME}
+      ${public_or_interface} -DMOMENTUM_SINGLE_THREADED=1
+    )
+  endif()
   if(MOMENTUM_ENABLE_SIMD)
     if(MSVC)
       target_compile_options(${_ARG_NAME} ${public_or_interface}
