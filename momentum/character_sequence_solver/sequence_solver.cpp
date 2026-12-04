@@ -16,12 +16,11 @@
 #include "momentum/character_solver/skeleton_error_function.h"
 #include "momentum/common/checks.h"
 #include "momentum/common/log.h"
+#include "momentum/common/parallel.h"
 #include "momentum/common/profile.h"
 #include "momentum/common/progress_bar.h"
 #include "momentum/math/online_householder_qr.h"
 #include "momentum/solver/solver_function.h"
-
-#include <dispenso/parallel_for.h>
 
 #include <algorithm>
 #include <mutex>
@@ -211,6 +210,7 @@ double SequenceSolverT<T>::processPerFrameErrors_serial(
 
 namespace {
 
+#if !defined(MOMENTUM_SINGLE_THREADED)
 template <typename T, typename Comparator>
 class PriorityQueue {
  public:
@@ -235,6 +235,7 @@ class PriorityQueue {
  private:
   std::vector<T> queue;
 };
+#endif
 
 // Sorts the frame parameters so that those that move the smallest part of the skeleton come first.
 // The cost of a parameter is the size of the largest subtree of the joints that it drives. To
@@ -268,6 +269,7 @@ std::vector<Eigen::Index> computePerFrameOrder(const SequenceSolverFunctionT<T>&
 
 } // namespace
 
+#if !defined(MOMENTUM_SINGLE_THREADED)
 template <typename T>
 double SequenceSolverT<T>::processErrorFunctions_parallel(
     const std::function<JacobianResidual(
@@ -298,11 +300,14 @@ double SequenceSolverT<T>::processErrorFunctions_parallel(
   //   1. We compute the full Jacobian/residual for each from each frame.
   //   2. We zero out the non-shared parts of the Jacobian in parallel
   //   3. We zero out the shared parts of the Jacobian serially in order in the last stage.
+  ParallelForOptions oneFramePerChunk;
+  oneFramePerChunk.chunkSize = 1;
   std::vector<PerFrameStateT<T>> states;
-  dispenso::parallel_for(
+  parallelForRangeWithState(
       states,
       []() -> PerFrameStateT<T> { return PerFrameStateT<T>(); },
-      dispenso::makeChunkedRange(0, end, 1),
+      0,
+      end,
       [&](PerFrameStateT<T>& state, size_t rangeStart, size_t rangeEnd) {
         for (size_t iFrame = rangeStart; iFrame < rangeEnd; ++iFrame) {
           if (iFrame >= end) {
@@ -359,7 +364,8 @@ double SequenceSolverT<T>::processErrorFunctions_parallel(
             }
           }
         }
-      });
+      },
+      oneFramePerChunk);
 
   // Drain the rest of the queue:
   {
@@ -457,6 +463,7 @@ double SequenceSolverT<T>::processPerFrameErrors_parallel(
       qrSolver,
       progress);
 }
+#endif // !defined(MOMENTUM_SINGLE_THREADED)
 
 // Process the "sequence" error functions that span multiple frames:
 template <typename T>
@@ -565,15 +572,22 @@ void SequenceSolverT<T>::doIteration() {
             fn->perFrameParameterIndices_.begin(), fn->perFrameParameterIndices_.end());
 
   this->error_ = 0;
+#if defined(MOMENTUM_SINGLE_THREADED)
+  MT_LOGW_ONCE_IF(
+      this->multithreaded_,
+      "Ignoring the multithreaded sequence solver option: Momentum is built with "
+      "MOMENTUM_SINGLE_THREADED.");
+  this->error_ += processPerFrameErrors_serial(fn, perFrameOrder, qrSolver, progress.get());
+#else
   if (this->multithreaded_) {
     this->error_ += processPerFrameErrors_parallel(fn, perFrameOrder, qrSolver, progress.get());
-
-    // Sequence errors still have to be be processed serially, at least for now.
-    this->error_ += processSequenceErrors_serial(fn, perFrameOrder, qrSolver, progress.get());
   } else {
     this->error_ += processPerFrameErrors_serial(fn, perFrameOrder, qrSolver, progress.get());
-    this->error_ += processSequenceErrors_serial(fn, perFrameOrder, qrSolver, progress.get());
   }
+#endif
+
+  // Sequence errors still have to be be processed serially, at least for now.
+  this->error_ += processSequenceErrors_serial(fn, perFrameOrder, qrSolver, progress.get());
 
   // Get the delta. Map the frame parameters from the factor order back to the order of the joined
   // parameter vector.

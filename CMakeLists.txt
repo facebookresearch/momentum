@@ -88,6 +88,7 @@ mt_option(MOMENTUM_BUILD_EXAMPLES "Enable building examples" OFF)
 mt_option(MOMENTUM_BUILD_RERUN "Build native Rerun C++ visualization support" ON)
 mt_option(MOMENTUM_ENABLE_PROFILING "Enable building with profiling annotations" OFF)
 mt_option(MOMENTUM_ENABLE_SIMD "Enable building with SIMD instructions" ON)
+mt_option(MOMENTUM_SINGLE_THREADED "Run all Momentum work serially on the calling thread, without dispenso" OFF)
 mt_option(MOMENTUM_INSTALL_EXAMPLES "Install examples" OFF)
 mt_option(MOMENTUM_USE_SYSTEM_GOOGLETEST "Use GoogleTest installed in system" OFF)
 mt_option(MOMENTUM_USE_SYSTEM_MDSPAN "Use mdspan installed in system" OFF)
@@ -102,6 +103,10 @@ if(MOMENTUM_ENABLE_PROFILING AND CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CMAKE_S
   # as it may lead to inaccurate profiling results.
   message(WARNING "MOMENTUM_ENABLE_PROFILING was set to ON, but Tracy profiling is not supported on Mac x86 due to CPU incompatibility. Disabling profiling.")
   set(MOMENTUM_ENABLE_PROFILING OFF CACHE BOOL "Enable building with profiling annotations" FORCE)
+endif()
+
+if(MOMENTUM_SINGLE_THREADED AND MOMENTUM_BUILD_PYMOMENTUM)
+  message(FATAL_ERROR "MOMENTUM_SINGLE_THREADED does not support MOMENTUM_BUILD_PYMOMENTUM: PyMomentum uses Dispenso directly.")
 endif()
 
 if(MOMENTUM_INSTALL_EXAMPLES AND NOT MOMENTUM_BUILD_EXAMPLES)
@@ -133,13 +138,15 @@ endif()
 # 3rd party
 find_package(Ceres CONFIG REQUIRED)
 find_package(CLI11 CONFIG REQUIRED)
-find_package(Dispenso CONFIG REQUIRED)
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  # GCC 14 reports noisy -Wstringop-overflow diagnostics from Dispenso's
-  # vendored moodycamel queue during template instantiation. The include
-  # directories are already marked as system, but the warning still appears in
-  # every translation unit using dispenso::parallel_for and overwhelms CI logs.
-  target_compile_options(Dispenso::dispenso INTERFACE -Wno-stringop-overflow)
+if(NOT MOMENTUM_SINGLE_THREADED)
+  find_package(Dispenso CONFIG REQUIRED)
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # GCC 14 reports noisy -Wstringop-overflow diagnostics from Dispenso's
+    # vendored moodycamel queue during template instantiation. The include
+    # directories are already marked as system, but the warning still appears in
+    # every translation unit using dispenso::parallel_for and overwhelms CI logs.
+    target_compile_options(Dispenso::dispenso INTERFACE -Wno-stringop-overflow)
+  endif()
 endif()
 find_package(drjit CONFIG REQUIRED)
 # DrJit's debug assertions emit jit_raise references when NDEBUG is unset. Keep
@@ -318,6 +325,21 @@ mt_library(
     MOMENTUM_WITH_SPDLOG=1
 )
 
+# Momentum's internal parallel loops use Dispenso unless built single-threaded.
+if(MOMENTUM_SINGLE_THREADED)
+  set(momentum_parallel_link_libraries)
+else()
+  set(momentum_parallel_link_libraries Dispenso::dispenso)
+endif()
+
+mt_library(
+  NAME parallel
+  HEADERS_VARS parallel_public_headers
+  PUBLIC_LINK_LIBRARIES
+    common
+    ${momentum_parallel_link_libraries}
+)
+
 mt_library(
   NAME simd
   HEADERS_VARS simd_public_headers
@@ -410,9 +432,10 @@ mt_library(
     math
     skeleton
     axel
-    Dispenso::dispenso
     Eigen3::Eigen
     Microsoft.GSL::GSL
+  PRIVATE_LINK_LIBRARIES
+    parallel
 )
 
 mt_library(
@@ -447,7 +470,7 @@ mt_library(
     Eigen3::Eigen
     Microsoft.GSL::GSL
   PRIVATE_LINK_LIBRARIES
-    Dispenso::dispenso
+    parallel
 )
 
 mt_library(
@@ -458,7 +481,7 @@ mt_library(
     character_solver
     simd
   PRIVATE_LINK_LIBRARIES
-    Dispenso::dispenso
+    parallel
 )
 
 mt_library(
@@ -470,7 +493,7 @@ mt_library(
     Eigen3::Eigen
     Microsoft.GSL::GSL
   PRIVATE_LINK_LIBRARIES
-    Dispenso::dispenso
+    parallel
 )
 
 mt_library(
@@ -495,7 +518,7 @@ mt_library(
   PUBLIC_LINK_LIBRARIES
     character_solver
     Ceres::ceres
-    Dispenso::dispenso
+    ${momentum_parallel_link_libraries}
 )
 
 mt_library(
@@ -926,6 +949,12 @@ if(MOMENTUM_BUILD_TESTING)
     NAME common_test
     SOURCES_VARS common_test_sources
     LINK_LIBRARIES common
+  )
+
+  mt_test(
+    NAME parallel_test
+    SOURCES_VARS parallel_test_sources
+    LINK_LIBRARIES parallel
   )
 
   mt_test(

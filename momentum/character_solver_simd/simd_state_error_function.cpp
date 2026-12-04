@@ -12,10 +12,9 @@
 #include "momentum/character/skeleton_state.h"
 #include "momentum/character_solver/error_function_utils.h"
 #include "momentum/common/checks.h"
+#include "momentum/common/parallel.h"
 #include "momentum/common/profile.h"
 #include "momentum/math/utility.h"
-
-#include <dispenso/parallel_for.h>
 
 #include <numeric>
 #include <tuple>
@@ -102,9 +101,9 @@ double SimdStateErrorFunction::getGradient(
 
   std::vector<std::tuple<double, VectorXd>> ets_error_grad;
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = maxThreads_;
-  dispenso::parallel_for(
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = maxThreads_;
+  parallelForWithState(
       ets_error_grad,
       [&]() -> std::tuple<double, VectorXd> {
         return {0.0, VectorXd::Zero(parameterTransform_.numAllModelParameters())};
@@ -169,7 +168,7 @@ double SimdStateErrorFunction::getGradient(
           jointIndex = this->skeleton_.joints[jointIndex].parent;
         }
       },
-      dispensoOptions);
+      parallelOptions);
 
   double error = 0.0;
   if (!ets_error_grad.empty()) {
@@ -212,9 +211,9 @@ double SimdStateErrorFunction::getJacobian(
 
   std::vector<double> errors(this->skeleton_.joints.size(), 0.0);
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = maxThreads_;
-  dispenso::parallel_for(
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = maxThreads_;
+  parallelFor(
       0,
       this->skeleton_.joints.size(),
       [&](const size_t i) {
@@ -284,7 +283,7 @@ double SimdStateErrorFunction::getJacobian(
           jointIndex = this->skeleton_.joints[jointIndex].parent;
         }
       },
-      dispensoOptions);
+      parallelOptions);
 
   // NOLINTNEXTLINE(facebook-hte-LocalUncheckedArrayBounds)
   usedRows = rowOffsets.back();

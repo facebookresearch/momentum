@@ -11,10 +11,10 @@
 #include "momentum/character/skin_weights.h"
 #include "momentum/common/checks.h"
 #include "momentum/common/exception.h"
+#include "momentum/common/parallel.h"
 #include "momentum/common/profile.h"
 #include "momentum/math/mesh.h"
 
-#include <dispenso/parallel_for.h>
 #include <gsl/narrow>
 
 #include <array>
@@ -155,11 +155,13 @@ std::vector<Vector3<T>> applySSD(
   const auto skinningRowsStorage = toSkinningRows<T>(skinningTransforms);
   const typename DeduceSpanType<const SkinningRows<T>>::type skinningRows(skinningRowsStorage);
 
-  dispenso::ParForOptions options;
+  ParallelForOptions options;
+  options.chunking = ParallelChunking::Adaptive;
   options.minItemsPerChunk = 1024u;
 
-  dispenso::parallel_for(
-      dispenso::makeChunkedRange(0, skin.index.rows(), dispenso::ParForChunking::kAdaptive),
+  parallelForRange(
+      0,
+      skin.index.rows(),
       [&](const size_t rangeBegin, const size_t rangeEnd) {
         Vector3<T>* const output = result.data();
         for (size_t i = rangeBegin; i != rangeEnd; i++) {
@@ -269,11 +271,13 @@ void applySSD(
   const auto skinningRowsStorage = toSkinningRows<T>(skinningTransforms);
   const typename DeduceSpanType<const SkinningRows<T>>::type skinningRows(skinningRowsStorage);
 
-  dispenso::ParForOptions options;
+  ParallelForOptions options;
+  options.chunking = ParallelChunking::Adaptive;
   options.minItemsPerChunk = 1024u;
 
-  dispenso::parallel_for(
-      dispenso::makeChunkedRange(0, skin.index.rows(), dispenso::ParForChunking::kAdaptive),
+  parallelForRange(
+      0,
+      skin.index.rows(),
       [&](const size_t rangeBegin, const size_t rangeEnd) {
         // Raw pointers, so the compiler need not reload the vectors' storage after every store.
         const Vector3<T>* const inputPositions = mesh.vertices.data();

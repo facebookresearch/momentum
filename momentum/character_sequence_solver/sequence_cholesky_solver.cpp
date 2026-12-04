@@ -16,12 +16,10 @@
 #include "momentum/common/checks.h"
 #include "momentum/common/exception.h"
 #include "momentum/common/log.h"
+#include "momentum/common/parallel.h"
 #include "momentum/common/profile.h"
 #include "momentum/common/progress_bar.h"
 #include "momentum/solver/jtj_accumulator.h"
-
-#include <dispenso/parallel_for.h>
-#include <dispenso/thread_pool.h>
 
 #include <Eigen/Cholesky>
 
@@ -1174,14 +1172,20 @@ void SequenceCholeskySolverT<T>::doIterationWithNormalEquationScalar() {
     result.normalEquations.reset();
   };
 
+#if defined(MOMENTUM_SINGLE_THREADED)
+  MT_LOGW_ONCE_IF(
+      this->multithreaded_,
+      "Ignoring the multithreaded sequence solver option: Momentum is built with "
+      "MOMENTUM_SINGLE_THREADED.");
+#else
   if (this->multithreaded_) {
-    const auto workerCount = dispenso::globalThreadPool().numThreads();
+    const auto workerCount = parallelWorkerCount();
     const size_t chunksPerBatch =
         std::min(nChunks, workerCount > 0 ? static_cast<size_t>(workerCount + 1) : size_t(1));
     std::vector<AccumulationResult<T, NormalEquationScalar>> chunkResults(chunksPerBatch);
     for (size_t batchStart = 0; batchStart < nChunks; batchStart += chunksPerBatch) {
       const size_t batchSize = std::min(chunksPerBatch, nChunks - batchStart);
-      dispenso::parallel_for(size_t(0), batchSize, [&](size_t iResult) {
+      parallelFor(size_t(0), batchSize, [&](size_t iResult) {
         const size_t iChunk = batchStart + iResult;
         const size_t chunkStart = iChunk * chunkSize;
         const size_t chunkEnd = std::min(fn.getNumFrames(), chunkStart + chunkSize);
@@ -1192,7 +1196,9 @@ void SequenceCholeskySolverT<T>::doIterationWithNormalEquationScalar() {
         mergeChunkResult(chunkResults[iResult]);
       }
     }
-  } else {
+  } else
+#endif
+  {
     for (size_t iChunk = 0; iChunk < nChunks; ++iChunk) {
       const size_t chunkStart = iChunk * chunkSize;
       const size_t chunkEnd = std::min(fn.getNumFrames(), chunkStart + chunkSize);

@@ -67,11 +67,13 @@ class SequenceSolverT : public SequenceSolverBaseT<T> {
   bool useSparseQR_ = false;
 
   // `perFrameOrder` lists the per-frame parameters in the order their columns are factorized.
+#if !defined(MOMENTUM_SINGLE_THREADED)
   static double processPerFrameErrors_parallel(
       SequenceSolverFunctionT<T>* fn,
       std::span<const Eigen::Index> perFrameOrder,
       OnlineBandedHouseholderQR<T>& qrSolver,
       ProgressBar* progress);
+#endif
   static double processPerFrameErrors_serial(
       SequenceSolverFunctionT<T>* fn,
       std::span<const Eigen::Index> perFrameOrder,
@@ -101,6 +103,7 @@ class SequenceSolverT : public SequenceSolverBaseT<T> {
     }
   };
 
+#if !defined(MOMENTUM_SINGLE_THREADED)
   // Here, the processJac function computes the Jacobian/residual, applies it to the banded
   // part of the matrix, and then returns the universal part.
   static double processErrorFunctions_parallel(
@@ -113,6 +116,7 @@ class SequenceSolverT : public SequenceSolverBaseT<T> {
       SequenceSolverFunctionT<T>* fn,
       OnlineBandedHouseholderQR<T>& qrSolver,
       ProgressBar* progress);
+#endif
 
   // Returns the [Jacobian, residual, error] for all the error functions applying to a single frame:
   static JacobianResidual computePerFrameJacobian(

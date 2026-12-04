@@ -16,7 +16,9 @@ if(DEFINED Eigen3_VERSION AND
   return()
 endif()
 find_dependency(Microsoft.GSL CONFIG)
-find_dependency(Dispenso CONFIG)
+if(NOT @MOMENTUM_SINGLE_THREADED@)
+  find_dependency(Dispenso CONFIG)
+endif()
 find_dependency(nlohmann_json CONFIG)
 
 if(@MOMENTUM_ENABLE_PROFILING@)
