@@ -142,7 +142,7 @@ Usage contract</h3>
 <li>Call <span class="tt"><a class="el" href="#a9b2ee71d9679334eeddeb9a47fb70557" title="Discards accumulated state, keeping the existing n and lambda.">reset()</a></span> to discard accumulated state and reuse the solver. </li>
 </ol>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00153">153</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00154">154</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="ab81fcee8de36c69478506a14c3ff041a" name="ab81fcee8de36c69478506a14c3ff041a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ab81fcee8de36c69478506a14c3ff041a">&#9670;&#160;</a></span>MatrixType</h2>
@@ -158,7 +158,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00155">155</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00156">156</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>
@@ -176,7 +176,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00156">156</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00157">157</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>
@@ -215,9 +215,9 @@ template&lt;typename T&gt; </div>
 <div class="line">| [     A      ]         [ b ] |</div>
 </div><!-- fragment --><p> without materializing the extra <span class="tt">lambda * I</span> rows. R is initialized with <span class="tt">lambda</span> on its diagonal so the first <span class="tt"><a class="el" href="#ade53484de15f393ce0e6e3a35a881b1c" title="Copying overload of addMutating().">add()</a></span> call sees the regularization. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00123">123</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00172">172</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8cpp_source.html#l00128">reset()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8cpp_source.html#l00177">reset()</a>.</p>
 
 </div>
 </div>
@@ -246,9 +246,9 @@ template&lt;typename T&gt; </div>
 <p>Copying overload of <span class="tt"><a class="el" href="#aff3115e3a4211d9c1dfb730852b7630b" title="In-place overload: factorizes A and b directly, mutating both buffers.">addMutating()</a></span>. </p>
 <dl class="section note"><dt>Note</dt><dd>Pass the arguments via <span class="tt">std::move</span> to avoid the internal copy when the caller no longer needs them. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00166">166</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00215">215</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00172">addMutating()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00173">addMutating()</a>.</p>
 
 </div>
 </div>
@@ -280,9 +280,9 @@ template&lt;typename T&gt; </div>
 <span class="tt">A.rows()</span> equals <span class="tt">b.size()</span>. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Internal <span class="tt">R_</span> and <span class="tt">y_</span> are updated to reflect the combined (prior + new) data. The contents of <code class="param">A</code> and <code class="param">b</code> are arbitrary on return. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00171">171</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00220">220</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00050">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::col()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00062">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::cols()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00058">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::rows()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00051">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::col()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00063">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::cols()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00059">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::rows()</a>.</p>
 
 </div>
 </div>
@@ -318,11 +318,11 @@ template&lt;typename T&gt; </div>
 <p>In-place overload: factorizes <code class="param">A</code> and <code class="param">b</code> directly, mutating both buffers. </p>
 <p>Convenience wrapper that wraps <code class="param">A</code> in a <span class="tt"><a class="el" href="classmomentum_1_1ColumnIndexedMatrix.html" title="View over a matrix that exposes a (possibly reordered) subset of its columns.">ColumnIndexedMatrix</a></span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00172">172</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00173">173</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00172">addMutating()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00173">addMutating()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="online__qr__accumulation_8cpp_source.html#l00018">momentum::detail::accumulateJacobianQR()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00166">add()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00172">addMutating()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="online__qr__accumulation_8cpp_source.html#l00018">momentum::detail::accumulateJacobianQR()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00215">add()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00173">addMutating()</a>.</p>
 
 </div>
 </div>
@@ -352,7 +352,7 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">A^T * b</span> for the data accumulated so far, computed from <span class="tt">R^T * <a class="el" href="#a5f8f6a1e2cd653b35a6e6cff5b0f2a95">y</a></span> without needing the original A. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00224">224</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00273">273</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
 </div>
 </div>
@@ -382,7 +382,7 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>Upper-triangular R factor of the current accumulated factorization. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00200">200</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00201">201</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>
@@ -405,11 +405,11 @@ template&lt;typename T&gt; </div>
 
 <p>Discards accumulated state, keeping the existing <code>n</code> and <code>lambda</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00128">128</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00177">177</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8cpp_source.html#l00128">reset()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8cpp_source.html#l00177">reset()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00123">OnlineHouseholderQR()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00128">reset()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00172">OnlineHouseholderQR()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00177">reset()</a>.</p>
 
 </div>
 </div>
@@ -436,7 +436,7 @@ template&lt;typename T&gt; </div>
 
 <p>Discards accumulated state and reconfigures the solver with new <code class="param">n</code> and <code class="param">lambda</code>. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00133">133</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00182">182</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
 </div>
 </div>
@@ -468,7 +468,7 @@ template&lt;typename T&gt; </div>
 <p>Solves <span class="tt"><a class="el" href="#a028187bf86081591fa3634ab36fb59b9">R</a> * x = <a class="el" href="#a5f8f6a1e2cd653b35a6e6cff5b0f2a95">y</a></span> by back-substitution using the currently accumulated state and returns <code>x</code>. </p>
 <dl class="section return"><dt>Returns</dt><dd><a class="el" href="namespacemomentum.html#aa4a231a9a76771b5b9e8682ce5d144d0" title="Column vector alias (an Nx1 Eigen matrix).">Vector</a> of length <code>n</code> containing the least-squares solution for the data added so far. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00235">235</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00284">284</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
 </div>
 </div>
@@ -498,7 +498,7 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The transformed right-hand side <span class="tt">Q * b</span> (top <code>n</code> entries). </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00204">204</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00205">205</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>

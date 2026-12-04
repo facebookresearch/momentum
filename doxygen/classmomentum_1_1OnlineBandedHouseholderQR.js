@@ -2,7 +2,7 @@ var classmomentum_1_1OnlineBandedHouseholderQR =
 [
     [ "MatrixType", "classmomentum_1_1OnlineBandedHouseholderQR.html#a866ac2b833b1982ff9711e51c90f612e", null ],
     [ "VectorType", "classmomentum_1_1OnlineBandedHouseholderQR.html#a0275dc11bb9ed37eb851ce5908ed0fed", null ],
-    [ "OnlineBandedHouseholderQR", "classmomentum_1_1OnlineBandedHouseholderQR.html#af24c1f642683ba61caac2a00c28bfa7b", null ],
+    [ "OnlineBandedHouseholderQR", "classmomentum_1_1OnlineBandedHouseholderQR.html#a92dba90b34e9caae81c4870a24b45d24", null ],
     [ "add", "classmomentum_1_1OnlineBandedHouseholderQR.html#a8bfc3eea8022658e23ce4d9472f56166", null ],
     [ "add", "classmomentum_1_1OnlineBandedHouseholderQR.html#a5f4413655bcbde5ded33bf2c978476d3", null ],
     [ "addMutating", "classmomentum_1_1OnlineBandedHouseholderQR.html#ae93476b5e47e1ca3b1e8d2598173f839", null ],

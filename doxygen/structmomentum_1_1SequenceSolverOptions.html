@@ -120,8 +120,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2b58d7c27bc6405fea82e50956aa9fe9 inherit pub_methods_structmomentum_1_1SolverOptions" id="r_a2b58d7c27bc6405fea82e50956aa9fe9"><td class="memItemLeft" align="right" valign="top">virtual&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmomentum_1_1SolverOptions.html#a2b58d7c27bc6405fea82e50956aa9fe9">~SolverOptions</a> ()=default</td></tr>
 <tr class="memdesc:a2b58d7c27bc6405fea82e50956aa9fe9 inherit pub_methods_structmomentum_1_1SolverOptions"><td class="mdescLeft">&#160;</td><td class="mdescRight">Virtual destructor for polymorphic behavior.  <br /></td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 id="header-inherited" class="groupheader"><a id="inherited" name="inherited"></a>
-Additional Inherited Members</h2></td></tr>
+<tr class="heading"><td colspan="2"><h2 id="header-pub-attribs" class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
+Public Attributes</h2></td></tr>
+<tr class="memitem:ae6abd0d50408e878fff60164df74a105" id="r_ae6abd0d50408e878fff60164df74a105"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6abd0d50408e878fff60164df74a105">useSparseQR</a> = false</td></tr>
+<tr class="memdesc:ae6abd0d50408e878fff60164df74a105"><td class="mdescLeft">&#160;</td><td class="mdescRight">Uses the sparsity of the frame Jacobian rows in the banded QR.  <br /></td></tr>
 <tr class="inherit_header pub_attribs_structmomentum_1_1SequenceSolverOptionsBase"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pub_attribs_structmomentum_1_1SequenceSolverOptionsBase')"><span class="dynarrow"><span class="arrowhead closed"></span></span>Public Attributes inherited from <a class="el" href="structmomentum_1_1SequenceSolverOptionsBase.html">momentum::SequenceSolverOptionsBase</a></td></tr>
 <tr class="memitem:a6148a9aa422a843df579d181c4e07848 inherit pub_attribs_structmomentum_1_1SequenceSolverOptionsBase" id="r_a6148a9aa422a843df579d181c4e07848"><td class="memItemLeft" align="right" valign="top">float&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structmomentum_1_1SequenceSolverOptionsBase.html#a6148a9aa422a843df579d181c4e07848">regularization</a> = 0.05f</td></tr>
 <tr class="memdesc:a6148a9aa422a843df579d181c4e07848 inherit pub_attribs_structmomentum_1_1SequenceSolverOptionsBase"><td class="mdescLeft">&#160;</td><td class="mdescRight">Regularization parameter used by the linearized sequence solve.  <br /></td></tr>
@@ -194,9 +196,29 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="sequence__solver_8h_source.html#l00026">26</a> of file <a class="el" href="sequence__solver_8h_source.html">sequence_solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sequence__solver_8h_source.html#l00033">33</a> of file <a class="el" href="sequence__solver_8h_source.html">sequence_solver.h</a>.</p>
 
 <p class="reference">References <a class="el" href="structmomentum_1_1SequenceSolverOptionsBase.html#a7865c5e73aace882f9e492959e47377e">momentum::SequenceSolverOptionsBase::SequenceSolverOptionsBase()</a>.</p>
+
+</div>
+</div>
+<a name="doc-variable-members" id="doc-variable-members"></a><h2 id="header-doc-variable-members" class="groupheader">Member Data Documentation</h2>
+<a id="ae6abd0d50408e878fff60164df74a105" name="ae6abd0d50408e878fff60164df74a105"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae6abd0d50408e878fff60164df74a105">&#9670;&#160;</a></span>useSparseQR</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool momentum::SequenceSolverOptions::useSparseQR = false</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Uses the sparsity of the frame Jacobian rows in the banded QR. </p>
+<p>The QR reduces the banded rows in tiles that skip the zero entries. Each frame starts with the parameters that move the smallest part of the skeleton, to keep R sparse. The step is the dense banded QR step up to float rounding. </p>
+
+<p class="definition">Definition at line <a class="el" href="sequence__solver_8h_source.html#l00029">29</a> of file <a class="el" href="sequence__solver_8h_source.html">sequence_solver.h</a>.</p>
 
 </div>
 </div>

@@ -105,8 +105,8 @@ Public Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-methods" class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:af24c1f642683ba61caac2a00c28bfa7b" id="r_af24c1f642683ba61caac2a00c28bfa7b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af24c1f642683ba61caac2a00c28bfa7b">OnlineBandedHouseholderQR</a> (Eigen::Index <a class="el" href="#ab5a5ea866c654a274831ced5ffe5342a">n_band</a>, Eigen::Index <a class="el" href="#a6377ce531478f9e6be356c211f60ddef">n_common</a>, Eigen::Index <a class="el" href="#a28a4a830d4d1a5b8d0191d1a9de19928">bandwidth</a>, T lambda=T(0))</td></tr>
-<tr class="memdesc:af24c1f642683ba61caac2a00c28bfa7b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a banded solver.  <br /></td></tr>
+<tr class="memitem:a92dba90b34e9caae81c4870a24b45d24" id="r_a92dba90b34e9caae81c4870a24b45d24"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a92dba90b34e9caae81c4870a24b45d24">OnlineBandedHouseholderQR</a> (Eigen::Index <a class="el" href="#ab5a5ea866c654a274831ced5ffe5342a">n_band</a>, Eigen::Index <a class="el" href="#a6377ce531478f9e6be356c211f60ddef">n_common</a>, Eigen::Index <a class="el" href="#a28a4a830d4d1a5b8d0191d1a9de19928">bandwidth</a>, T lambda=T(0), bool useSparseTiles=false)</td></tr>
+<tr class="memdesc:a92dba90b34e9caae81c4870a24b45d24"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructs a banded solver.  <br /></td></tr>
 <tr class="memitem:a5f4413655bcbde5ded33bf2c978476d3" id="r_a5f4413655bcbde5ded33bf2c978476d3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f4413655bcbde5ded33bf2c978476d3">add</a> (size_t iCol_offset, <a class="el" href="#a866ac2b833b1982ff9711e51c90f612e">MatrixType</a> A_band, <a class="el" href="#a866ac2b833b1982ff9711e51c90f612e">MatrixType</a> A_common, <a class="el" href="#a0275dc11bb9ed37eb851ce5908ed0fed">VectorType</a> b)</td></tr>
 <tr class="memdesc:a5f4413655bcbde5ded33bf2c978476d3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copying overload of <span class="tt"><a class="el" href="#ab0f1d3e633c8194943b1ef196f05a041" title="In-place addition; convenience wrapper that wraps the matrices in ColumnIndexedMatrix views without r...">addMutating()</a></span> that takes both banded and common contributions.  <br /></td></tr>
 <tr class="memitem:a8bfc3eea8022658e23ce4d9472f56166" id="r_a8bfc3eea8022658e23ce4d9472f56166"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8bfc3eea8022658e23ce4d9472f56166">add</a> (<a class="el" href="#a866ac2b833b1982ff9711e51c90f612e">MatrixType</a> A_common, <a class="el" href="#a0275dc11bb9ed37eb851ce5908ed0fed">VectorType</a> b)</td></tr>
@@ -157,7 +157,7 @@ Usage contract</h3>
 <li>Call <span class="tt"><a class="el" href="#ac2a49538d336824cb9a550f78644ddfc" title="Discards accumulated state, keeping the existing dimensions and damping.">reset()</a></span> to discard accumulated state and reuse the solver. </li>
 </ol>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00405">405</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00406">406</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 </div><a name="doc-typedef-members" id="doc-typedef-members"></a><h2 id="header-doc-typedef-members" class="groupheader">Member Typedef Documentation</h2>
 <a id="a866ac2b833b1982ff9711e51c90f612e" name="a866ac2b833b1982ff9711e51c90f612e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a866ac2b833b1982ff9711e51c90f612e">&#9670;&#160;</a></span>MatrixType</h2>
@@ -173,7 +173,7 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00407">407</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00408">408</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>
@@ -191,13 +191,13 @@ template&lt;typename T&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00408">408</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00409">409</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>
 <a name="doc-constructors" id="doc-constructors"></a><h2 id="header-doc-constructors" class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="af24c1f642683ba61caac2a00c28bfa7b" name="af24c1f642683ba61caac2a00c28bfa7b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af24c1f642683ba61caac2a00c28bfa7b">&#9670;&#160;</a></span>OnlineBandedHouseholderQR()</h2>
+<a id="a92dba90b34e9caae81c4870a24b45d24" name="a92dba90b34e9caae81c4870a24b45d24"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a92dba90b34e9caae81c4870a24b45d24">&#9670;&#160;</a></span>OnlineBandedHouseholderQR()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -225,7 +225,12 @@ template&lt;typename T&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>lambda</em></span><span class="paramdefsep"> = </span><span class="paramdefval">T(0)</span>&#160;)</td>
+          <td class="paramtype">T</td>          <td class="paramname"><span class="paramname"><em>lambda</em></span><span class="paramdefsep"> = </span><span class="paramdefval">T(0)</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>useSparseTiles</em></span><span class="paramdefsep"> = </span><span class="paramdefval">false</span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -242,13 +247,14 @@ template&lt;typename T&gt; </div>
     <tr><td class="paramname">n_common</td><td>Number of common unknowns (the right-hand "arrowhead"). </td></tr>
     <tr><td class="paramname">bandwidth</td><td>Maximum number of banded columns any single row may touch. </td></tr>
     <tr><td class="paramname">lambda</td><td>LM-style damping; emulates the augmented system <span class="tt">| [lambda*I; A] [x] - [0; b] |^2</span> without materializing the extra rows. </td></tr>
+    <tr><td class="paramname">useSparseTiles</td><td>Reduce the banded rows in tiles. A tile touches only the banded columns that its rows use and the columns that R links to them. It is faster for sparse rows. The result is the column-by-column result up to float rounding. </td></tr>
   </table>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00520">520</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00569">569</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00516">bandwidth()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="online__householder__qr_8h_source.html#l00520">n_band()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00524">n_common()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00521">bandwidth()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="online__householder__qr_8h_source.html#l00525">n_band()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00529">n_common()</a>.</p>
 
 </div>
 </div>
@@ -284,9 +290,9 @@ template&lt;typename T&gt; </div>
 
 <p>Copying overload for contributions that only touch the common columns. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00428">428</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00433">433</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00434">addMutating()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00439">addMutating()</a>.</p>
 
 </div>
 </div>
@@ -331,9 +337,9 @@ template&lt;typename T&gt; </div>
 
 <p>Copying overload of <span class="tt"><a class="el" href="#ab0f1d3e633c8194943b1ef196f05a041" title="In-place addition; convenience wrapper that wraps the matrices in ColumnIndexedMatrix views without r...">addMutating()</a></span> that takes both banded and common contributions. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00423">423</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00428">428</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00434">addMutating()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00439">addMutating()</a>.</p>
 
 </div>
 </div>
@@ -360,9 +366,9 @@ template&lt;typename T&gt; </div>
 
 <p>Common-only addition overload. Use when a contribution touches no banded columns. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00644">644</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00875">875</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00050">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::col()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00062">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::cols()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="online__householder__qr_8h_source.html#l00520">n_band()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00524">n_common()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00058">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::rows()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00051">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::col()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00063">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::cols()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="online__householder__qr_8h_source.html#l00525">n_band()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00529">n_common()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00059">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::rows()</a>.</p>
 
 </div>
 </div>
@@ -407,11 +413,11 @@ template&lt;typename T&gt; </div>
 
 <p>In-place addition; convenience wrapper that wraps the matrices in <span class="tt"><a class="el" href="classmomentum_1_1ColumnIndexedMatrix.html" title="View over a matrix that exposes a (possibly reordered) subset of its columns.">ColumnIndexedMatrix</a></span> views without remapping. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00434">434</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00439">439</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00434">addMutating()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00439">addMutating()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="online__householder__qr_8h_source.html#l00428">add()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00423">add()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00434">addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00569">addMutating()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00447">addMutating()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="online__householder__qr_8h_source.html#l00433">add()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00428">add()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00439">addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00626">addMutating()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00452">addMutating()</a>.</p>
 
 </div>
 </div>
@@ -458,9 +464,9 @@ template&lt;typename T&gt; </div>
 </dl>
 <dl class="section post"><dt>Postcondition</dt><dd>Internal <span class="tt">R_band_</span>, <span class="tt">R_common_</span>, and <span class="tt">y_</span> are updated. The contents of <code class="param">A_band</code>, <code class="param">A_common</code>, and <code class="param">b</code> are arbitrary on return. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00569">569</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00626">626</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00434">addMutating()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00579">zeroBandedPart()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00439">addMutating()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00636">zeroBandedPart()</a>.</p>
 
 </div>
 </div>
@@ -495,9 +501,9 @@ template&lt;typename T&gt; </div>
 
 <p>In-place addition for contributions that only touch the common columns. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00447">447</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00452">452</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00434">addMutating()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00439">addMutating()</a>.</p>
 
 </div>
 </div>
@@ -513,7 +519,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#af24c1f642683ba61caac2a00c28bfa7b">OnlineBandedHouseholderQR</a>&lt; T &gt;<a class="el" href="#a0275dc11bb9ed37eb851ce5908ed0fed">::VectorType</a> <a class="el" href="classmomentum_1_1OnlineBandedHouseholderQR.html">momentum::OnlineBandedHouseholderQR</a>&lt; T &gt;::At_times_b </td>
+          <td class="memname"><a class="el" href="#a92dba90b34e9caae81c4870a24b45d24">OnlineBandedHouseholderQR</a>&lt; T &gt;<a class="el" href="#a0275dc11bb9ed37eb851ce5908ed0fed">::VectorType</a> <a class="el" href="classmomentum_1_1OnlineBandedHouseholderQR.html">momentum::OnlineBandedHouseholderQR</a>&lt; T &gt;::At_times_b </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -527,11 +533,11 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd><span class="tt">A^T * b</span> for the data accumulated so far. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00756">756</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00987">987</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00516">bandwidth()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00520">n_band()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00524">n_common()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00521">bandwidth()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00525">n_band()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00529">n_common()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="sequence__solver_8cpp_source.html#l00493">momentum::SequenceSolverT&lt; T &gt;::doIteration()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="sequence__solver_8cpp_source.html#l00540">momentum::SequenceSolverT&lt; T &gt;::doIteration()</a>.</p>
 
 </div>
 </div>
@@ -560,9 +566,9 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00516">516</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00521">521</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00756">At_times_b()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00520">OnlineBandedHouseholderQR()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00678">R_dense()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00709">x_dense()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00987">At_times_b()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00569">OnlineBandedHouseholderQR()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00909">R_dense()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00940">x_dense()</a>.</p>
 
 </div>
 </div>
@@ -591,9 +597,9 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00520">520</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00525">525</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00644">addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00756">At_times_b()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00520">OnlineBandedHouseholderQR()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00678">R_dense()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00709">x_dense()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00875">addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00987">At_times_b()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00569">OnlineBandedHouseholderQR()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00909">R_dense()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00940">x_dense()</a>.</p>
 
 </div>
 </div>
@@ -622,9 +628,9 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00524">524</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00529">529</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00644">addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00756">At_times_b()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00520">OnlineBandedHouseholderQR()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00678">R_dense()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00709">x_dense()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00579">zeroBandedPart()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00875">addMutating()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00987">At_times_b()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00569">OnlineBandedHouseholderQR()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00909">R_dense()</a>, <a class="el" href="online__householder__qr_8cpp_source.html#l00940">x_dense()</a>, and <a class="el" href="online__householder__qr_8cpp_source.html#l00636">zeroBandedPart()</a>.</p>
 
 </div>
 </div>
@@ -640,7 +646,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#af24c1f642683ba61caac2a00c28bfa7b">OnlineBandedHouseholderQR</a>&lt; T &gt;<a class="el" href="#a866ac2b833b1982ff9711e51c90f612e">::MatrixType</a> <a class="el" href="classmomentum_1_1OnlineBandedHouseholderQR.html">momentum::OnlineBandedHouseholderQR</a>&lt; T &gt;::R_dense </td>
+          <td class="memname"><a class="el" href="#a92dba90b34e9caae81c4870a24b45d24">OnlineBandedHouseholderQR</a>&lt; T &gt;<a class="el" href="#a866ac2b833b1982ff9711e51c90f612e">::MatrixType</a> <a class="el" href="classmomentum_1_1OnlineBandedHouseholderQR.html">momentum::OnlineBandedHouseholderQR</a>&lt; T &gt;::R_dense </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -654,9 +660,9 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>R as a dense matrix of size <span class="tt">(n_band+n_common) x (n_band+n_common)</span>, reconstructed from the banded and common storage. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00678">678</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00909">909</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00516">bandwidth()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00520">n_band()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00524">n_common()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00521">bandwidth()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00525">n_band()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00529">n_common()</a>.</p>
 
 </div>
 </div>
@@ -679,7 +685,7 @@ template&lt;typename T&gt; </div>
 
 <p>Discards accumulated state, keeping the existing dimensions and damping. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00560">560</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00616">616</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
 </div>
 </div>
@@ -695,7 +701,7 @@ template&lt;typename T&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="#af24c1f642683ba61caac2a00c28bfa7b">OnlineBandedHouseholderQR</a>&lt; T &gt;<a class="el" href="#a0275dc11bb9ed37eb851ce5908ed0fed">::VectorType</a> <a class="el" href="classmomentum_1_1OnlineBandedHouseholderQR.html">momentum::OnlineBandedHouseholderQR</a>&lt; T &gt;::x_dense </td>
+          <td class="memname"><a class="el" href="#a92dba90b34e9caae81c4870a24b45d24">OnlineBandedHouseholderQR</a>&lt; T &gt;<a class="el" href="#a0275dc11bb9ed37eb851ce5908ed0fed">::VectorType</a> <a class="el" href="classmomentum_1_1OnlineBandedHouseholderQR.html">momentum::OnlineBandedHouseholderQR</a>&lt; T &gt;::x_dense </td>
           <td>(</td>
           <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
           <td> const</td>
@@ -710,11 +716,11 @@ template&lt;typename T&gt; </div>
 
 <p>Retrieves the full dense result vector of length <span class="tt"><a class="el" href="#ab5a5ea866c654a274831ced5ffe5342a">n_band()</a> + <a class="el" href="#a6377ce531478f9e6be356c211f60ddef">n_common()</a></span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00709">709</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00940">940</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00516">bandwidth()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00520">n_band()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00524">n_common()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00521">bandwidth()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00525">n_band()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00529">n_common()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="sequence__solver_8cpp_source.html#l00493">momentum::SequenceSolverT&lt; T &gt;::doIteration()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="sequence__solver_8cpp_source.html#l00540">momentum::SequenceSolverT&lt; T &gt;::doIteration()</a>.</p>
 
 </div>
 </div>
@@ -744,7 +750,7 @@ template&lt;typename T&gt; </div>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>The transformed right-hand side <span class="tt">Q * b</span>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00506">506</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8h_source.html#l00511">511</a> of file <a class="el" href="online__householder__qr_8h_source.html">online_householder_qr.h</a>.</p>
 
 </div>
 </div>
@@ -787,11 +793,11 @@ template&lt;typename T&gt; </div>
 The column range <span class="tt">[iCol_offset, iCol_offset + A_band.cols())</span> does not overlap any concurrently in-flight <span class="tt"><a class="el" href="#aad39aace990ad73f1bdb7500426ebb46" title="Zeros out just the banded part of A_band by applying Householder rotations.">zeroBandedPart</a></span> call on the same solver. </dd></dl>
 <dl class="section post"><dt>Postcondition</dt><dd><span class="tt">R_band_</span> is updated; <code class="param">A_band</code> is zeroed; <code class="param">A_common</code> and <code class="param">b</code> are mutated and must be passed to the common-only <span class="tt"><a class="el" href="#ab0f1d3e633c8194943b1ef196f05a041" title="In-place addition; convenience wrapper that wraps the matrices in ColumnIndexedMatrix views without r...">addMutating()</a></span> to finish the contribution. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00579">579</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="online__householder__qr_8cpp_source.html#l00636">636</a> of file <a class="el" href="online__householder__qr_8cpp_source.html">online_householder_qr.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00050">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::col()</a>, <a class="el" href="online__householder__qr_8h_source.html#l00062">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::cols()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="online__householder__qr_8h_source.html#l00524">n_common()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00058">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::rows()</a>.</p>
+<p class="reference">References <a class="el" href="online__householder__qr_8h_source.html#l00063">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::cols()</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="online__householder__qr_8h_source.html#l00529">n_common()</a>, and <a class="el" href="online__householder__qr_8h_source.html#l00059">momentum::ColumnIndexedMatrix&lt; MatrixType &gt;::rows()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00569">addMutating()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="online__householder__qr_8cpp_source.html#l00626">addMutating()</a>.</p>
 
 </div>
 </div>

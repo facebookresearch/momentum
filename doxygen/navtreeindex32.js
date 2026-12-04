@@ -76,6 +76,8 @@ var NAVTREEINDEX32 =
 "structmomentum_1_1SequenceSolverOptions.html#a45c98f321001561c1a21c95765d26cbc":[2,0,0,186,0],
 "structmomentum_1_1SequenceSolverOptions.html#aae5be0318e4775c4ed95b9a9b7373277":[1,0,2,187,1],
 "structmomentum_1_1SequenceSolverOptions.html#aae5be0318e4775c4ed95b9a9b7373277":[2,0,0,186,1],
+"structmomentum_1_1SequenceSolverOptions.html#ae6abd0d50408e878fff60164df74a105":[1,0,2,187,2],
+"structmomentum_1_1SequenceSolverOptions.html#ae6abd0d50408e878fff60164df74a105":[2,0,0,186,2],
 "structmomentum_1_1SequenceSolverOptionsBase.html":[1,0,2,188],
 "structmomentum_1_1SequenceSolverOptionsBase.html":[2,0,0,187],
 "structmomentum_1_1SequenceSolverOptionsBase.html#a4137bed75b13334ce22bb429f3ec13b0":[1,0,2,188,4],
@@ -247,7 +249,5 @@ var NAVTREEINDEX32 =
 "structmomentum_1_1SubsetGaussNewtonSolverOptions.html#a58bda328851ed3de00fc907330994ca3":[1,0,2,38,1],
 "structmomentum_1_1SubsetGaussNewtonSolverOptions.html#a58bda328851ed3de00fc907330994ca3":[2,0,0,37,1],
 "structmomentum_1_1SubsetGaussNewtonSolverOptions.html#a688cc93787f47e1f7d4cb85ea92f792f":[1,0,2,38,0],
-"structmomentum_1_1SubsetGaussNewtonSolverOptions.html#a688cc93787f47e1f7d4cb85ea92f792f":[2,0,0,37,0],
-"structmomentum_1_1SupportContactListT.html":[1,0,2,117],
-"structmomentum_1_1SupportContactListT.html":[2,0,0,116]
+"structmomentum_1_1SubsetGaussNewtonSolverOptions.html#a688cc93787f47e1f7d4cb85ea92f792f":[2,0,0,37,0]
 };

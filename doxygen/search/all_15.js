@@ -75,7 +75,7 @@ var searchData=
   ['usedoubleprecisionnormalequations_72',['useDoublePrecisionNormalEquations',['../structmomentum_1_1SequenceCholeskySolverOptions.html#a685e2714c89858d683fd37c4f67582a5',1,'momentum::SequenceCholeskySolverOptions']]],
   ['usehessian_5f_73',['useHessian_',['../classmomentum_1_1SkeletonErrorFunctionT.html#a935c03f07e1ef8aaeed9f9688b03075a',1,'momentum::SkeletonErrorFunctionT']]],
   ['usesparsejtj_74',['useSparseJtJ',['../structmomentum_1_1GaussNewtonSolverOptions.html#a0ea6339f794e72c7cc1bbae199479d60',1,'momentum::GaussNewtonSolverOptions::useSparseJtJ'],['../structmomentum_1_1SequenceCholeskySolverOptions.html#a974576ceb730dd09b133fe7ff06a7410',1,'momentum::SequenceCholeskySolverOptions::useSparseJtJ']]],
-  ['usesparseqr_75',['useSparseQR',['../structmomentum_1_1GaussNewtonSolverQROptions.html#a0aa5ef4c2ca2fa7f6954b58d907e6170',1,'momentum::GaussNewtonSolverQROptions']]],
+  ['usesparseqr_75',['useSparseQR',['../structmomentum_1_1GaussNewtonSolverQROptions.html#a0aa5ef4c2ca2fa7f6954b58d907e6170',1,'momentum::GaussNewtonSolverQROptions::useSparseQR'],['../structmomentum_1_1SequenceSolverOptions.html#ae6abd0d50408e878fff60164df74a105',1,'momentum::SequenceSolverOptions::useSparseQR']]],
   ['utility_2ecpp_76',['utility.cpp',['../io_2skeleton_2utility_8cpp.html',1,'(Global Namespace)'],['../math_2utility_8cpp.html',1,'(Global Namespace)']]],
   ['utility_2eh_77',['utility.h',['../io_2skeleton_2utility_8h.html',1,'(Global Namespace)'],['../math_2utility_8h.html',1,'(Global Namespace)']]]
 ];
