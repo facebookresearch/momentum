@@ -1,5 +1,9 @@
 var NAVTREEINDEX34 =
 {
+"structmomentum_1_1detail_1_1CollisionBoxLogData.html#a847837af05b6d97507d377854e6be41d":[1,0,2,0,9,1],
+"structmomentum_1_1detail_1_1CollisionBoxLogData.html#a847837af05b6d97507d377854e6be41d":[2,0,0,0,9,1],
+"structmomentum_1_1detail_1_1CollisionBoxLogData.html#aff95c44844cf998385ec37cc9973511c":[1,0,2,0,9,0],
+"structmomentum_1_1detail_1_1CollisionBoxLogData.html#aff95c44844cf998385ec37cc9973511c":[2,0,0,0,9,0],
 "structmomentum_1_1detail_1_1CollisionEllipsoidLogData.html":[1,0,2,0,8],
 "structmomentum_1_1detail_1_1CollisionEllipsoidLogData.html":[2,0,0,0,8],
 "structmomentum_1_1detail_1_1CollisionEllipsoidLogData.html#a2810d9554cf7218bcc29c3f32e19f0cf":[1,0,2,0,8,2],

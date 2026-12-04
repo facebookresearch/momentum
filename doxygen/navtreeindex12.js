@@ -1,5 +1,7 @@
 var NAVTREEINDEX12 =
 {
+"log_8h.html#ad67153be9e193ee70938eb63edfa3cdf":[3,0,3,6,2],
+"log_8h.html#adef8cede26b9d5b655aa5dfc56166445":[3,0,3,6,13],
 "log_8h_source.html":[3,0,3,6],
 "log__channel_8h.html":[3,0,3,7],
 "log__channel_8h_source.html":[3,0,3,7],
@@ -247,7 +249,5 @@ var NAVTREEINDEX12 =
 "namespacemomentum.html#a067a42dadd71b957d59d21c052b52ee2":[1,0,2,2696],
 "namespacemomentum.html#a06859d72fe3c7c2272c5eda53f6bcd8a":[1,0,2,2814],
 "namespacemomentum.html#a06887388c28d9e9fc2593593423d86df":[1,0,2,762],
-"namespacemomentum.html#a06905836b51e6579002aeaf5a21063f2":[1,0,2,1985],
-"namespacemomentum.html#a06c4240ce0576d0655f5b5d9e5f7356f":[1,0,2,1216],
-"namespacemomentum.html#a06ff22b041f41c37ec0793777c9ce93e":[1,0,2,2819]
+"namespacemomentum.html#a06905836b51e6579002aeaf5a21063f2":[1,0,2,1985]
 };

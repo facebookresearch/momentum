@@ -45,6 +45,8 @@ var NAVTREEINDEX4 =
 "classmomentum_1_1JointToJointSequenceErrorFunctionT.html#adbb03bbfd8f45ad681647f5361f82bac":[2,0,0,169,2],
 "classmomentum_1_1JtJAccumulatorT.html":[1,0,2,28],
 "classmomentum_1_1JtJAccumulatorT.html":[2,0,0,27],
+"classmomentum_1_1JtJAccumulatorT.html#a35e019cb7d5c19b29ed21d4d20cb9f6d":[1,0,2,28,1],
+"classmomentum_1_1JtJAccumulatorT.html#a35e019cb7d5c19b29ed21d4d20cb9f6d":[2,0,0,27,1],
 "classmomentum_1_1JtJAccumulatorT.html#a40ae2ef8e4a3f9500ce66aedafb6851c":[1,0,2,28,0],
 "classmomentum_1_1JtJAccumulatorT.html#a40ae2ef8e4a3f9500ce66aedafb6851c":[2,0,0,27,0],
 "classmomentum_1_1LimitErrorFunctionT.html":[1,0,2,123],
@@ -247,7 +249,5 @@ var NAVTREEINDEX4 =
 "classmomentum_1_1NormalErrorFunctionT.html#ad3e17cecd0eb47339cd3d2e3fad9c6d0":[2,0,0,124,0],
 "classmomentum_1_1OnlineBandedHouseholderQR.html":[1,0,2,18],
 "classmomentum_1_1OnlineBandedHouseholderQR.html":[2,0,0,17],
-"classmomentum_1_1OnlineBandedHouseholderQR.html#a0275dc11bb9ed37eb851ce5908ed0fed":[1,0,2,18,1],
-"classmomentum_1_1OnlineBandedHouseholderQR.html#a0275dc11bb9ed37eb851ce5908ed0fed":[2,0,0,17,1],
-"classmomentum_1_1OnlineBandedHouseholderQR.html#a28a4a830d4d1a5b8d0191d1a9de19928":[1,0,2,18,10]
+"classmomentum_1_1OnlineBandedHouseholderQR.html#a0275dc11bb9ed37eb851ce5908ed0fed":[1,0,2,18,1]
 };

@@ -1,5 +1,7 @@
 var NAVTREEINDEX32 =
 {
+"structmomentum_1_1RegionColorsView.html#a13cc386ab039e9ac52539ee648960503":[1,0,2,79,0],
+"structmomentum_1_1RegionColorsView.html#a13cc386ab039e9ac52539ee648960503":[2,0,0,78,0],
 "structmomentum_1_1RegionColorsView.html#a7dd35497355b3f4d98fdb0fc2e29323e":[1,0,2,79,3],
 "structmomentum_1_1RegionColorsView.html#a7dd35497355b3f4d98fdb0fc2e29323e":[2,0,0,78,3],
 "structmomentum_1_1RegionColorsView.html#a9a23ee172242291dae4a4f6f03da8a22":[1,0,2,79,1],
@@ -64,6 +66,8 @@ var NAVTREEINDEX32 =
 "structmomentum_1_1SequenceCholeskySolverOptions.html#a6910743a6c45492ee8dd4ed44572b721":[2,0,0,185,2],
 "structmomentum_1_1SequenceCholeskySolverOptions.html#a6ba2114206c6751555bf22d7b1a10cb7":[1,0,2,186,3],
 "structmomentum_1_1SequenceCholeskySolverOptions.html#a6ba2114206c6751555bf22d7b1a10cb7":[2,0,0,185,3],
+"structmomentum_1_1SequenceCholeskySolverOptions.html#a974576ceb730dd09b133fe7ff06a7410":[1,0,2,186,6],
+"structmomentum_1_1SequenceCholeskySolverOptions.html#a974576ceb730dd09b133fe7ff06a7410":[2,0,0,185,6],
 "structmomentum_1_1SequenceCholeskySolverOptions.html#ab7cacd63b24a1b76b26413ea1f4a730c":[1,0,2,186,0],
 "structmomentum_1_1SequenceCholeskySolverOptions.html#ab7cacd63b24a1b76b26413ea1f4a730c":[2,0,0,185,0],
 "structmomentum_1_1SequenceSolverOptions.html":[1,0,2,187],
@@ -245,9 +249,5 @@ var NAVTREEINDEX32 =
 "structmomentum_1_1SubsetGaussNewtonSolverOptions.html#a688cc93787f47e1f7d4cb85ea92f792f":[1,0,2,38,0],
 "structmomentum_1_1SubsetGaussNewtonSolverOptions.html#a688cc93787f47e1f7d4cb85ea92f792f":[2,0,0,37,0],
 "structmomentum_1_1SupportContactListT.html":[1,0,2,117],
-"structmomentum_1_1SupportContactListT.html":[2,0,0,116],
-"structmomentum_1_1SupportContactListT.html#a9853ad4313892edb5a09b045768896f2":[1,0,2,117,1],
-"structmomentum_1_1SupportContactListT.html#a9853ad4313892edb5a09b045768896f2":[2,0,0,116,1],
-"structmomentum_1_1SupportContactListT.html#ab221992b343ccbe268a06903bef4f0d6":[1,0,2,117,0],
-"structmomentum_1_1SupportContactListT.html#ab221992b343ccbe268a06903bef4f0d6":[2,0,0,116,0]
+"structmomentum_1_1SupportContactListT.html":[2,0,0,116]
 };

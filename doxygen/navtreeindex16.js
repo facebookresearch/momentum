@@ -1,5 +1,7 @@
 var NAVTREEINDEX16 =
 {
+"namespacemomentum.html#a492e772f4ed1b9e33272dead5e079260":[1,0,2,2407],
+"namespacemomentum.html#a4943a1921720909df3b565f304a20a89":[1,0,2,907],
 "namespacemomentum.html#a495f807bc32a3c735a7911a45e460b9a":[1,0,2,2971],
 "namespacemomentum.html#a496c492ab31c6562d2e9932ad28167f3":[1,0,2,1475],
 "namespacemomentum.html#a496f140b200c9759089c81ccc696915e":[1,0,2,1655],
@@ -247,7 +249,5 @@ var NAVTREEINDEX16 =
 "namespacemomentum.html#a5c296c6e4871e3a9e1c96317b92ab87c":[1,0,2,2099],
 "namespacemomentum.html#a5c608660cc7c26f47260894904eac1d4":[1,0,2,234],
 "namespacemomentum.html#a5c69daa6f144a40802eaf735afb2b1bd":[1,0,2,2852],
-"namespacemomentum.html#a5c79a09294b6c6f8affb4ce6d13b4678":[1,0,2,489],
-"namespacemomentum.html#a5c81cdaf4ad19f6f54122c4d9a6e1f77":[1,0,2,1352],
-"namespacemomentum.html#a5c99061d50cafaec48bebde2cee9f9ef":[1,0,2,411]
+"namespacemomentum.html#a5c79a09294b6c6f8affb4ce6d13b4678":[1,0,2,489]
 };

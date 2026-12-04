@@ -202,6 +202,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverOptions.do_line_search"><code class="docutils literal notranslate"><span class="pre">GaussNewtonSolverOptions.do_line_search</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverOptions.regularization"><code class="docutils literal notranslate"><span class="pre">GaussNewtonSolverOptions.regularization</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverOptions.use_block_jtj"><code class="docutils literal notranslate"><span class="pre">GaussNewtonSolverOptions.use_block_jtj</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverOptions.use_sparse_jtj"><code class="docutils literal notranslate"><span class="pre">GaussNewtonSolverOptions.use_sparse_jtj</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverQR"><code class="docutils literal notranslate"><span class="pre">GaussNewtonSolverQR</span></code></a><ul>
@@ -210,6 +211,7 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverQROptions"><code class="docutils literal notranslate"><span class="pre">GaussNewtonSolverQROptions</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverQROptions.__init__"><code class="docutils literal notranslate"><span class="pre">GaussNewtonSolverQROptions.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverQROptions.use_sparse_qr"><code class="docutils literal notranslate"><span class="pre">GaussNewtonSolverQROptions.use_sparse_qr</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#pymomentum.solver2.HeightErrorFunction"><code class="docutils literal notranslate"><span class="pre">HeightErrorFunction</span></code></a><ul>
@@ -452,6 +454,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.SequenceCholeskySolverOptions.target_rows_per_jtj_chunk"><code class="docutils literal notranslate"><span class="pre">SequenceCholeskySolverOptions.target_rows_per_jtj_chunk</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.SequenceCholeskySolverOptions.use_block_ldlt"><code class="docutils literal notranslate"><span class="pre">SequenceCholeskySolverOptions.use_block_ldlt</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.SequenceCholeskySolverOptions.use_double_precision_normal_equations"><code class="docutils literal notranslate"><span class="pre">SequenceCholeskySolverOptions.use_double_precision_normal_equations</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.SequenceCholeskySolverOptions.use_sparse_jtj"><code class="docutils literal notranslate"><span class="pre">SequenceCholeskySolverOptions.use_sparse_jtj</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#pymomentum.solver2.SequenceErrorFunction"><code class="docutils literal notranslate"><span class="pre">SequenceErrorFunction</span></code></a><ul>
@@ -552,6 +555,15 @@
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#pymomentum.solver2.SubsetGaussNewtonSolverOptions"><code class="docutils literal notranslate"><span class="pre">SubsetGaussNewtonSolverOptions</span></code></a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.SubsetGaussNewtonSolverOptions.__init__"><code class="docutils literal notranslate"><span class="pre">SubsetGaussNewtonSolverOptions.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#pymomentum.solver2.TrustRegionQR"><code class="docutils literal notranslate"><span class="pre">TrustRegionQR</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.TrustRegionQR.__init__"><code class="docutils literal notranslate"><span class="pre">TrustRegionQR.__init__()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#pymomentum.solver2.TrustRegionQROptions"><code class="docutils literal notranslate"><span class="pre">TrustRegionQROptions</span></code></a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.TrustRegionQROptions.__init__"><code class="docutils literal notranslate"><span class="pre">TrustRegionQROptions.__init__()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pymomentum.solver2.TrustRegionQROptions.trust_region_radius"><code class="docutils literal notranslate"><span class="pre">TrustRegionQROptions.trust_region_radius</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="#pymomentum.solver2.VelocityMagnitudeSequenceErrorFunction"><code class="docutils literal notranslate"><span class="pre">VelocityMagnitudeSequenceErrorFunction</span></code></a><ul>
@@ -1904,6 +1916,12 @@ including pose.</p></li>
 <dd><p>Uses pre-computed JᵀJ and JᵀR from the solver function</p>
 </dd></dl>
 
+<dl class="py property">
+<dt class="sig sig-object py" id="pymomentum.solver2.GaussNewtonSolverOptions.use_sparse_jtj">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">use_sparse_jtj</span></span><a class="headerlink" href="#pymomentum.solver2.GaussNewtonSolverOptions.use_sparse_jtj" title="Link to this definition"></a></dt>
+<dd><p>Skips zero Jacobian entries when building JᵀJ and JᵀR. The result equals the dense product up to floating-point summation order; faster when most Jacobian entries are zero, as in skeletal problems. Ignored when <a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverOptions.use_block_jtj" title="pymomentum.solver2.GaussNewtonSolverOptions.use_block_jtj"><code class="xref py py-attr docutils literal notranslate"><span class="pre">use_block_jtj</span></code></a> is set.</p>
+</dd></dl>
+
 </dd></dl>
 
 <dl class="py class">
@@ -1913,7 +1931,7 @@ including pose.</p></li>
 <p>Gauss-Newton solver with QR decomposition</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.solver2.GaussNewtonSolverQR.__init__">
-<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverQR" title="pymomentum.solver2.GaussNewtonSolverQR"><span class="pre">pymomentum.solver2.GaussNewtonSolverQR</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_function</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.SkeletonSolverFunction" title="pymomentum.solver2.SkeletonSolverFunction"><span class="pre">pymomentum.solver2.SkeletonSolverFunction</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverQROptions" title="pymomentum.solver2.GaussNewtonSolverQROptions"><span class="pre">pymomentum.solver2.GaussNewtonSolverQROptions</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.solver2.GaussNewtonSolverQR.__init__" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverQR" title="pymomentum.solver2.GaussNewtonSolverQR"><span class="pre">pymomentum.solver2.GaussNewtonSolverQR</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_function</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.SolverFunction" title="pymomentum.solver2.SolverFunction"><span class="pre">pymomentum.solver2.SolverFunction</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverQROptions" title="pymomentum.solver2.GaussNewtonSolverQROptions"><span class="pre">pymomentum.solver2.GaussNewtonSolverQROptions</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.solver2.GaussNewtonSolverQR.__init__" title="Link to this definition"></a></dt>
 <dd></dd></dl>
 
 </dd></dl>
@@ -1927,6 +1945,12 @@ including pose.</p></li>
 <dt class="sig sig-object py" id="pymomentum.solver2.GaussNewtonSolverQROptions.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.GaussNewtonSolverQROptions" title="pymomentum.solver2.GaussNewtonSolverQROptions"><span class="pre">pymomentum.solver2.GaussNewtonSolverQROptions</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.solver2.GaussNewtonSolverQROptions.__init__" title="Link to this definition"></a></dt>
 <dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymomentum.solver2.GaussNewtonSolverQROptions.use_sparse_qr">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">use_sparse_qr</span></span><a class="headerlink" href="#pymomentum.solver2.GaussNewtonSolverQROptions.use_sparse_qr" title="Link to this definition"></a></dt>
+<dd><p>Factorizes the whole Jacobian at once with a QR that skips zero entries, eliminating the parameters that affect the fewest Jacobian rows first. The step equals the dense QR step up to floating-point rounding; faster when most Jacobian entries are zero, as in skeletal problems, but stores the whole Jacobian at once.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -3700,6 +3724,7 @@ underlying solver object when callers need solver history or timing counters.</p
 <li><p><strong>target_rows_per_jtj_chunk</strong> – Target number of Jacobian rows for each local <code class="docutils literal notranslate"><span class="pre">J.T</span> <span class="pre">&#64;</span> <span class="pre">J</span></code> multiply.</p></li>
 <li><p><strong>use_block_ldlt</strong> – Whether to use block LDLT instead of scalar banded LDLT for the linear solve.</p></li>
 <li><p><strong>use_double_precision_normal_equations</strong> – Whether to accumulate compact normal equations in double precision.</p></li>
+<li><p><strong>use_sparse_jtj</strong> – Whether to skip zero Jacobian entries when forming the local <code class="docutils literal notranslate"><span class="pre">J.T</span> <span class="pre">&#64;</span> <span class="pre">J</span></code> and <code class="docutils literal notranslate"><span class="pre">J.T</span> <span class="pre">&#64;</span> <span class="pre">r</span></code>.</p></li>
 </ul>
 </dd>
 </dl>
@@ -3730,6 +3755,12 @@ underlying solver object when callers need solver history or timing counters.</p
 <dt class="sig sig-object py" id="pymomentum.solver2.SequenceCholeskySolverOptions.use_double_precision_normal_equations">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">use_double_precision_normal_equations</span></span><a class="headerlink" href="#pymomentum.solver2.SequenceCholeskySolverOptions.use_double_precision_normal_equations" title="Link to this definition"></a></dt>
 <dd><p>Accumulate compact normal equations in double precision.</p>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymomentum.solver2.SequenceCholeskySolverOptions.use_sparse_jtj">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">use_sparse_jtj</span></span><a class="headerlink" href="#pymomentum.solver2.SequenceCholeskySolverOptions.use_sparse_jtj" title="Link to this definition"></a></dt>
+<dd><p>Skip zero Jacobian entries when forming the local J.T &#64; J and J.T &#64; r. The result equals the dense product up to floating-point summation order; faster when most Jacobian entries are zero, as in skeletal problems.</p>
 </dd></dl>
 
 </dd></dl>
@@ -4312,6 +4343,52 @@ See <a class="reference internal" href="#pymomentum.solver2.RotationErrorType" t
 <dt class="sig sig-object py" id="pymomentum.solver2.SubsetGaussNewtonSolverOptions.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.SubsetGaussNewtonSolverOptions" title="pymomentum.solver2.SubsetGaussNewtonSolverOptions"><span class="pre">pymomentum.solver2.SubsetGaussNewtonSolverOptions</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.solver2.SubsetGaussNewtonSolverOptions.__init__" title="Link to this definition"></a></dt>
 <dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pymomentum.solver2.TrustRegionQR">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.solver2.</span></span><span class="sig-name descname"><span class="pre">TrustRegionQR</span></span><a class="headerlink" href="#pymomentum.solver2.TrustRegionQR" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#pymomentum.solver2.Solver" title="pymomentum.solver2.Solver"><code class="xref py py-class docutils literal notranslate"><span class="pre">Solver</span></code></a></p>
+<p>Trust region solver for nonlinear least squares, using a QR factorization of the Jacobian.</p>
+<p>Each iteration minimizes the Gauss-Newton model of the error within a trust region around the current parameters, finding the Levenberg-Marquardt damping that keeps the step inside the region.  The region grows when the model predicts the error decrease well and shrinks when it does not, so no regularization or line search settings are needed.</p>
+<p>Works with any <a class="reference internal" href="#pymomentum.solver2.SolverFunction" title="pymomentum.solver2.SolverFunction"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverFunction</span></code></a>, e.g. <a class="reference internal" href="#pymomentum.solver2.SkeletonSolverFunction" title="pymomentum.solver2.SkeletonSolverFunction"><code class="xref py py-class docutils literal notranslate"><span class="pre">SkeletonSolverFunction</span></code></a>.</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="pymomentum.solver2.TrustRegionQR.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.TrustRegionQR" title="pymomentum.solver2.TrustRegionQR"><span class="pre">pymomentum.solver2.TrustRegionQR</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">solver_function</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.SolverFunction" title="pymomentum.solver2.SolverFunction"><span class="pre">pymomentum.solver2.SolverFunction</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.TrustRegionQROptions" title="pymomentum.solver2.TrustRegionQROptions"><span class="pre">pymomentum.solver2.TrustRegionQROptions</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.solver2.TrustRegionQR.__init__" title="Link to this definition"></a></dt>
+<dd><p>Creates a trust region solver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>solver_function</strong> – The <a class="reference internal" href="#pymomentum.solver2.SolverFunction" title="pymomentum.solver2.SolverFunction"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverFunction</span></code></a> to minimize.</p></li>
+<li><p><strong>options</strong> – Solver options; defaults to <a class="reference internal" href="#pymomentum.solver2.TrustRegionQROptions" title="pymomentum.solver2.TrustRegionQROptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrustRegionQROptions</span></code></a> with default values.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="pymomentum.solver2.TrustRegionQROptions">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.solver2.</span></span><span class="sig-name descname"><span class="pre">TrustRegionQROptions</span></span><a class="headerlink" href="#pymomentum.solver2.TrustRegionQROptions" title="Link to this definition"></a></dt>
+<dd><p>Bases: <a class="reference internal" href="#pymomentum.solver2.SolverOptions" title="pymomentum.solver2.SolverOptions"><code class="xref py py-class docutils literal notranslate"><span class="pre">SolverOptions</span></code></a></p>
+<p>Options specific to the <a class="reference internal" href="#pymomentum.solver2.TrustRegionQR" title="pymomentum.solver2.TrustRegionQR"><code class="xref py py-class docutils literal notranslate"><span class="pre">TrustRegionQR</span></code></a> solver.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>trust_region_radius</strong> – Initial radius of the trust region in model parameter space.</p>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="pymomentum.solver2.TrustRegionQROptions.__init__">
+<span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.solver2.TrustRegionQROptions" title="pymomentum.solver2.TrustRegionQROptions"><span class="pre">pymomentum.solver2.TrustRegionQROptions</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.solver2.TrustRegionQROptions.__init__" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymomentum.solver2.TrustRegionQROptions.trust_region_radius">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">trust_region_radius</span></span><a class="headerlink" href="#pymomentum.solver2.TrustRegionQROptions.trust_region_radius" title="Link to this definition"></a></dt>
+<dd><p>Initial radius of the trust region in model parameter space.  The solver grows or shrinks it each iteration based on how well the Gauss-Newton model predicted the actual error decrease.</p>
+</dd></dl>
 
 </dd></dl>
 

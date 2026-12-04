@@ -102,6 +102,8 @@ $(function(){initNavTree('classmomentum_1_1JtJAccumulatorT.html','','classmoment
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a40ae2ef8e4a3f9500ce66aedafb6851c" id="r_a40ae2ef8e4a3f9500ce66aedafb6851c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40ae2ef8e4a3f9500ce66aedafb6851c">accumulate</a> (const Eigen::Ref&lt; const <a class="el" href="namespacemomentum.html#a928974eceea16f94eb8a4f07220beedd">MatrixX</a>&lt; T &gt; &gt; &amp;jacobian, const Eigen::Ref&lt; const <a class="el" href="namespacemomentum.html#a9692a2e2a47b31fd2d46f90cc35d6deb">VectorX</a>&lt; T &gt; &gt; &amp;residual, Eigen::Ref&lt; <a class="el" href="namespacemomentum.html#a928974eceea16f94eb8a4f07220beedd">MatrixX</a>&lt; T &gt; &gt; jtj, Eigen::Ref&lt; <a class="el" href="namespacemomentum.html#a9692a2e2a47b31fd2d46f90cc35d6deb">VectorX</a>&lt; T &gt; &gt; jtr)</td></tr>
 <tr class="memdesc:a40ae2ef8e4a3f9500ce66aedafb6851c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Adds JᵀJ to the lower triangle of <span class="tt">jtj</span> and Jᵀr to <span class="tt">jtr</span>.  <br /></td></tr>
+<tr class="memitem:a35e019cb7d5c19b29ed21d4d20cb9f6d" id="r_a35e019cb7d5c19b29ed21d4d20cb9f6d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a35e019cb7d5c19b29ed21d4d20cb9f6d">accumulateFromFloat</a> (const Eigen::Ref&lt; const <a class="el" href="namespacemomentum.html#a928974eceea16f94eb8a4f07220beedd">MatrixX</a>&lt; float &gt; &gt; &amp;jacobian, const Eigen::Ref&lt; const <a class="el" href="namespacemomentum.html#a9692a2e2a47b31fd2d46f90cc35d6deb">VectorX</a>&lt; float &gt; &gt; &amp;residual, Eigen::Ref&lt; <a class="el" href="namespacemomentum.html#a928974eceea16f94eb8a4f07220beedd">MatrixX</a>&lt; T &gt; &gt; jtj, Eigen::Ref&lt; <a class="el" href="namespacemomentum.html#a9692a2e2a47b31fd2d46f90cc35d6deb">VectorX</a>&lt; T &gt; &gt; jtr)</td></tr>
+<tr class="memdesc:a35e019cb7d5c19b29ed21d4d20cb9f6d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Same as <span class="tt"><a class="el" href="#a40ae2ef8e4a3f9500ce66aedafb6851c" title="Adds JᵀJ to the lower triangle of jtj and Jᵀr to jtr.">accumulate()</a></span> for a float Jacobian, with the products formed in T.  <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pub-static-attribs" class="groupheader"><a id="pub-static-attribs" name="pub-static-attribs"></a>
 Static Public Attributes</h2></td></tr>
@@ -165,9 +167,45 @@ template&lt;typename T&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="jtj__accumulator_8cpp_source.html#l00033">33</a> of file <a class="el" href="jtj__accumulator_8cpp_source.html">jtj_accumulator.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="jtj__accumulator_8cpp_source.html#l00034">34</a> of file <a class="el" href="jtj__accumulator_8cpp_source.html">jtj_accumulator.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="jtj__accumulator_8h_source.html#l00040">kTileRows</a>, and <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>.</p>
+</div>
+</div>
+<a id="a35e019cb7d5c19b29ed21d4d20cb9f6d" name="a35e019cb7d5c19b29ed21d4d20cb9f6d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a35e019cb7d5c19b29ed21d4d20cb9f6d">&#9670;&#160;</a></span>accumulateFromFloat()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void <a class="el" href="classmomentum_1_1JtJAccumulatorT.html">momentum::JtJAccumulatorT</a>&lt; T &gt;::accumulateFromFloat </td>
+          <td>(</td>
+          <td class="paramtype">const Eigen::Ref&lt; const <a class="el" href="namespacemomentum.html#a928974eceea16f94eb8a4f07220beedd">MatrixX</a>&lt; float &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>jacobian</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Eigen::Ref&lt; const <a class="el" href="namespacemomentum.html#a9692a2e2a47b31fd2d46f90cc35d6deb">VectorX</a>&lt; float &gt; &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>residual</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Eigen::Ref&lt; <a class="el" href="namespacemomentum.html#a928974eceea16f94eb8a4f07220beedd">MatrixX</a>&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>jtj</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Eigen::Ref&lt; <a class="el" href="namespacemomentum.html#a9692a2e2a47b31fd2d46f90cc35d6deb">VectorX</a>&lt; T &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>jtr</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Same as <span class="tt"><a class="el" href="#a40ae2ef8e4a3f9500ce66aedafb6851c" title="Adds JᵀJ to the lower triangle of jtj and Jᵀr to jtr.">accumulate()</a></span> for a float Jacobian, with the products formed in T. </p>
+<p>Used to build double-precision normal equations from float Jacobian rows. </p>
+
+<p class="definition">Definition at line <a class="el" href="jtj__accumulator_8cpp_source.html#l00043">43</a> of file <a class="el" href="jtj__accumulator_8cpp_source.html">jtj_accumulator.cpp</a>.</p>
 
 </div>
 </div>
@@ -197,8 +235,6 @@ template&lt;typename T&gt; </div>
 <p>Number of Jacobian rows per tile. </p>
 
 <p class="definition">Definition at line <a class="el" href="jtj__accumulator_8h_source.html#l00040">40</a> of file <a class="el" href="jtj__accumulator_8h_source.html">jtj_accumulator.h</a>.</p>
-
-<p class="reference">Referenced by <a class="el" href="jtj__accumulator_8cpp_source.html#l00033">accumulate()</a>.</p>
 
 </div>
 </div>
