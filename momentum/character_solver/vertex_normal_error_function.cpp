@@ -11,9 +11,8 @@
 #include "momentum/character/mesh_state.h"
 
 #include "momentum/common/checks.h"
+#include "momentum/common/parallel.h"
 #include "momentum/math/mesh.h"
-
-#include <dispenso/parallel_for.h>
 
 #include <numeric>
 
@@ -121,8 +120,8 @@ double VertexNormalErrorFunctionT<T>::getGradient(
       this->activeJointParams_,
       this->enabledParameters_);
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = static_cast<uint32_t>(this->maxThreads_);
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = static_cast<uint32_t>(this->maxThreads_);
 
   // L2 fast path: skip loss_.value()/deriv() calls entirely when loss is L2
   const bool isL2 = this->loss_.isL2();
@@ -141,7 +140,7 @@ double VertexNormalErrorFunctionT<T>::getGradient(
   }
 
   std::vector<std::tuple<double, VectorX<T>>> errorGradThread;
-  dispenso::parallel_for(
+  parallelForWithState(
       errorGradThread,
       [&]() -> std::tuple<double, VectorX<T>> {
         return {0.0, VectorX<T>::Zero(this->parameterTransform_.numAllModelParameters())};
@@ -229,7 +228,7 @@ double VertexNormalErrorFunctionT<T>::getGradient(
               gradLocal);
         }
       },
-      dispensoOptions);
+      parallelOptions);
 
   if (!errorGradThread.empty()) {
     errorGradThread[0] = std::accumulate(
@@ -268,8 +267,8 @@ double VertexNormalErrorFunctionT<T>::getJacobian(
       this->activeJointParams_,
       this->enabledParameters_);
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = static_cast<uint32_t>(this->maxThreads_);
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = static_cast<uint32_t>(this->maxThreads_);
 
   // L2 fast path: skip loss_.value()/deriv() calls entirely when loss is L2
   const bool isL2Jac = this->loss_.isL2();
@@ -287,7 +286,7 @@ double VertexNormalErrorFunctionT<T>::getJacobian(
   }
 
   std::vector<double> errorThread;
-  dispenso::parallel_for(
+  parallelForWithState(
       errorThread,
       [&]() -> double { return 0.0; },
       size_t(0),
@@ -380,7 +379,7 @@ double VertexNormalErrorFunctionT<T>::getJacobian(
               rowIndex);
         }
       },
-      dispensoOptions);
+      parallelOptions);
 
   usedRows = static_cast<int>(numConstraints);
 
