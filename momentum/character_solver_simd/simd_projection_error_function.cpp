@@ -12,10 +12,9 @@
 #include "momentum/character/skeleton_state.h"
 #include "momentum/character_solver_simd/simd_helpers.h"
 #include "momentum/common/checks.h"
+#include "momentum/common/parallel.h"
 #include "momentum/common/profile.h"
 #include "momentum/simd/simd.h"
-
-#include <dispenso/parallel_for.h>
 
 #include <numeric>
 #include <tuple>
@@ -236,9 +235,9 @@ double SimdProjectionErrorFunction::getGradient(
 
   std::vector<std::tuple<double, VectorXd>> ets_error_grad;
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = maxThreads_;
-  dispenso::parallel_for(
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = maxThreads_;
+  parallelForWithState(
       ets_error_grad,
       [&]() -> std::tuple<double, VectorXd> {
         return {0.0, VectorXd::Zero(parameterTransform_.numAllModelParameters())};
@@ -324,7 +323,7 @@ double SimdProjectionErrorFunction::getGradient(
 
         error_local += drjit::sum(jointError);
       },
-      dispensoOptions);
+      parallelOptions);
 
   double error = 0.0;
   if (!ets_error_grad.empty()) {
@@ -360,9 +359,9 @@ double SimdProjectionErrorFunction::getJacobian(
 
   std::vector<double> jointErrors(constraints_->numJoints);
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = maxThreads_;
-  dispenso::parallel_for(
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = maxThreads_;
+  parallelFor(
       0,
       constraints_->numJoints,
       [&](const size_t jointId) {
@@ -467,7 +466,7 @@ double SimdProjectionErrorFunction::getJacobian(
 
         jointErrors[jointId] += drjit::sum(jointError);
       },
-      dispensoOptions);
+      parallelOptions);
 
   usedRows = gsl::narrow_cast<int>(jacobianSize_);
 
