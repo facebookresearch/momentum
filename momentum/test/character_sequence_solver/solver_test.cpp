@@ -466,6 +466,21 @@ TYPED_TEST(SequenceSolverTest, CompareCholeskySparseJacobian) {
         (parametersQr - parametersCholesky).norm(),
         Eps<T>(1e-3f, 1e-8) * (parametersQr - parametersInit).norm());
   }
+
+  // The QR solver with the sparse banded QR takes the same step, serially and multithreaded.
+  for (const bool multithreaded : {false, true}) {
+    SCOPED_TRACE(::testing::Message() << "sparse QR, multithreaded=" << multithreaded);
+    auto optionsSparseQr = optionsQr;
+    optionsSparseQr.useSparseQR = true;
+    optionsSparseQr.multithreaded = multithreaded;
+    SequenceSolverT<T> solverSparseQr(optionsSparseQr, &functionQr);
+    Eigen::VectorX<T> parametersSparseQr = parametersInit;
+    solverSparseQr.solve(parametersSparseQr);
+
+    EXPECT_LE(
+        (parametersQr - parametersSparseQr).norm(),
+        Eps<T>(1e-3f, 1e-8) * (parametersQr - parametersInit).norm());
+  }
 }
 
 TYPED_TEST(SequenceSolverTest, CompareCholeskyPerFrameOnlyAcrossBatchesAndIterations) {

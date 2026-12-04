@@ -1511,3 +1511,118 @@ TEST(OnlineBlockQR, AtTimesBiCorrectness) {
   EXPECT_LT((AtB_n_expected - AtB_n_computed).norm(), 1e-10)
       << "At_times_b_n() should return sum of A_common^T * b for all blocks";
 }
+
+namespace {
+
+// Add sparse rows for each frame and then across frames, as the sequence solver does. The result
+// must be the dense damped solution. zeroBandedPart() reduces the rows of all frames before any
+// common part is added, as in the multithreaded sequence solver.
+void checkSparseRowsMatchDense(bool useSparseTiles) {
+  std::mt19937 rng{kRandomSeed};
+  std::uniform_real_distribution<double> unit(0.0, 1.0);
+  std::normal_distribution<double> normal;
+
+  const Eigen::Index nFrames = 5;
+  const Eigen::Index nPerFrame = 12;
+  const Eigen::Index nCommon = 4;
+  const Eigen::Index nBand = nFrames * nPerFrame;
+  const Eigen::Index bandwidth = 2 * nPerFrame;
+  const double lambda = 0.3;
+
+  // Rows in groups of three with a shared random pattern over `cols` columns.
+  const auto makeRows = [&](Eigen::Index rows, Eigen::Index cols, double density) {
+    Eigen::MatrixXd result = Eigen::MatrixXd::Zero(rows, cols);
+    for (Eigen::Index r0 = 0; r0 < rows; r0 += 3) {
+      for (Eigen::Index c = 0; c < cols; ++c) {
+        if (unit(rng) < density) {
+          for (Eigen::Index r = r0; r < std::min(r0 + 3, rows); ++r) {
+            result(r, c) = normal(rng);
+          }
+        }
+      }
+    }
+    return result;
+  };
+
+  OnlineBandedHouseholderQR<double> qr(nBand, nCommon, bandwidth, lambda, useSparseTiles);
+  Eigen::MatrixXd gram =
+      Eigen::MatrixXd::Identity(nBand + nCommon, nBand + nCommon) * lambda * lambda;
+  Eigen::VectorXd gradient = Eigen::VectorXd::Zero(nBand + nCommon);
+  const auto accumulateDense = [&](Eigen::Index offset,
+                                   const Eigen::MatrixXd& band,
+                                   const Eigen::MatrixXd& common,
+                                   const Eigen::VectorXd& b) {
+    Eigen::MatrixXd full = Eigen::MatrixXd::Zero(b.size(), nBand + nCommon);
+    full.middleCols(offset, band.cols()) = band;
+    full.rightCols(nCommon) = common;
+    gram += full.transpose() * full;
+    gradient += full.transpose() * b;
+  };
+
+  std::vector<Eigen::MatrixXd> commonRemainders;
+  std::vector<Eigen::VectorXd> bRemainders;
+  for (Eigen::Index iFrame = 0; iFrame < nFrames; ++iFrame) {
+    Eigen::MatrixXd band = makeRows(70, nPerFrame, 0.25);
+    Eigen::MatrixXd common = makeRows(70, nCommon, 0.3);
+    Eigen::VectorXd b = makeRows(70, 1, 1.0);
+    accumulateDense(iFrame * nPerFrame, band, common, b);
+    qr.zeroBandedPart(
+        iFrame * nPerFrame,
+        ColumnIndexedMatrix<Eigen::MatrixXd>(band),
+        ColumnIndexedMatrix<Eigen::MatrixXd>(common),
+        b);
+    commonRemainders.push_back(common);
+    bRemainders.push_back(b);
+  }
+  for (size_t i = 0; i < commonRemainders.size(); ++i) {
+    qr.addMutating(commonRemainders[i], bRemainders[i]);
+  }
+  for (Eigen::Index iFrame = 0; iFrame + 1 < nFrames; ++iFrame) {
+    Eigen::MatrixXd band = makeRows(20, 2 * nPerFrame, 0.1);
+    Eigen::MatrixXd common = makeRows(20, nCommon, 0.1);
+    Eigen::VectorXd b = makeRows(20, 1, 1.0);
+    accumulateDense(iFrame * nPerFrame, band, common, b);
+    qr.addMutating(iFrame * nPerFrame, band, common, b);
+  }
+
+  const Eigen::VectorXd expected = gram.llt().solve(gradient);
+  const Eigen::MatrixXd R = qr.R_dense();
+  EXPECT_LE((R.transpose() * R - gram).cwiseAbs().maxCoeff(), 1e-9 * gram.cwiseAbs().maxCoeff());
+  EXPECT_LE(
+      (qr.At_times_b() - gradient).cwiseAbs().maxCoeff(), 1e-9 * gradient.cwiseAbs().maxCoeff());
+  EXPECT_LE(
+      (qr.x_dense() - expected).cwiseAbs().maxCoeff(),
+      1e-8 * (1.0 + expected.cwiseAbs().maxCoeff()));
+}
+
+} // namespace
+
+TEST(OnlineBandedQR, SparseRowsMatchDense) {
+  for (const bool useSparseTiles : {false, true}) {
+    SCOPED_TRACE(::testing::Message() << "useSparseTiles=" << useSparseTiles);
+    checkSparseRowsMatchDense(useSparseTiles);
+  }
+}
+
+// A row entry so small that its Householder vector underflows must keep R finite, with no NaN.
+TEST(OnlineBandedQR, TinyEntryStaysFinite) {
+  const float lambda = 1.0f;
+  const Eigen::MatrixXd gram = Eigen::MatrixXd::Identity(2, 2) * lambda * lambda +
+      Eigen::Vector2d(3e-23, 1.0) * Eigen::Vector2d(3e-23, 1.0).transpose();
+  const Eigen::VectorXd expected = gram.llt().solve(Eigen::Vector2d(3e-23, 1.0));
+
+  for (const bool useSparseTiles : {false, true}) {
+    SCOPED_TRACE(::testing::Message() << "useSparseTiles=" << useSparseTiles);
+    OnlineBandedHouseholderQR<float> qr(2, 0, 2, lambda, useSparseTiles);
+
+    Eigen::MatrixXf band(1, 2);
+    band << 3e-23f, 1.0f;
+    Eigen::MatrixXf common(1, 0);
+    Eigen::VectorXf b(1);
+    b << 1.0f;
+    qr.addMutating(0, band, common, b);
+
+    EXPECT_TRUE(qr.R_dense().allFinite());
+    EXPECT_LE((qr.x_dense().cast<double>() - expected).cwiseAbs().maxCoeff(), 1e-6);
+  }
+}

@@ -21,6 +21,13 @@ namespace momentum {
 
 /// Sequence solver specific options
 struct SequenceSolverOptions : SequenceSolverOptionsBase {
+  /// Uses the sparsity of the frame Jacobian rows in the banded QR
+  ///
+  /// The QR reduces the banded rows in tiles that skip the zero entries. Each frame starts with the
+  /// parameters that move the smallest part of the skeleton, to keep R sparse. The step is the
+  /// dense banded QR step up to float rounding.
+  bool useSparseQR = false;
+
   SequenceSolverOptions() = default;
 
   /* implicit */ SequenceSolverOptions(const SolverOptions& baseOptions)
@@ -57,17 +64,23 @@ class SequenceSolverT : public SequenceSolverBaseT<T> {
   void initializeSolver() final;
 
  private:
+  bool useSparseQR_ = false;
+
+  // `perFrameOrder` lists the per-frame parameters in the order their columns are factorized.
   static double processPerFrameErrors_parallel(
       SequenceSolverFunctionT<T>* fn,
+      std::span<const Eigen::Index> perFrameOrder,
       OnlineBandedHouseholderQR<T>& qrSolver,
       ProgressBar* progress);
   static double processPerFrameErrors_serial(
       SequenceSolverFunctionT<T>* fn,
+      std::span<const Eigen::Index> perFrameOrder,
       OnlineBandedHouseholderQR<T>& qrSolver,
       ProgressBar* progress);
 
   static double processSequenceErrors_serial(
       SequenceSolverFunctionT<T>* fn,
+      std::span<const Eigen::Index> perFrameOrder,
       OnlineBandedHouseholderQR<T>& qrSolver,
       ProgressBar* progress);
 
