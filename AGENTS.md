@@ -114,6 +114,10 @@ Studio project.
 - Prefer early return, `continue`, or `break` over deeply nested control flow.
 - Prefer `std::span` for read-only or mutable contiguous ranges accepted by
   function parameters.
+- In the core C++ libraries, run parallel loops through `momentum/common/parallel.h` and use
+  `MaybeAtomic<T>` from `momentum/common/maybe_atomic.h` instead of calling Dispenso or using
+  `std::atomic` directly, so that `MOMENTUM_SINGLE_THREADED=ON` builds stay serial and free of
+  Dispenso. Check such changes with `pixi run test_single_threaded`.
 - Use `MT_THROW("message: {}", value)` for exceptions and `MT_CHECK(cond, ...)`
   for runtime assertions, both from `<momentum/common/exception.h>`.
 - Use `momentum::pi<T>()` and `momentum::twopi<T>()` from
