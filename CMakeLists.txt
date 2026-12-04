@@ -474,7 +474,7 @@ mt_library(
     character_solver
     simd
   PRIVATE_LINK_LIBRARIES
-    Dispenso::dispenso
+    parallel
 )
 
 mt_library(

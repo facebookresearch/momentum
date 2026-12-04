@@ -13,11 +13,10 @@
 #include "momentum/character/skeleton.h"
 #include "momentum/character/skeleton_state.h"
 #include "momentum/common/checks.h"
+#include "momentum/common/parallel.h"
 #include "momentum/common/profile.h"
 #include "momentum/math/constants.h"
 #include "momentum/simd/simd.h"
-
-#include <dispenso/parallel_for.h>
 
 #include <cstdlib>
 #include <numeric>
@@ -290,9 +289,9 @@ double SimdNormalErrorFunction::getJacobian(
   std::vector<double> jointErrors(constraints_->numJoints);
 
   // loop over all joints, as these are our base units
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = maxThreads_;
-  dispenso::parallel_for(
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = maxThreads_;
+  parallelFor(
       0,
       constraints_->numJoints,
       [&](const size_t jointId) {
@@ -393,7 +392,7 @@ double SimdNormalErrorFunction::getJacobian(
 
         jointErrors[jointId] += drjit::sum(jointError);
       },
-      dispensoOptions);
+      parallelOptions);
 
   double error =
       kPlaneWeight * weight_ * std::accumulate(jointErrors.begin(), jointErrors.end(), 0.0);
