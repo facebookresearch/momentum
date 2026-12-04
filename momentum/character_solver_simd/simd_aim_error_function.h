@@ -12,9 +12,9 @@
 #include <momentum/character_solver/fwd.h>
 #include <momentum/character_solver/skeleton_error_function.h>
 #include <momentum/common/aligned.h>
+#include <momentum/common/maybe_atomic.h>
 
 #include <array>
-#include <atomic>
 #include <cstdint>
 
 namespace momentum {
@@ -70,7 +70,7 @@ struct SimdAimConstraints final {
   float* targetZ;
   float* weights;
 
-  std::array<std::atomic<uint32_t>, kMaxJoints> constraintCount;
+  std::array<MaybeAtomic<uint32_t>, kMaxJoints> constraintCount;
   int numJoints;
 };
 

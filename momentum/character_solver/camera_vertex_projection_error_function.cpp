@@ -12,8 +12,7 @@
 #include "momentum/character/skeleton_state.h"
 #include "momentum/character_solver/skeleton_derivative.h"
 #include "momentum/common/checks.h"
-
-#include <dispenso/parallel_for.h>
+#include "momentum/common/parallel.h"
 
 #include <numeric>
 #include <tuple>
@@ -151,11 +150,11 @@ double CameraVertexProjectionErrorFunctionT<T>::getGradient(
   }
   const Eigen::Matrix<T, 3, 3> R_eyeFromWorld = eyeFromWorld.linear();
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = static_cast<uint32_t>(maxThreads_);
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = static_cast<uint32_t>(maxThreads_);
 
   std::vector<std::tuple<double, Eigen::VectorX<T>>> errorGradThread;
-  dispenso::parallel_for(
+  parallelForWithState(
       errorGradThread,
       [&]() -> std::tuple<double, Eigen::VectorX<T>> {
         return {0.0, Eigen::VectorX<T>::Zero(this->parameterTransform_.numAllModelParameters())};
@@ -226,7 +225,7 @@ double CameraVertexProjectionErrorFunctionT<T>::getGradient(
           }
         }
       },
-      dispensoOptions);
+      parallelOptions);
 
   if (!errorGradThread.empty()) {
     errorGradThread[0] = std::accumulate(
@@ -274,11 +273,11 @@ double CameraVertexProjectionErrorFunctionT<T>::getJacobian(
   }
   const Eigen::Matrix<T, 3, 3> R_eyeFromWorld = eyeFromWorld.linear();
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = static_cast<uint32_t>(maxThreads_);
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = static_cast<uint32_t>(maxThreads_);
 
   std::vector<double> errorThread;
-  dispenso::parallel_for(
+  parallelForWithState(
       errorThread,
       [&]() -> double { return 0.0; },
       size_t(0),
@@ -349,7 +348,7 @@ double CameraVertexProjectionErrorFunctionT<T>::getJacobian(
           }
         }
       },
-      dispensoOptions);
+      parallelOptions);
 
   usedRows = static_cast<int>(numConstraints * 2);
 

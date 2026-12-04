@@ -14,6 +14,7 @@ common_public_headers = [
     "common/fwd.h",
     "common/log_channel.h",
     "common/log.h",
+    "common/maybe_atomic.h",
     "common/memory.h",
     "common/profile.h",
     "common/string.h",
@@ -29,6 +30,15 @@ common_test_sources = [
     "test/common/exception_test.cpp",
     "test/common/log_test.cpp",
     "test/common/string_test.cpp",
+]
+
+parallel_public_headers = [
+    "common/parallel.h",
+]
+
+parallel_test_sources = [
+    "test/common/maybe_atomic_test.cpp",
+    "test/common/parallel_test.cpp",
 ]
 
 progress_bar_public_headers = [
