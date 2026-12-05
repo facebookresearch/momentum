@@ -480,7 +480,7 @@ double SimdPositionErrorFunction::getJacobian(
       },
       dispensoOptions);
 
-  usedRows = gsl::narrow_cast<int>(jacobian.rows());
+  usedRows = gsl::narrow_cast<int>(jacobianSize_);
 
   // Sum the SIMD error register for final result
   const double error =
@@ -490,6 +490,7 @@ double SimdPositionErrorFunction::getJacobian(
 
 size_t SimdPositionErrorFunction::getJacobianSize() const {
   if (constraints_ == nullptr) {
+    jacobianSize_ = 0;
     return 0;
   }
 
@@ -505,6 +506,7 @@ size_t SimdPositionErrorFunction::getJacobianSize() const {
       num += count * kConstraintDim;
     }
   }
+  jacobianSize_ = num;
   return num;
 }
 

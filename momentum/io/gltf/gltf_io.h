@@ -27,8 +27,9 @@ namespace momentum {
 /// Load a glTF character from a document.
 ///
 /// If the scene contains more than one character, the one with the most joints is returned and a
-/// warning is logged; use @ref loadGltfCharacters to load all of them. The character is named after
-/// the top-level node above its skeleton, as in @ref loadGltfCharacters.
+/// warning is logged; use @ref loadGltfCharacters to load all of them. The character is named as in
+/// @ref loadGltfCharacters. The objects of a file from another tool (see @ref loadGltfCharacters)
+/// are not loaded, so the character is a skinned one.
 ///
 /// @param[in] model The glTF document to load from.
 /// @return The loaded Character object.
@@ -55,12 +56,44 @@ Character loadGltfCharacter(std::span<const std::byte> byteSpan);
 ///
 /// A file written by GltfBuilder yields one character per addCharacter() call, with the name it was
 /// exported under. Other files yield one character per independent skinned skeleton, named after
-/// its top-level node, so names need not be unique. A character gets the skinned meshes whose skin
-/// starts at one of its joints; unskinned meshes are added only when the scene has one character.
+/// its top-level node, so names need not be unique. In a file without momentum's joint marks, a
+/// skinned character whose top-level node also holds another character is named after its skin, or
+/// else after the root node of its skeleton, if that has a name. A character gets the skinned
+/// meshes whose skin starts at one of its joints; meshes without a skin are added only when the
+/// scene has one character, and not to the characters of a file without joint marks that has skins,
+/// whose meshes without a skin are objects (see below).
+///
+/// @note A file without momentum's joint marks that has skins, such as a file from another tool,
+/// also yields one character per object: a part of the scene outside the skeletons with meshes
+/// without a skin (see gatherObjectRoots()). An object character, named after the object's root
+/// node, has a joint for each node of the object and the meshes of its nodes, each bound rigidly to
+/// the joint of its node, so the animation of the nodes moves them. Meshes without a skin inside a
+/// skeleton, and objects that cannot be read, are not loaded, with a warning; an object whose
+/// animation cannot be read loads without it, with a warning. The single-character loaders, such as
+/// @ref loadGltfCharacter, do not load objects.
 ///
 /// @note The parameter transform, parameter limits, parameter sets, pose constraints and metadata
 /// are read from the character's root node, where GltfBuilder stores each character's own copy.
 /// Files without that copy have a single document-level rig, which every character then uses.
+///
+/// @note A file without momentum's joint marks, such as a file from another tool, places its joints
+/// as the glTF format defines: each joint gets the transforms of the nodes above it, and node
+/// scales and node matrices count. Momentum joints have no rest scale, so a joint's scale goes into
+/// the inverse bind pose and into the rest translations of the joints below it, and a non-uniform
+/// scale keeps the scale of its x axis. Animation channels of nodes that are not joints are not
+/// read.
+///
+/// @note Every file skins its meshes with the inverse bind matrices of its skins, as the glTF
+/// format defines, so a character bound in another pose than its rest pose keeps its bind pose.
+/// Where a file's matrices equal the inverse of the rest pose up to rounding, as in most files that
+/// momentum writes, the character keeps the exact inverse of its rest pose.
+///
+/// @note A file that requires an extension for compressed meshes (KHR_draco_mesh_compression,
+/// EXT_meshopt_compression) does not load. A file without a default scene loads its first scene.
+/// The loaders warn about the parts of a file that they do not read: other required extensions,
+/// scenes other than the one they read, texture coordinate and color sets after the first, more
+/// than eight joint influences, morph target normals and tangents, a second animation of a
+/// character, and the animation channels of nodes that are not joints of a loaded character.
 ///
 /// @note The joints come in the depth-first order of the file's hierarchy, so a character whose
 /// joints were in another order when it was written comes back reordered, each joint with its name
@@ -68,7 +101,7 @@ Character loadGltfCharacter(std::span<const std::byte> byteSpan);
 /// a joint.
 ///
 /// @param[in] model The glTF document to load from.
-/// @return One Character per character in the scene, in scene order.
+/// @return One Character per character of the file: the skinned characters, then the objects.
 std::vector<Character> loadGltfCharacters(const fx::gltf::Document& model);
 
 /// Load every character of a glTF file.
@@ -77,7 +110,7 @@ std::vector<Character> loadGltfCharacters(const fx::gltf::Document& model);
 /// @ref fx::gltf::Document overload.
 ///
 /// @param[in] gltfFilename The path to the glTF file.
-/// @return One Character per character in the scene, in scene order.
+/// @return One Character per character of the file: the skinned characters, then the objects.
 std::vector<Character> loadGltfCharacters(const filesystem::path& gltfFilename);
 
 /// Load every character of a glTF byte buffer.
@@ -85,7 +118,7 @@ std::vector<Character> loadGltfCharacters(const filesystem::path& gltfFilename);
 /// See the @ref fx::gltf::Document overload.
 ///
 /// @param[in] byteSpan The buffer containing the glTF data.
-/// @return One Character per character in the scene, in scene order.
+/// @return One Character per character of the file: the skinned characters, then the objects.
 std::vector<Character> loadGltfCharacters(std::span<const std::byte> byteSpan);
 
 /// A character loaded with its motion by @ref loadGltfCharactersWithMotion.

@@ -14,9 +14,13 @@
 #include <momentum/character/skeleton_state.h>
 #include <momentum/common/exception.h>
 #include <momentum/common/log.h>
+#include <momentum/io/bvh/bvh_io.h>
 #include <momentum/io/character_io.h>
+#include <momentum/io/fbx/fbx_builder.h>
 #include <momentum/io/fbx/fbx_io.h>
+#include <momentum/io/gltf/gltf_builder.h>
 #include <momentum/io/gltf/gltf_io.h>
+#include <momentum/io/marker/marker_io.h>
 #include <momentum/io/skeleton/locator_io.h>
 #include <momentum/io/skeleton/parameter_transform_io.h>
 #include <momentum/io/skeleton/parameters_io.h>
@@ -24,6 +28,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
+#include <fstream>
 #include <iterator>
 #include <optional>
 #include <stdexcept>
@@ -44,15 +50,68 @@ void applyOptionalInputs(momentum::Character& character, const momentum::Options
   }
 }
 
-// A character read from a glTF motion file without a model file comes with its own parameter
-// transform and locators, so the parameter and locator files do not apply.
-void warnIgnoredInputs(const momentum::Options& options) {
-  if (!options.input_params_file.empty()) {
-    MT_LOGW("Ignoring input parameter transform {}.", options.input_params_file);
+// The extension of `path` in lower case, such as ".bvh".
+std::string lowerCaseExtension(const filesystem::path& path) {
+  std::string extension = path.extension().string();
+  std::ranges::transform(extension, extension.begin(), [](unsigned char c) {
+    return static_cast<char>(std::tolower(c));
+  });
+  return extension;
+}
+
+// The joint-parameter motion of a character with the skeleton `source`, mapped by joint name onto
+// `target` (see convertMotionWithJointMapping()). The mapping subtracts the offsets of the
+// parameter transform from the joint parameters, and the identity offsets add them back.
+momentum::MotionData mappedMotion(
+    const momentum::MatrixXf& jointMotion,
+    const momentum::Skeleton& source,
+    const momentum::Character& target,
+    float fps) {
+  momentum::MotionData result;
+  result.poses = momentum::convertMotionWithJointMapping(jointMotion, source, target);
+  result.offsets = target.parameterTransform.zero();
+  result.fps = fps;
+  return result;
+}
+
+// Whether the model characters come from an FBX file without a parameter file. These characters
+// get the rig that the file stores, or the identity transform when they have no model parameters
+// (see useIdentityTransformWithoutParameters()); the motion of every motion file is mapped onto
+// those with the identity transform through the joint transforms (see
+// hasIdentityParameterTransform()).
+bool isFbxModelWithoutParameters(const momentum::Options& options) {
+  return !options.input_model_file.empty() && options.input_params_file.empty() &&
+      momentum::parseCharacterFormat(options.input_model_file) == momentum::CharacterFormat::Fbx;
+}
+
+// Whether `character` has the identity parameter transform, which the characters of an FBX file
+// that stores no rig get.
+bool hasIdentityParameterTransform(const momentum::Character& character) {
+  return character.parameterTransform.isApprox(
+      momentum::ParameterTransform::identity(character.skeleton.getJointNames()));
+}
+
+// Gives `character` the identity parameter transform when it has no model parameters, as the
+// character of an FBX file that stores no rig, or a rig without model parameters. Its joint motion
+// is then also model-parameter motion.
+void useIdentityTransformWithoutParameters(momentum::Character& character) {
+  if (character.parameterTransform.numAllModelParameters() == 0) {
+    character.parameterTransform =
+        momentum::ParameterTransform::identity(character.skeleton.getJointNames());
   }
-  if (!options.input_locator_file.empty()) {
-    MT_LOGW("Ignoring input locators {}.", options.input_locator_file);
+}
+
+// The joint parameters (numJointParameters x frames) of glTF motion: the model parameters `motion`
+// of `character` with the identity offsets, as the glTF writer computes the joints.
+momentum::MatrixXf gltfJointMotion(
+    const momentum::Character& character,
+    const momentum::MatrixXf& motion,
+    const momentum::JointParameters& identity) {
+  momentum::MatrixXf result = character.parameterTransform.transform * motion;
+  if (identity.size() > 0) {
+    result.colwise() += identity.v;
   }
+  return result;
 }
 
 // The index of the longest of `lengths` (frame counts), as findLongestMotion() and
@@ -77,36 +136,6 @@ int findLongestLength(std::span<const Eigen::Index> lengths) {
     MT_LOGW("More than one motion found; only taking the longest one");
   }
   return longest;
-}
-
-enum class InputFormat { Gltf, Fbx, Other };
-
-// The format of the model file, as loadFullCharacter() recognizes it.
-InputFormat modelFormat(const filesystem::path& path) {
-  std::string extension = path.extension().string();
-  std::ranges::transform(extension, extension.begin(), [](unsigned char c) {
-    return static_cast<char>(std::tolower(c));
-  });
-  if (extension == ".glb" || extension == ".gltf") {
-    return InputFormat::Gltf;
-  }
-  if (extension == ".fbx") {
-    return InputFormat::Fbx;
-  }
-  return InputFormat::Other;
-}
-
-// The format of the motion file, as the single-character conversion recognizes it (loadMotion() in
-// convert_model.cpp).
-InputFormat motionFormat(const filesystem::path& path) {
-  const auto extension = path.extension();
-  if (extension == ".glb") {
-    return InputFormat::Gltf;
-  }
-  if (extension == ".fbx") {
-    return InputFormat::Fbx;
-  }
-  return InputFormat::Other;
 }
 
 // Whether characters read from a file convert as a scene: when there are several, or when one is
@@ -222,8 +251,8 @@ const std::string& characterName(const momentum::Character& character) {
 // The characters of the model file, each read as loadModelCharacter() reads a single character,
 // before the parameter and locator files.
 std::vector<momentum::Character> loadModelCharacters(const filesystem::path& modelPath) {
-  switch (modelFormat(modelPath)) {
-    case InputFormat::Gltf: {
+  switch (momentum::parseCharacterFormat(modelPath)) {
+    case momentum::CharacterFormat::Gltf: {
       auto characters = momentum::loadGltfCharacters(modelPath);
       // loadFullCharacter() reads glTF characters without their blend shapes.
       for (auto& character : characters) {
@@ -232,13 +261,20 @@ std::vector<momentum::Character> loadModelCharacters(const filesystem::path& mod
       }
       return characters;
     }
-    case InputFormat::Fbx:
-      return momentum::loadFbxCharacters(
+    case momentum::CharacterFormat::Fbx: {
+      auto characters = momentum::loadFbxCharacters(
           modelPath,
           momentum::KeepLocators::Yes,
           momentum::Permissive::No,
           momentum::LoadBlendShapes::No);
-    case InputFormat::Other:
+      // As initializeCharacterFromMotionFile(); a parameter file replaces the transform later.
+      for (auto& character : characters) {
+        useIdentityTransformWithoutParameters(character);
+      }
+      return characters;
+    }
+    case momentum::CharacterFormat::Usd:
+    case momentum::CharacterFormat::Unknown:
       break;
   }
   momentum::Options modelOnly;
@@ -302,9 +338,22 @@ void assignMotionByName(
       motionPath.string());
 }
 
-// Model parameters and identity of a glTF motion-file character, mapped by name onto `target`, as
+// The motion of a glTF motion-file character for `target`: mapped through the joint transforms
+// when `byJoints`, the target has the identity parameter transform, and the source has frames, as
+// FBX motion is; otherwise the model parameters and the identity are mapped by name, as
 // loadMotionOnCharacter() maps them.
-void assignGltfMotion(momentum::SceneCharacter& target, const momentum::CharacterMotion& source) {
+void assignGltfMotion(
+    momentum::SceneCharacter& target,
+    const momentum::CharacterMotion& source,
+    bool byJoints) {
+  if (byJoints && hasIdentityParameterTransform(target.character) && source.motion.cols() > 0) {
+    target.poses = momentum::convertMotionWithJointMapping(
+        gltfJointMotion(source.character, source.motion, source.identity),
+        source.character.skeleton,
+        target.character);
+    target.offsets = target.character.parameterTransform.zero();
+    return;
+  }
   target.poses = momentum::mapMotionToCharacter(
       {source.character.parameterTransform.name, source.motion}, target.character);
   if (source.identity.size() != 0) {
@@ -338,10 +387,33 @@ void assignFbxTake(
 }
 
 // Gives each character of the model file the motion of the motion-file character with the same
-// name. Warns about motion-file characters that no character uses if `warnUnused`.
-void addMotionByName(momentum::Scene& scene, const filesystem::path& motionPath, bool warnUnused) {
-  switch (motionFormat(motionPath)) {
-    case InputFormat::Gltf: {
+// name. Warns about motion-file characters that no character uses if `warnUnused`. glTF motion is
+// mapped through the joint transforms if `gltfByJoints` (see assignGltfMotion()).
+void addMotionByName(
+    momentum::Scene& scene,
+    const filesystem::path& motionPath,
+    bool warnUnused,
+    bool gltfByJoints) {
+  if (momentum::isBvhFile(motionPath)) {
+    // A BVH file holds one character without a name.
+    MT_THROW_IF(
+        scene.characters.size() != 1,
+        "{} holds one character: select the model character that gets its motion with --character",
+        motionPath.string());
+    auto& target = scene.characters.front();
+    const auto [bvhCharacter, bvhMotion, fps] = momentum::loadBvhCharacterWithMotion(motionPath);
+    const auto& jointMotion = std::get<1>(bvhMotion);
+    if (jointMotion.cols() == 0) {
+      return;
+    }
+    auto motion = mappedMotion(jointMotion, bvhCharacter.skeleton, target.character, fps);
+    target.poses = std::move(motion.poses);
+    target.offsets = std::move(motion.offsets);
+    scene.fps = motion.fps;
+    return;
+  }
+  switch (momentum::parseCharacterFormat(motionPath)) {
+    case momentum::CharacterFormat::Gltf: {
       auto [sources, fps] = momentum::loadGltfCharactersWithMotion(motionPath);
       scene.fps = fps;
       assignMotionByName(
@@ -350,10 +422,13 @@ void addMotionByName(momentum::Scene& scene, const filesystem::path& motionPath,
           motionPath,
           warnUnused,
           gltfSourceName,
-          assignGltfMotion);
+          [gltfByJoints](
+              momentum::SceneCharacter& target, const momentum::CharacterMotion& source) {
+            assignGltfMotion(target, source, gltfByJoints);
+          });
       return;
     }
-    case InputFormat::Fbx: {
+    case momentum::CharacterFormat::Fbx: {
       auto [sources, fps] = momentum::loadFbxCharactersWithMotion(
           motionPath, momentum::KeepLocators::Yes, momentum::Permissive::No);
       // The take is chosen among the characters that get motion, as loadFbxMotionScene() chooses
@@ -379,7 +454,8 @@ void addMotionByName(momentum::Scene& scene, const filesystem::path& motionPath,
           });
       return;
     }
-    case InputFormat::Other:
+    case momentum::CharacterFormat::Usd:
+    case momentum::CharacterFormat::Unknown:
       break;
   }
   MT_LOGW("Unknown motion file format: {}. Exporting without motion.", motionPath.string());
@@ -419,7 +495,6 @@ std::optional<momentum::Scene> loadGltfMotionScene(
     return std::nullopt;
   }
   auto& [selected, fps] = *loaded;
-  warnIgnoredInputs(options);
   momentum::Scene scene;
   scene.fps = fps;
   for (auto& entry : selected) {
@@ -453,7 +528,7 @@ std::optional<momentum::Scene> loadFbxMotionScene(
   }
   for (const auto& [fbxCharacter, takes] : selected) {
     momentum::SceneCharacter entry;
-    momentum::initializeCharacterFromFbx(entry.character, fbxCharacter, options);
+    momentum::initializeCharacterFromMotionFile(entry.character, fbxCharacter, options);
     if (take >= 0) {
       assignFbxTake(entry, fbxCharacter.skeleton, takes, static_cast<size_t>(take));
     }
@@ -493,7 +568,112 @@ int findLongestTake(
   return findLongestLength(takeLengths);
 }
 
-std::optional<Scene> loadScene(const Options& options) {
+namespace {
+
+// Saves the locators of the character to options.output_locator_local (local space) and
+// options.output_locator_global (global space), for each of them that is not empty.
+void saveLocatorFiles(const Options& options, const Character& character) {
+  if (!options.output_locator_local.empty()) {
+    saveLocators(
+        options.output_locator_local, character.locators, character.skeleton, LocatorSpace::Local);
+  }
+  if (!options.output_locator_global.empty()) {
+    saveLocators(
+        options.output_locator_global,
+        character.locators,
+        character.skeleton,
+        LocatorSpace::Global);
+  }
+}
+
+// Saves the parameter transform and parameter limits of the character to a .model file at
+// options.output_params_file, when it is not empty.
+void saveParameterFile(const Options& options, const Character& character) {
+  if (options.output_params_file.empty()) {
+    return;
+  }
+
+  MT_LOGI("Saving model parameter file...");
+  std::ofstream ofs(options.output_params_file);
+  MT_THROW_IF(
+      !ofs.is_open(),
+      "Cannot open output parameter file for writing: {}",
+      options.output_params_file);
+  ofs << writeModelDefinition(
+      character.skeleton, character.parameterTransform, character.parameterLimits);
+}
+
+// The motion of a BVH file for one character. Without a model file, the character is the BVH
+// character, which keeps the motion as it is, unless a parameter file changes its parameters;
+// otherwise the motion is mapped onto the character by joint name, as loadFbxMotion() maps it.
+MotionData loadBvhMotion(
+    const filesystem::path& motionPath,
+    Character& character,
+    bool hasModel,
+    const Options& options) {
+  MT_LOGI("Loading motion from bvh...");
+  // The BVH character has an identity parameter transform, so its motion holds joint parameters.
+  auto [bvhCharacter, bvhMotion, fps] = loadBvhCharacterWithMotion(motionPath);
+  if (!hasModel) {
+    initializeCharacterFromMotionFile(character, bvhCharacter, options);
+  }
+  MatrixXf& jointMotion = std::get<1>(bvhMotion);
+  if (jointMotion.cols() == 0) {
+    return {};
+  }
+  if (!hasModel && options.input_params_file.empty()) {
+    return {
+        .poses = std::move(jointMotion),
+        .offsets = character.parameterTransform.zero(),
+        .fps = fps};
+  }
+  return mappedMotion(jointMotion, bvhCharacter.skeleton, character, fps);
+}
+
+// The motion of the motion file for one character, read with the loader of its format. Without a
+// model file, the character is read from the motion file too.
+MotionData loadMotion(const Options& options, Character& character, bool hasModel) {
+  if (options.input_motion_file.empty()) {
+    return {};
+  }
+
+  const auto motionPath = filesystem::path(options.input_motion_file);
+  if (isBvhFile(motionPath)) {
+    return loadBvhMotion(motionPath, character, hasModel, options);
+  }
+  switch (parseCharacterFormat(motionPath)) {
+    case CharacterFormat::Gltf:
+      return loadGlbMotion(motionPath, character, hasModel, options);
+    case CharacterFormat::Fbx:
+      return loadFbxMotion(motionPath, character, hasModel, options);
+    case CharacterFormat::Usd:
+    case CharacterFormat::Unknown:
+      break;
+  }
+
+  MT_LOGW("Unknown motion file format: {}. Exporting without motion.", options.input_motion_file);
+  return {};
+}
+
+// The input converted as one character (see loadScene()).
+Scene loadOneCharacterScene(const Options& options) {
+  const bool hasModel = !options.input_model_file.empty();
+  SceneCharacter entry;
+  if (hasModel) {
+    entry.character = loadModelCharacter(options);
+  }
+  MotionData motion = loadMotion(options, entry.character, hasModel);
+  entry.poses = std::move(motion.poses);
+  entry.offsets = std::move(motion.offsets);
+  Scene scene;
+  scene.fps = motion.fps;
+  scene.characters.push_back(std::move(entry));
+  return scene;
+}
+
+// The characters when the input has several or one is selected by name (see loadScene()); nullopt
+// when the input converts as one character.
+std::optional<Scene> loadMultiCharacterScene(const Options& options) {
   const bool selectsCharacter = !options.character_name.empty();
   const bool hasMotion = !options.input_motion_file.empty();
   if (options.input_model_file.empty()) {
@@ -502,14 +682,19 @@ std::optional<Scene> loadScene(const Options& options) {
       return std::nullopt;
     }
     const filesystem::path motionPath(options.input_motion_file);
-    switch (motionFormat(motionPath)) {
-      case InputFormat::Gltf:
+    switch (parseCharacterFormat(motionPath)) {
+      case CharacterFormat::Gltf:
         return loadGltfMotionScene(motionPath, options);
-      case InputFormat::Fbx:
+      case CharacterFormat::Fbx:
         return loadFbxMotionScene(motionPath, options);
-      case InputFormat::Other:
+      case CharacterFormat::Usd:
+      case CharacterFormat::Unknown:
         break;
     }
+    MT_THROW_IF(
+        selectsCharacter && isBvhFile(motionPath),
+        "--character needs a model file with a BVH motion file: {} holds one character",
+        motionPath.string());
     MT_THROW_IF(
         selectsCharacter,
         "Cannot read characters from {}: unknown motion file format",
@@ -518,7 +703,9 @@ std::optional<Scene> loadScene(const Options& options) {
   }
 
   const filesystem::path modelPath(options.input_model_file);
-  if (modelFormat(modelPath) == InputFormat::Other && !selectsCharacter) {
+  const CharacterFormat modelFormat = parseCharacterFormat(modelPath);
+  if (modelFormat != CharacterFormat::Gltf && modelFormat != CharacterFormat::Fbx &&
+      !selectsCharacter) {
     // A file of another format has one character.
     return std::nullopt;
   }
@@ -540,9 +727,152 @@ std::optional<Scene> loadScene(const Options& options) {
   }
   if (hasMotion) {
     // With a selected character, the other motion-file characters are left out on purpose.
-    addMotionByName(scene, filesystem::path(options.input_motion_file), !selectsCharacter);
+    addMotionByName(
+        scene,
+        filesystem::path(options.input_motion_file),
+        !selectsCharacter,
+        isFbxModelWithoutParameters(options));
   }
   return scene;
+}
+
+// The first marker sequence of `markerFile`; no frames if it has none.
+MarkerSequence loadMarkerData(const std::string& markerFile) {
+  auto markerData = loadMarkers(markerFile);
+  if (!markerData.empty()) {
+    return std::move(markerData[0]);
+  }
+  return {};
+}
+
+// The marker sequence that the options ask for; no frames without options.saveMarkers.
+MarkerSequence loadRequestedMarkers(const SaveSceneOptions& options) {
+  if (!options.saveMarkers) {
+    return {};
+  }
+  return loadMarkerData(options.markerFile);
+}
+
+// The identity offsets of `character` for the glTF writer.
+IdentityParameters toIdentityParameters(
+    const Character& character,
+    const JointParameters& offsets) {
+  // Empty offsets mean "the loaded motion has no per-joint identity vector"; passing the
+  // skeleton's joint names paired with an empty identity vector would violate
+  // mapIdentityToCharacter's size precondition. Use a fully empty IdentityParameters so the
+  // glTF writer sees "no identity data" rather than a mismatched tuple.
+  return offsets.size() == 0 ? IdentityParameters{}
+                             : IdentityParameters{character.skeleton.getJointNames(), offsets};
+}
+
+// Saves the characters with their motion and the marker sequence to an FBX file.
+void saveFbxScene(
+    const filesystem::path& path,
+    const Scene& scene,
+    const MarkerSequence& markerSequence,
+    const SaveSceneOptions& options) {
+  MT_LOGI("Saving fbx file...");
+  FileSaveOptions fbxOptions;
+  fbxOptions.mesh = options.saveMeshes;
+  fbxOptions.fbxNamespace = options.fbxNamespace;
+  FbxBuilder builder;
+  for (const auto& entry : scene.characters) {
+    const std::string name = builder.addCharacter(entry.character, fbxOptions);
+    builder.addMotion(entry.character, scene.fps, entry.poses, entry.offsets.v, name);
+  }
+  builder.addMarkerSequence(scene.fps, markerSequence.frames);
+  builder.save(path);
+}
+
+// Saves the characters with their motion and the marker sequence to a glTF/GLB file.
+void saveGltfScene(
+    const filesystem::path& path,
+    const Scene& scene,
+    const MarkerSequence& markerSequence) {
+  MT_LOGI("Saving gltf/glb file...");
+  GltfBuilder builder;
+  for (const auto& entry : scene.characters) {
+    // As saveGltfCharacter(), an empty character (from no input file) adds nothing.
+    if (entry.character.skeleton.joints.empty() && entry.character.mesh == nullptr) {
+      continue;
+    }
+    const std::string name = builder.addCharacter(entry.character);
+    // In a scene with several characters, a character without motion, such as a model character
+    // that no motion-file character matches, gets no animation. One character gets the motion of
+    // the motion file even without frames, as saveGltfCharacter() adds it.
+    const bool hasOwnMotion = entry.poses.cols() > 0 || entry.offsets.size() > 0;
+    if (!scene.hasMotionFile || (scene.characters.size() > 1 && !hasOwnMotion)) {
+      continue;
+    }
+    const auto& character = entry.character;
+    builder.addMotion(
+        character,
+        scene.fps,
+        {character.parameterTransform.name, entry.poses},
+        toIdentityParameters(character, entry.offsets),
+        /*addExtensions=*/true,
+        /*customName=*/"default",
+        /*timestamps=*/{},
+        name);
+  }
+  if (!markerSequence.frames.empty()) {
+    builder.addMarkerSequence(scene.fps, markerSequence.frames);
+  }
+  builder.save(path);
+}
+
+// Saves the one character of the scene with its motion to a BVH file, which stores only a
+// skeleton and its motion: saveBvhCharacterWithMotion() warns about the other data of the
+// character.
+void saveBvhScene(const filesystem::path& path, const Scene& scene, bool saveMarkers) {
+  MT_LOGI("Saving bvh file...");
+  MT_THROW_IF(
+      scene.characters.size() != 1,
+      "A BVH file holds one character, but the input has {}: select one with --character",
+      scene.characters.size());
+  if (saveMarkers) {
+    MT_LOGW("A BVH file cannot store markers: --save-markers is ignored");
+  }
+  const auto& entry = scene.characters.front();
+  const Character& character = entry.character;
+  if (entry.poses.cols() == 0) {
+    saveBvhCharacter(path, character);
+    return;
+  }
+  saveBvhCharacterWithMotion(
+      path,
+      character,
+      {character.parameterTransform.name, entry.poses},
+      scene.fps,
+      entry.offsets.v);
+}
+
+// The options with which loadScene() reads the input. Without a model file, a glTF motion file is
+// also the model file when a parameter or locator file is given: these files then apply to its
+// characters, as they apply to the characters of FBX and BVH motion files (see
+// initializeCharacterFromMotionFile()), and its motion moves to the new parameter transform by
+// parameter name.
+Options sceneInputOptions(const Options& options) {
+  Options result = options;
+  const bool hasRigInputs =
+      !options.input_params_file.empty() || !options.input_locator_file.empty();
+  if (options.input_model_file.empty() && hasRigInputs &&
+      parseCharacterFormat(options.input_motion_file) == CharacterFormat::Gltf) {
+    result.input_model_file = options.input_motion_file;
+  }
+  return result;
+}
+
+} // namespace
+
+Scene loadScene(const Options& options) {
+  const Options input = sceneInputOptions(options);
+  std::optional<Scene> scene = loadMultiCharacterScene(input);
+  if (!scene) {
+    scene = loadOneCharacterScene(input);
+  }
+  scene->hasMotionFile = !options.input_motion_file.empty();
+  return std::move(*scene);
 }
 
 int findLongestMotion(const std::vector<MatrixXf>& motions) {
@@ -561,6 +891,14 @@ MotionData loadGlbMotion(
     const Options& options) {
   MT_LOGI("Loading motion from glb...");
   MotionData result;
+  if (hasModel && isFbxModelWithoutParameters(options) &&
+      hasIdentityParameterTransform(character)) {
+    auto [source, motion, identity, fps] = loadCharacterWithMotion(motionPath);
+    if (motion.cols() > 0) {
+      return mappedMotion(
+          gltfJointMotion(source, motion, identity), source.skeleton, character, fps);
+    }
+  }
   if (hasModel) {
     std::tie(result.poses, result.offsets, result.fps) =
         loadMotionOnCharacter(motionPath, character);
@@ -569,30 +907,120 @@ MotionData loadGlbMotion(
 
   std::tie(character, result.poses, result.offsets, result.fps) =
       loadCharacterWithMotion(motionPath);
-  warnIgnoredInputs(options);
   return result;
 }
 
-void initializeCharacterFromFbx(
+void initializeCharacterFromMotionFile(
     Character& character,
-    const Character& fbxCharacter,
+    const Character& motionCharacter,
     const Options& options) {
-  character = fbxCharacter;
+  character = motionCharacter;
   if (options.input_params_file.empty()) {
-    character.parameterTransform = ParameterTransform::identity(character.skeleton.getJointNames());
+    useIdentityTransformWithoutParameters(character);
   }
   applyOptionalInputs(character, options);
 }
 
+bool hasRigOutputs(const Options& options) {
+  return !options.output_locator_local.empty() || !options.output_locator_global.empty() ||
+      !options.output_params_file.empty();
+}
+
+void saveRigOutputs(const Options& options, const Scene& scene) {
+  if (!hasRigOutputs(options)) {
+    return;
+  }
+  MT_THROW_IF(
+      scene.characters.size() != 1,
+      "The locator and parameter outputs apply to one character, but the input has {}",
+      scene.characters.size());
+  const Character& character = scene.characters.front().character;
+  saveLocatorFiles(options, character);
+  saveParameterFile(options, character);
+}
+
+bool isBvhFile(const filesystem::path& path) {
+  return lowerCaseExtension(path) == ".bvh";
+}
+
+bool isSceneOutputFile(const filesystem::path& path) {
+  const CharacterFormat format = parseCharacterFormat(path);
+  return isBvhFile(path) || format == CharacterFormat::Fbx || format == CharacterFormat::Gltf;
+}
+
+MatrixXf resampleMotion(const MatrixXf& motion, float sourceFps, float targetFps) {
+  MT_THROW_IF(
+      sourceFps <= 0.0f || targetFps <= 0.0f,
+      "Cannot resample a motion from {} fps to {} fps: the frame rates must be positive",
+      sourceFps,
+      targetFps);
+  if (motion.cols() <= 1) {
+    return motion;
+  }
+  const Eigen::Index lastFrame = motion.cols() - 1;
+  // The small term keeps the last frame when the duration is a whole number of target frames.
+  const auto numFrames = static_cast<Eigen::Index>(std::floor(
+                             static_cast<double>(lastFrame) * targetFps / sourceFps + 1e-6)) +
+      1;
+  MatrixXf result(motion.rows(), numFrames);
+  for (Eigen::Index frame = 0; frame < numFrames; ++frame) {
+    const double position = static_cast<double>(frame) * sourceFps / targetFps;
+    const auto before = std::min(static_cast<Eigen::Index>(std::floor(position)), lastFrame);
+    const Eigen::Index after = std::min(before + 1, lastFrame);
+    const auto weight = static_cast<float>(std::min(position - static_cast<double>(before), 1.0));
+    result.col(frame) = (1.0f - weight) * motion.col(before) + weight * motion.col(after);
+  }
+  return result;
+}
+
+bool isMotionInputFile(const filesystem::path& path) {
+  const CharacterFormat format = parseCharacterFormat(path);
+  return isBvhFile(path) || format == CharacterFormat::Gltf || format == CharacterFormat::Fbx;
+}
+
+SaveSceneOptions saveSceneOptions(const Options& options) {
+  SaveSceneOptions result;
+  result.fbxNamespace = options.fbx_namespace;
+  result.saveMeshes = options.character_mesh_save;
+  result.saveMarkers = options.save_markers;
+  result.markerFile = options.input_motion_file;
+  return result;
+}
+
+void saveScene(const filesystem::path& path, const Scene& scene, const SaveSceneOptions& options) {
+  if (isBvhFile(path)) {
+    saveBvhScene(path, scene, options.saveMarkers);
+    return;
+  }
+  const CharacterFormat format = parseCharacterFormat(path);
+  MT_THROW_IF(
+      format != CharacterFormat::Fbx && format != CharacterFormat::Gltf,
+      "Unknown output file format: {}",
+      path.string());
+  if (format == CharacterFormat::Fbx) {
+    saveFbxScene(path, scene, loadRequestedMarkers(options), options);
+  } else {
+    saveGltfScene(path, scene, loadRequestedMarkers(options));
+  }
+}
+
 Character loadModelCharacter(const Options& options) {
   const filesystem::path modelPath(options.input_model_file);
-  if (modelPath.extension() != ".urdf") {
+  const std::string extension = lowerCaseExtension(modelPath);
+  if (isFbxModelWithoutParameters(options)) {
+    Character character;
+    initializeCharacterFromMotionFile(
+        character, loadFullCharacter(options.input_model_file), options);
+    return character;
+  }
+  if (extension != ".bvh" && extension != ".urdf") {
     return loadFullCharacter(
         options.input_model_file, options.input_params_file, options.input_locator_file);
   }
 
-  MT_LOGI("Loading URDF model...");
-  Character character = loadUrdfCharacter(modelPath);
+  const bool bvh = extension == ".bvh";
+  MT_LOGI("Loading {} model...", bvh ? "BVH" : "URDF");
+  Character character = bvh ? loadBvhCharacter(modelPath) : loadUrdfCharacter(modelPath);
   applyOptionalInputs(character, options);
   return character;
 }
@@ -659,28 +1087,23 @@ MotionData loadFbxMotion(
     bool hasModel,
     const Options& options) {
   MT_LOGI("Loading motion from fbx...");
-  MotionData result;
-
   auto [c, motions, framerate] =
       loadFbxCharacterWithMotion(motionPath, KeepLocators::Yes, Permissive::No);
 
   const int motionIndex = findLongestMotion(motions);
 
   if (!hasModel) {
-    initializeCharacterFromFbx(character, c, options);
+    initializeCharacterFromMotionFile(character, c, options);
   }
 
   if (motionIndex < 0) {
-    return result;
+    return {};
   }
 
   // To account for differences in joint order and rest pose between the source
   // and target skeletons, map global joint transforms by name then convert back
   // to joint parameters based on the target skeleton's bind pose.
-  result.poses = convertMotionWithJointMapping(motions.at(motionIndex), c.skeleton, character);
-  result.fps = framerate;
-  result.offsets = character.parameterTransform.zero();
-  return result;
+  return mappedMotion(motions.at(motionIndex), c.skeleton, character, framerate);
 }
 
 } // namespace momentum

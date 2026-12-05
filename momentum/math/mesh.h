@@ -84,6 +84,8 @@ struct MeshT {
   /// connected faces. The resulting normals are normalized to unit length.
   /// If a vertex is part of a degenerate face (e.g., colinear vertices), that face
   /// will not contribute to the vertex normal.
+  ///
+  /// @pre Every face index is in [0, vertices.size()); otherwise the call fails with MT_CHECK.
   void updateNormals();
 
   /// Cast the mesh to a different scalar type.

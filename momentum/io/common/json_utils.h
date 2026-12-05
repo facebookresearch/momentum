@@ -99,6 +99,37 @@ void parameterSetsToJson(const Character& character, nlohmann::json& j);
 void poseConstraintsToJson(const Character& character, nlohmann::json& j);
 void parameterTransformToJson(const Character& character, nlohmann::json& j);
 
+/// Writes the rig of @p character as glTF and FBX files store it: an object with the parameter
+/// transform ("transform"), the parameter limits ("parameterLimits"), the parameter sets
+/// ("parameterSet") and the pose constraints ("poseConstraints").
+///
+/// @param character The character whose rig is written.
+/// @param j The JSON object that gets the rig.
+void rigToJson(const Character& character, nlohmann::json& j);
+
+/// Reads a rig, as rigToJson() writes it, into @p character, whose skeleton must be set.
+///
+/// Without "transform", the character gets an empty parameter transform. The parameter limits,
+/// parameter sets and pose constraints are read when @p j has them.
+///
+/// @param j The rig.
+/// @param character The character that gets the rig.
+void rigFromJson(const nlohmann::json& j, Character& character);
+
+/// The rig of @p character as a JSON string, as FBX files store it (see rigToJson()).
+///
+/// @param character The character whose rig is written.
+/// @return The JSON text of the rig.
+[[nodiscard]] std::string rigToJsonString(const Character& character);
+
+/// Reads a rig from a JSON string, as rigToJsonString() writes it, into @p character (see
+/// rigFromJson()). Throws when @p text is not valid JSON, or not an object with a "transform"
+/// field, as rigToJsonString() writes it.
+///
+/// @param text The JSON text of the rig.
+/// @param character The character that gets the rig.
+void rigFromJsonString(const std::string& text, Character& character);
+
 /// Serializes one joint's physical mass properties.
 ///
 /// The JSON object contains `mass`, `centerOfMass` as a 3-element vector, `inertia` as the six
@@ -143,11 +174,20 @@ JointPhysicalProperties jointPhysicalPropertiesFromJson(
     const std::string& jointName,
     size_t jointIndex);
 
-/// Warn when the metadata of a character read from a file is not valid JSON. The loaders keep such
-/// metadata as the file holds it, so the caller sees exactly what the file held.
+/// Whether character metadata is empty: the empty string, or the empty JSON object `{}`. Both mean
+/// that the character has no metadata, and the writers do not write either.
 ///
 /// @param metadata The metadata string.
+[[nodiscard]] bool isEmptyMetadata(std::string_view metadata);
+
+/// The metadata of a character read from a file. Empty metadata (see isEmptyMetadata()) gives the
+/// empty string, the metadata of a character without metadata. Other metadata is kept as the file
+/// holds it, so the caller sees exactly what the file held, with a warning when it is not valid
+/// JSON.
+///
+/// @param metadata The metadata string in the file.
 /// @param format The file format, named in the warning, for example "FBX".
-void warnIfMetadataIsNotJson(const std::string& metadata, std::string_view format);
+/// @return The metadata of the character.
+[[nodiscard]] std::string metadataFromFile(std::string metadata, std::string_view format);
 
 } // namespace momentum

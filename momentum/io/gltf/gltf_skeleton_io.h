@@ -10,7 +10,9 @@
 #include <momentum/character/collision_geometry.h>
 #include <momentum/character/joint.h>
 #include <momentum/character/locator.h>
+#include <momentum/character/skeleton.h>
 #include <momentum/character/types.h>
+#include <momentum/math/transform.h>
 
 #include <fx/gltf.h>
 #include <nlohmann/json.hpp>
@@ -62,6 +64,60 @@ Locator createLocator(const fx::gltf::Node& node, const nlohmann::json& extensio
 /// @return The created Joint object.
 Joint createJoint(const fx::gltf::Node& node);
 
+/// Whether the document marks its joints with the momentum extension, as GltfBuilder does.
+///
+/// A document without marks comes from another tool: every node without a mesh in a skeleton's
+/// hierarchy loads as a joint, with the transforms that the glTF format gives it (see
+/// @ref jointFileTransforms).
+///
+/// @param[in] model The glTF document.
+/// @return True if a node of the document is a marked joint.
+[[nodiscard]] bool hasMarkedJoints(const fx::gltf::Document& model);
+
+/// The local transform of a glTF node in momentum units: its matrix, or its translation, rotation
+/// and scale.
+///
+/// Momentum transforms have a uniform scale, so a non-uniform scale keeps the scale of the node's
+/// x axis.
+///
+/// @param[in] node The glTF node.
+/// @return The node's transform relative to its parent node.
+[[nodiscard]] Transform nodeLocalTransform(const fx::gltf::Node& node);
+
+/// How the local transform of a joint of a document without joint marks maps to momentum.
+///
+/// A glTF joint is placed by the transforms of all nodes above it, scale included, but a momentum
+/// joint has no rest scale and is placed only by the joints above it. So the momentum local
+/// transform of a joint is `pre * fileLocal * post`, where `fileLocal` is the local transform of
+/// the joint's node: `pre` maps from the frame of the parent joint without its scale (the world for
+/// a root joint) to the frame of the node's parent, and `post` removes the node's accumulated
+/// scale. The world transform of a glTF joint is then the momentum world transform times
+/// `post.inverse()`.
+struct JointFileTransform {
+  /// The joint's node, or kInvalidNodeId for a joint without one.
+  uint32_t node = kInvalidNodeId;
+  /// From the parent joint's frame without its scale to the frame of the node's parent.
+  Transform pre;
+  /// The inverse of the node's accumulated scale.
+  Transform post;
+};
+
+/// The @ref JointFileTransform of each joint of a character.
+///
+/// The transforms use the rest transforms of the nodes above each joint; animation channels of
+/// nodes that are not joints do not change them. A skeleton outside the scene that the loader reads
+/// is placed by the nodes above it in its own tree. In a document with marked joints, which
+/// momentum writes, every joint keeps its own transform: `pre` and `post` are identities.
+///
+/// @param[in] model The glTF document.
+/// @param[in] skeleton The character's skeleton.
+/// @param[in] nodeToObjectMap The character's node map (see @ref loadHierarchyForRoots).
+/// @return One entry per joint of @p skeleton.
+[[nodiscard]] std::vector<JointFileTransform> jointFileTransforms(
+    const fx::gltf::Document& model,
+    const Skeleton& skeleton,
+    std::span<const size_t> nodeToObjectMap);
+
 /// Check if a node is allowed in the skeleton hierarchy.
 ///
 /// The skinned mesh should not exist in the same hierarchy as the skeleton.
@@ -71,7 +127,22 @@ Joint createJoint(const fx::gltf::Node& node);
 /// @return True if the node is a hierarchy node, false otherwise.
 [[nodiscard]] bool isHierarchyNode(const fx::gltf::Node& node);
 
-/// Map each node index to its parent node index, walking the default scene breadth-first.
+/// Whether the momentum extension of @p node gives it a type, such as a marker, a locator or a
+/// collision shape, which momentum reads as that type.
+///
+/// @param[in] node The glTF node to check.
+/// @return True if the node has a momentum type.
+[[nodiscard]] bool hasMomentumType(const fx::gltf::Node& node);
+
+/// The index of the scene that momentum reads: the default scene of @p model, or the first scene
+/// when the file has scenes but names no default scene, which the glTF format allows.
+///
+/// @param[in] model The glTF document.
+/// @return The scene index; negative when the file has no scene.
+[[nodiscard]] int32_t sceneToLoad(const fx::gltf::Document& model);
+
+/// Map each node index to its parent node index, walking the scene of @ref sceneToLoad
+/// breadth-first.
 ///
 /// Each node gets the parent that reaches it first, so the result is a forest even for a malformed
 /// document whose nodes have several parents or form a cycle. Scene roots and nodes not reachable
@@ -106,6 +177,23 @@ Joint createJoint(const fx::gltf::Node& node);
     const fx::gltf::Document& model,
     std::span<const uint32_t> sceneParentMap);
 
+/// Gather the objects of a document without joint marks: the parts of the scene with a mesh without
+/// a skin that are outside the skeletons.
+///
+/// Each object is the hierarchy below the highest node that is neither in a skeleton nor above
+/// one, if that hierarchy has a mesh without a skin. Nodes with a momentum type (see
+/// @ref hasMomentumType), such as the markers that GltfBuilder writes with a cube mesh, are not
+/// part of an object.
+///
+/// @param[in] model The glTF document.
+/// @param[in] sceneParentMap The parent map from @ref buildSceneParentMap.
+/// @param[in] skeletonRoots The skeleton roots from @ref gatherSkeletonRoots.
+/// @return The root node of each object, in the order of the scene.
+[[nodiscard]] std::vector<uint32_t> gatherObjectRoots(
+    const fx::gltf::Document& model,
+    std::span<const uint32_t> sceneParentMap,
+    std::span<const std::vector<uint32_t>> skeletonRoots);
+
 /// Load the hierarchy of one skeleton returned by @ref gatherSkeletonRoots.
 ///
 /// This includes the joints, collision geometry and locators below @p skeletonRoots, and a mapping
@@ -118,6 +206,8 @@ Joint createJoint(const fx::gltf::Node& node);
 /// @param[in] characterRootNode The node whose name is the character's name, usually
 ///            getTopLevelAncestor(skeletonRoots.front(), ...). An out-of-range index gives an empty
 ///            name.
+/// @param[in] meshNodesAreJoints In a document without joint marks, whether the nodes with a mesh
+///            are joints too, as in an object (see @ref gatherObjectRoots).
 /// @return A tuple containing the name, joints, collision geometry, locators, physical properties,
 /// and node-to-object map.
 std::tuple<
@@ -130,7 +220,8 @@ std::tuple<
 loadHierarchyForRoots(
     const fx::gltf::Document& model,
     std::span<const uint32_t> skeletonRoots,
-    uint32_t characterRootNode);
+    uint32_t characterRootNode,
+    bool meshNodesAreJoints = false);
 
 /// Create a skeleton with only a root joint.
 ///

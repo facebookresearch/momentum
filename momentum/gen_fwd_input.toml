@@ -55,7 +55,6 @@ subdirectory = "character_solver"
 # `<momentum/character_solver_simd/fwd.h>`.
 structs = [
     "ConstraintData",
-    "GaussNewtonSolverQROptions",
     "SimdNormalConstraints",
     "SimdPlaneConstraints",
     "SimdPositionConstraints",
@@ -98,7 +97,6 @@ template_classes = [
     "FixedAxisCosErrorFunction",
     "FixedAxisDiffErrorFunction",
     "FloorErrorFunction",
-    "GaussNewtonSolverQR",
     "HeightErrorFunction",
     "JointToJointDistanceErrorFunction",
     "JointToJointPositionErrorFunction",
@@ -122,7 +120,6 @@ template_classes = [
     "SkinnedLocatorErrorFunction",
     "SkinnedLocatorTriangleErrorFunction",
     "StateErrorFunction",
-    "TrustRegionQR",
     "VertexNormalErrorFunction",
     "VertexPlaneErrorFunction",
     "VertexPositionErrorFunction",
@@ -168,6 +165,7 @@ structs = [
 ]
 template_structs = [
     "JointToJointSequenceConstraint",
+    "PositionSequenceConstraint",
 ]
 template_classes = [
     "AccelerationSequenceErrorFunction",
@@ -175,9 +173,11 @@ template_classes = [
     "JerkSequenceErrorFunction",
     "JointToJointSequenceErrorFunction",
     "SequenceErrorFunction",
+    "ModelParametersDifferenceSequenceErrorFunction",
     "ModelParametersSequenceErrorFunction",
     "MultiposeSolver",
     "MultiposeSolverFunction",
+    "PositionSequenceErrorFunction",
     "SequenceCholeskySolver",
     "SequenceSolverBase",
     "SequenceSolver",
@@ -193,6 +193,7 @@ structs = [
     "SolverOptions",
     "GaussNewtonSolverOptions",
     "SparseGaussNewtonSolverOptions",
+    "GaussNewtonSolverQROptions",
 ]
 template_classes = [
     "Solver",
@@ -200,7 +201,10 @@ template_classes = [
     "GaussNewtonSolver",
     "SparseGaussNewtonSolver",
     "GradientDescentSolver",
+    "JtJAccumulator",
     "SubsetGaussNewtonSolver",
+    "GaussNewtonSolverQR",
+    "TrustRegionQR",
 ]
 
 [[fwd]]

@@ -48,6 +48,9 @@ std::vector<Vector4f> loadWeightsFromAccessor(const fx::gltf::Document& model, i
 
 /// Add skin weights from a glTF primitive.
 ///
+/// The weights keep the slot order of the file, which can put a zero weight before a nonzero one;
+/// call `SkinWeights::sortByWeight()` once all primitives are added, before skinning.
+///
 /// @param[in] model The glTF document.
 /// @param[in] skin The skin containing joint indices.
 /// @param[in] primitive The primitive to load skin weights from.
@@ -67,11 +70,29 @@ void addSkinWeights(
 /// @param[in] model The glTF document.
 /// @param[in] meshNodes The node indices containing meshes.
 /// @param[in] nodeToObjectMap Mapping from node indices to joint indices.
-/// @return A tuple containing the mesh, skin weights, and blend shapes.
+/// @return A tuple containing the mesh, skin weights, and blend shapes. The influences of each
+///   vertex are sorted by descending weight (see `SkinWeights::sortByWeight()`).
 std::tuple<Mesh_u, SkinWeights_u, BlendShape_u> loadSkinnedMesh(
     const fx::gltf::Document& model,
     const std::vector<size_t>& meshNodes,
     const std::vector<size_t>& nodeToObjectMap);
+
+/// Load the meshes of nodes without a skin, each bound rigidly to the joint of its node.
+///
+/// Throws, instead of the reader's fatal checks, for a mesh whose attributes or morph targets have
+/// other element counts than its positions, or whose triangles have a vertex count that is not a
+/// multiple of 3.
+///
+/// @param[in] model The glTF document.
+/// @param[in] meshNodes The node indices containing meshes without a skin.
+/// @param[in] nodeToObjectMap Mapping from node indices to joint indices; every node of @p
+/// meshNodes
+///            must map to a joint.
+/// @return A tuple containing the mesh, skin weights, and blend shapes.
+std::tuple<Mesh_u, SkinWeights_u, BlendShape_u> loadRigidMeshes(
+    const fx::gltf::Document& model,
+    std::span<const size_t> meshNodes,
+    std::span<const size_t> nodeToObjectMap);
 
 /// Bind a mesh to a single joint.
 ///

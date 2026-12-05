@@ -140,6 +140,9 @@ class SimdDistanceErrorFunction : public SkeletonErrorFunction {
   static constexpr float kDistanceEps = 1e-7f;
 
   mutable std::vector<size_t> jacobianOffset_;
+  /// Total rows of the layout in `jacobianOffset_`, including SIMD padding; set with it by
+  /// getJacobianSize().
+  mutable size_t jacobianSize_ = 0;
 
   const SimdDistanceConstraints* constraints_;
 

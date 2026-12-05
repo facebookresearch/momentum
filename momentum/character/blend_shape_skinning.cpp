@@ -9,12 +9,11 @@
 
 #include "momentum/character/blend_shape.h"
 #include "momentum/character/character.h"
+#include "momentum/character/linear_skinning.h"
 #include "momentum/character/skeleton_state.h"
 #include "momentum/character/skin_weights.h"
 #include "momentum/common/checks.h"
 #include "momentum/math/mesh.h"
-
-#include <dispenso/parallel_for.h>
 
 namespace momentum {
 
@@ -98,41 +97,18 @@ void skinWithBlendShapes(
       blendWeights.size(),
       character.blendShape->getShapeVectors().cols());
 
-  outputMesh.vertices.resize(character.mesh->vertices.size(), Eigen::Vector3<T>::Zero());
+  // Rest shape for all vertices, as a single matrix-vector product over the shape basis.
+  std::vector<Eigen::Vector3<T>> restPositions;
+  if (character.blendShape) {
+    character.blendShape->computeShape(blendWeights, restPositions);
+  } else {
+    restPositions.reserve(character.mesh->vertices.size());
+    for (const auto& v : character.mesh->vertices) {
+      restPositions.push_back(v.template cast<T>());
+    }
+  }
 
-  dispenso::parallel_for(
-      dispenso::makeChunkedRange(0, skin.index.rows(), dispenso::ParForChunking::kAdaptive),
-      [&blendWeights, &character, &transformations, &outputMesh](
-          const size_t rangeBegin, const size_t rangeEnd) {
-        const auto& skinWeights = *character.skinWeights;
-        for (size_t iVert = rangeBegin; iVert != rangeEnd; iVert++) {
-          // Compute rest position from blend shape:
-          Eigen::Vector3<T> p_rest;
-          if (character.blendShape) {
-            const auto& blendShape = *character.blendShape;
-            p_rest = (blendShape.getBaseShape()[iVert].cast<T>() +
-                      blendShape.getShapeVectors()
-                              .block(3 * iVert, 0, 3, blendWeights.size())
-                              .template cast<T>() *
-                          blendWeights.v)
-                         .eval();
-          } else {
-            p_rest = character.mesh->vertices[iVert].cast<T>().eval();
-          }
-
-          Eigen::Vector3<T> p_skinned = Eigen::Vector3<T>::Zero();
-          for (uint32_t k = 0; k < kMaxSkinJoints; ++k) {
-            const auto bIndex = skinWeights.index(iVert, k);
-            const T bWeight = static_cast<T>(skinWeights.weight(iVert, k));
-            if (bWeight == T(0)) {
-              break;
-            }
-            p_skinned +=
-                (bWeight * (transformations[bIndex] * p_rest.homogeneous())).template head<3>();
-          }
-          outputMesh.vertices[iVert] = p_skinned;
-        }
-      });
+  outputMesh.vertices = applySSD<T>(skin, restPositions, transformations);
 
   // Because of the blend shapes, we can't "skin" the normals so we just have to compute them from
   // the mesh.

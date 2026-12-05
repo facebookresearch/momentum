@@ -102,10 +102,22 @@ void testConstraintDerivs(
         curModelParam, skelState, meshState, jacobianCur, residualCur, usedRows);
     EXPECT_LE(relativeError(curError, (double)error3), 1e-4);
 
-    // make sure usedRows is correct:
-    for (Eigen::Index i = usedRows; i < (Eigen::Index)nResidTerms; ++i) {
-      ASSERT_TRUE(jacobianCur.row(i).isZero());
-      ASSERT_TRUE(residualCur(i) == 0);
+    // Rows past usedRows must stay untouched, even in a block larger than getJacobianSize():
+    {
+      constexpr Eigen::Index kExtraRows = 16;
+      const T kSentinel(-12345.0);
+      Eigen::MatrixX<T> jacobianPadded =
+          Eigen::MatrixX<T>::Constant(nResidTerms + kExtraRows, nParam, kSentinel);
+      Eigen::VectorX<T> residualPadded =
+          Eigen::VectorX<T>::Constant(nResidTerms + kExtraRows, kSentinel);
+      int usedRowsPadded = 0;
+      errorFunction.getJacobian(
+          curModelParam, skelState, meshState, jacobianPadded, residualPadded, usedRowsPadded);
+      ASSERT_EQ(usedRows, usedRowsPadded);
+      ASSERT_LE(usedRows, (int)nResidTerms);
+      const Eigen::Index unusedRows = jacobianPadded.rows() - usedRows;
+      EXPECT_TRUE((jacobianPadded.bottomRows(unusedRows).array() == kSentinel).all());
+      EXPECT_TRUE((residualPadded.tail(unusedRows).array() == kSentinel).all());
     }
 
     const double residError = residualCur.squaredNorm();

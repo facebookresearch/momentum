@@ -464,7 +464,7 @@ double SimdPlaneErrorFunction::getJacobian(
       },
       dispensoOptions);
 
-  usedRows = gsl::narrow_cast<int>(jacobian.rows());
+  usedRows = gsl::narrow_cast<int>(jacobianSize_);
 
   // Sum the joint errors for final result
   const double error =
@@ -474,6 +474,7 @@ double SimdPlaneErrorFunction::getJacobian(
 
 size_t SimdPlaneErrorFunction::getJacobianSize() const {
   if (constraints_ == nullptr) {
+    jacobianSize_ = 0;
     return 0;
   }
 
@@ -485,6 +486,7 @@ size_t SimdPlaneErrorFunction::getJacobianSize() const {
     const auto numPackets = (count + kSimdPacketSize - 1) / kSimdPacketSize;
     num += numPackets * kSimdPacketSize;
   }
+  jacobianSize_ = num;
   return num;
 }
 

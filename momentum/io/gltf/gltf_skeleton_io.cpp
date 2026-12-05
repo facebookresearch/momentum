@@ -17,7 +17,10 @@
 #include "momentum/io/gltf/utils/momentum_extension.h"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
+#include <optional>
+#include <ranges>
 #include <span>
 
 namespace momentum {
@@ -81,6 +84,7 @@ void loadHierarchyRecursive(
     PhysicalProperties& physicalProperties,
     std::vector<size_t>& nodeToObjectMap,
     bool useExtension,
+    bool meshNodesAreJoints,
     std::vector<bool>& visited) {
   MT_THROW_IF(
       (nodeId < 0) || (nodeId >= model.nodes.size()),
@@ -147,7 +151,7 @@ void loadHierarchyRecursive(
     locators.push_back(loc);
     locatorNodes.push_back(nodeId);
     nodeToObjectMap[nodeId] = locators.size() - 1;
-  } else if ((!useExtension && (node.mesh < 0)) || type == "skeleton_joint") {
+  } else if ((!useExtension && (node.mesh < 0 || meshNodesAreJoints)) || type == "skeleton_joint") {
     Joint joint = createJoint(node);
     joint.parent = parentJointId;
     joints.push_back(joint);
@@ -179,6 +183,7 @@ void loadHierarchyRecursive(
         physicalProperties,
         nodeToObjectMap,
         useExtension,
+        meshNodesAreJoints,
         visited);
   }
 }
@@ -305,15 +310,57 @@ bool isHierarchyNode(const fx::gltf::Node& node) {
   return (node.skin < 0) && (node.camera < 0);
 }
 
-std::vector<uint32_t> buildSceneParentMap(const fx::gltf::Document& model) {
-  auto parentMap = std::vector<uint32_t>(model.nodes.size(), kInvalidNodeId);
-  if (model.scene < 0 || static_cast<size_t>(model.scene) >= model.scenes.size()) {
-    return parentMap;
+bool hasMomentumType(const fx::gltf::Node& node) {
+  return !findMomentumExtension(node.extensionsAndExtras).value("type", std::string()).empty();
+}
+
+bool hasMarkedJoints(const fx::gltf::Document& model) {
+  return std::ranges::any_of(model.nodes, isMarkedJoint);
+}
+
+Transform nodeLocalTransform(const fx::gltf::Node& node) {
+  if (node.matrix != fx::gltf::defaults::IdentityMatrix) {
+    Matrix4f matrix = Map<const Matrix4f>(node.matrix.data());
+    matrix.topRightCorner<3, 1>() *= toCm();
+    return Transform::fromMatrix(matrix);
   }
-  // Each node is queued at most once, after its parent, so following parents always ends at a root.
-  std::vector<bool> queued(model.nodes.size(), false);
+  return Transform(
+      toMomentumVec3f(node.translation), toMomentumQuaternionf(node.rotation), node.scale[0]);
+}
+
+namespace {
+
+// Whether loadHierarchyRecursive can load `node` as a joint of a document without joint marks: a
+// node of a skeleton without a mesh, or any node of an object (see gatherObjectRoots()).
+[[nodiscard]] bool isUnmarkedJointNode(const fx::gltf::Node& node) {
+  if (!isHierarchyNode(node)) {
+    return false;
+  }
+  const std::string type = findMomentumExtension(node.extensionsAndExtras).value("type", "");
+  return type != "collision_capsule" && type != "collision_ellipsoid" && type != "collision_box" &&
+      type != "locator";
+}
+
+// Whether the scale of `node` differs between its axes.
+[[nodiscard]] bool hasNonUniformScale(const fx::gltf::Node& node) {
+  Vector3f scale = Map<const Vector3f>(node.scale.data());
+  if (node.matrix != fx::gltf::defaults::IdentityMatrix) {
+    scale = Map<const Matrix4f>(node.matrix.data()).topLeftCorner<3, 3>().colwise().norm();
+  }
+  constexpr float kTolerance = 1e-4f;
+  return (scale.array() - scale.x()).abs().maxCoeff() > kTolerance * std::abs(scale.x());
+}
+
+// Walks breadth first from `roots`: each node that is not yet queued gets the node that lists it as
+// a child as its parent, and is queued. Each node is queued at most once, after its parent, so
+// following parents always ends at a root.
+void addParentsBreadthFirst(
+    const fx::gltf::Document& model,
+    std::span<const uint32_t> roots,
+    std::vector<bool>& queued,
+    std::vector<uint32_t>& parentMap) {
   std::vector<uint32_t> queue;
-  for (const uint32_t root : model.scenes.at(model.scene).nodes) {
+  for (const uint32_t root : roots) {
     if (root < queued.size() && !queued.at(root)) {
       queued.at(root) = true;
       queue.push_back(root);
@@ -330,6 +377,125 @@ std::vector<uint32_t> buildSceneParentMap(const fx::gltf::Document& model) {
       queue.push_back(static_cast<uint32_t>(child));
     }
   }
+}
+
+// The root nodes of the scene that the loader reads, or none.
+std::span<const uint32_t> loadedSceneRoots(const fx::gltf::Document& model) {
+  const int32_t scene = sceneToLoad(model);
+  if (scene < 0 || static_cast<size_t>(scene) >= model.scenes.size()) {
+    return {};
+  }
+  return model.scenes.at(scene).nodes;
+}
+
+// The parent of each node for placing joints: the parent in the loaded scene (see
+// buildSceneParentMap()) for the nodes that the scene reaches, and for the other nodes the parent
+// in their own tree, from the nodes that no node lists as a child. So a skeleton outside the loaded
+// scene keeps its hierarchy.
+std::vector<uint32_t> buildNodeParentMap(const fx::gltf::Document& model) {
+  const size_t numNodes = model.nodes.size();
+  auto parentMap = std::vector<uint32_t>(numNodes, kInvalidNodeId);
+  std::vector<bool> queued(numNodes, false);
+  addParentsBreadthFirst(model, loadedSceneRoots(model), queued, parentMap);
+  std::vector<bool> isChild(numNodes, false);
+  for (const auto& node : model.nodes) {
+    for (const int32_t child : node.children) {
+      if (child >= 0 && static_cast<size_t>(child) < numNodes) {
+        isChild.at(child) = true;
+      }
+    }
+  }
+  std::vector<uint32_t> roots;
+  for (uint32_t nodeId = 0; nodeId < numNodes; ++nodeId) {
+    if (!isChild.at(nodeId)) {
+      roots.push_back(nodeId);
+    }
+  }
+  addParentsBreadthFirst(model, roots, queued, parentMap);
+  return parentMap;
+}
+
+} // namespace
+
+std::vector<JointFileTransform> jointFileTransforms(
+    const fx::gltf::Document& model,
+    const Skeleton& skeleton,
+    std::span<const size_t> nodeToObjectMap) {
+  const size_t numJoints = skeleton.joints.size();
+  const bool marked = hasMarkedJoints(model);
+  std::vector<JointFileTransform> result(numJoints);
+  for (size_t nodeId = 0; nodeId < model.nodes.size() && nodeId < nodeToObjectMap.size();
+       ++nodeId) {
+    const size_t jointId = nodeToObjectMap[nodeId];
+    const auto& node = model.nodes.at(nodeId);
+    // The node map shares its indices between joints, locators and collision shapes.
+    if (jointId < numJoints && (marked ? isMarkedJoint(node) : isUnmarkedJointNode(node)) &&
+        node.name == skeleton.joints[jointId].name) {
+      result[jointId].node = static_cast<uint32_t>(nodeId);
+    }
+  }
+  // The loader places marked joints by their own transforms.
+  if (marked) {
+    return result;
+  }
+
+  const auto parentMap = buildNodeParentMap(model);
+  std::vector<std::optional<Transform>> worlds(model.nodes.size());
+  const auto world = [&](uint32_t nodeId) {
+    std::vector<uint32_t> chain;
+    for (uint32_t id = nodeId; id != kInvalidNodeId && !worlds[id].has_value();
+         id = parentMap[id]) {
+      chain.push_back(id);
+    }
+    for (const uint32_t id : std::views::reverse(chain)) {
+      const auto& node = model.nodes.at(id);
+      // Called outside MT_LOGW_IF: builds without logging do not evaluate its condition.
+      if (hasNonUniformScale(node)) {
+        MT_LOGW(
+            "glTF node '{}' has a non-uniform scale; momentum uses the scale of its x axis.",
+            node.name);
+      }
+      const uint32_t parent = parentMap[id];
+      worlds[id] = parent == kInvalidNodeId ? nodeLocalTransform(node)
+                                            : *worlds[parent] * nodeLocalTransform(node);
+    }
+    return *worlds[nodeId];
+  };
+
+  for (size_t jointId = 0; jointId < numJoints; ++jointId) {
+    auto& entry = result[jointId];
+    if (entry.node == kInvalidNodeId) {
+      continue;
+    }
+    const uint32_t parentNode = parentMap[entry.node];
+    const Transform parentWorld = parentNode == kInvalidNodeId ? Transform() : world(parentNode);
+    Transform parentJointFrame;
+    const size_t parentJoint = skeleton.joints[jointId].parent;
+    if (parentJoint < numJoints && result[parentJoint].node != kInvalidNodeId) {
+      const Transform parentJointWorld = world(result[parentJoint].node);
+      parentJointFrame = Transform(parentJointWorld.translation, parentJointWorld.rotation);
+    }
+    entry.pre = parentJointFrame.inverse() * parentWorld;
+    const float scale = world(entry.node).scale;
+    if (std::abs(scale) > std::numeric_limits<float>::epsilon()) {
+      entry.post = Transform::makeScale(1.0f / scale);
+    } else {
+      MT_LOGW(
+          "glTF joint '{}' has a rest scale of zero; its scale is not removed from its rest pose.",
+          model.nodes.at(entry.node).name);
+    }
+  }
+  return result;
+}
+
+int32_t sceneToLoad(const fx::gltf::Document& model) {
+  return model.scene < 0 && !model.scenes.empty() ? 0 : model.scene;
+}
+
+std::vector<uint32_t> buildSceneParentMap(const fx::gltf::Document& model) {
+  auto parentMap = std::vector<uint32_t>(model.nodes.size(), kInvalidNodeId);
+  std::vector<bool> queued(model.nodes.size(), false);
+  addParentsBreadthFirst(model, loadedSceneRoots(model), queued, parentMap);
   return parentMap;
 }
 
@@ -346,12 +512,13 @@ uint32_t getTopLevelAncestor(uint32_t nodeId, std::span<const uint32_t> parentMa
 std::vector<std::vector<uint32_t>> gatherSkeletonRoots(
     const fx::gltf::Document& model,
     std::span<const uint32_t> sceneParentMap) {
+  const int32_t scene = sceneToLoad(model);
   MT_THROW_IF(
-      model.scene < 0 || static_cast<size_t>(model.scene) >= model.scenes.size(),
+      scene < 0 || static_cast<size_t>(scene) >= model.scenes.size(),
       "Invalid glTF scene index {} for {} scene(s)",
-      model.scene,
+      scene,
       model.scenes.size());
-  const auto& sceneRoots = model.scenes.at(model.scene).nodes;
+  const auto& sceneRoots = model.scenes.at(scene).nodes;
 
   // GltfBuilder marks joints with the momentum extension and puts each character under its own
   // scene root, so every scene root with a marked joint below it is one character.
@@ -465,6 +632,88 @@ std::vector<std::vector<uint32_t>> gatherSkeletonRoots(
   return result;
 }
 
+std::vector<uint32_t> gatherObjectRoots(
+    const fx::gltf::Document& model,
+    std::span<const uint32_t> sceneParentMap,
+    std::span<const std::vector<uint32_t>> skeletonRoots) {
+  const size_t numNodes = model.nodes.size();
+  // The nodes of the skeletons, and the nodes above them.
+  std::vector<bool> inSkeleton(numNodes, false);
+  std::vector<bool> aboveSkeleton(numNodes, false);
+  for (const auto& roots : skeletonRoots) {
+    for (const uint32_t root : roots) {
+      if (root >= numNodes) {
+        continue;
+      }
+      for (uint32_t node = sceneParentMap[root]; node != kInvalidNodeId;
+           node = sceneParentMap[node]) {
+        aboveSkeleton[node] = true;
+      }
+      std::vector<uint32_t> stack = {root};
+      while (!stack.empty()) {
+        const uint32_t node = stack.back();
+        stack.pop_back();
+        if (node >= numNodes || inSkeleton[node]) {
+          continue;
+        }
+        inSkeleton[node] = true;
+        for (const int32_t child : model.nodes[node].children) {
+          stack.push_back(static_cast<uint32_t>(child));
+        }
+      }
+    }
+  }
+
+  // Whether the hierarchy below `node` (the node included) has a mesh without a skin.
+  const auto hasUnskinnedMesh = [&](uint32_t start) {
+    std::vector<bool> visited(numNodes, false);
+    std::vector<uint32_t> stack = {start};
+    while (!stack.empty()) {
+      const uint32_t node = stack.back();
+      stack.pop_back();
+      if (node >= numNodes || visited[node] || !isHierarchyNode(model.nodes[node]) ||
+          hasMomentumType(model.nodes[node])) {
+        continue;
+      }
+      visited[node] = true;
+      if (model.nodes[node].mesh >= 0) {
+        return true;
+      }
+      for (const int32_t child : model.nodes[node].children) {
+        stack.push_back(static_cast<uint32_t>(child));
+      }
+    }
+    return false;
+  };
+
+  // Each highest node that is neither in nor above a skeleton, in the order of the scene.
+  std::vector<uint32_t> result;
+  const int32_t scene = sceneToLoad(model);
+  if (scene < 0 || static_cast<size_t>(scene) >= model.scenes.size()) {
+    return result;
+  }
+  std::vector<bool> visited(numNodes, false);
+  const auto& sceneNodes = model.scenes.at(scene).nodes;
+  std::vector<uint32_t> stack(sceneNodes.rbegin(), sceneNodes.rend());
+  while (!stack.empty()) {
+    const uint32_t node = stack.back();
+    stack.pop_back();
+    if (node >= numNodes || visited[node] || inSkeleton[node] ||
+        !isHierarchyNode(model.nodes[node]) || hasMomentumType(model.nodes[node])) {
+      continue;
+    }
+    visited[node] = true;
+    if (aboveSkeleton[node]) {
+      for (const int32_t child : std::views::reverse(model.nodes[node].children)) {
+        stack.push_back(static_cast<uint32_t>(child));
+      }
+    } else if (hasUnskinnedMesh(node)) {
+      result.push_back(node);
+    }
+  }
+  return result;
+}
+
 std::tuple<
     std::string,
     JointList,
@@ -475,7 +724,8 @@ std::tuple<
 loadHierarchyForRoots(
     const fx::gltf::Document& model,
     std::span<const uint32_t> skeletonRoots,
-    uint32_t characterRootNode) {
+    uint32_t characterRootNode,
+    bool meshNodesAreJoints) {
   JointList joints;
   auto collision = std::make_unique<CollisionGeometry>();
   std::vector<size_t> collisionNodes;
@@ -485,7 +735,7 @@ loadHierarchyForRoots(
   auto nodeToObjectMap = std::vector<size_t>(model.nodes.size(), kInvalidIndex);
   // GltfBuilder marks every joint when it writes the momentum extension, and writes a
   // document-level extension (the frame rate of a motion) even without it, so the marks decide.
-  const bool useExtension = std::ranges::any_of(model.nodes, isMarkedJoint);
+  const bool useExtension = hasMarkedJoints(model);
   std::vector<bool> visited(model.nodes.size(), false);
 
   for (const auto& rootNode : skeletonRoots) {
@@ -501,6 +751,7 @@ loadHierarchyForRoots(
         physicalProperties,
         nodeToObjectMap,
         useExtension,
+        meshNodesAreJoints,
         visited);
     if (!joints.empty()) {
       break;

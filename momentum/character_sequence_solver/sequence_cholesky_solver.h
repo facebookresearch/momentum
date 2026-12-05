@@ -30,6 +30,12 @@ struct SequenceCholeskySolverOptions : SequenceSolverOptionsBase {
   /// LDLT solve.
   bool useDoublePrecisionNormalEquations = true;
 
+  /// Skips zero Jacobian entries in the local `J^T J` and `J^T r`
+  ///
+  /// The result is the dense product up to the order of the float sums. It is faster when most
+  /// Jacobian entries are zero, as in skeleton problems.
+  bool useSparseJtJ = false;
+
   SequenceCholeskySolverOptions() = default;
 
   /* implicit */ SequenceCholeskySolverOptions(const SolverOptions& baseOptions)
@@ -75,6 +81,7 @@ class SequenceCholeskySolverT : public SequenceSolverBaseT<T> {
   size_t targetRowsPerJtJChunk_ = 1024;
   bool useBlockLdlt_ = true;
   bool useDoublePrecisionNormalEquations_ = true;
+  bool useSparseJtJ_ = false;
   double lastNormalEquationTimeMs_ = 0.0;
   double lastLinearSolveTimeMs_ = 0.0;
 };

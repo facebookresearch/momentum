@@ -943,13 +943,17 @@ if(MOMENTUM_BUILD_TESTING)
   mt_test(
     NAME online_qr_test
     SOURCES_VARS online_qr_test_sources
-    LINK_LIBRARIES online_qr
+    LINK_LIBRARIES
+      math
+      online_qr
   )
 
   mt_test(
     NAME math_test
     SOURCES_VARS math_test_sources
-    LINK_LIBRARIES math
+    LINK_LIBRARIES
+      math
+      test_helpers
   )
 
   mt_test(
@@ -964,10 +968,17 @@ if(MOMENTUM_BUILD_TESTING)
     LINK_LIBRARIES simd_generalized_loss
   )
 
-  # TODO: Add the rest of solver_test_sources; gauss_newton_solver_test covers part of it.
+  # TODO: Add the rest of solver_test_sources; gauss_newton_solver_test and trust_region_qr_test
+  # cover part of it.
   mt_test(
     NAME gauss_newton_solver_test
     SOURCES_VARS gauss_newton_solver_test_sources
+    LINK_LIBRARIES solver
+  )
+
+  mt_test(
+    NAME trust_region_qr_test
+    SOURCES_VARS trust_region_qr_test_sources
     LINK_LIBRARIES solver
   )
 
@@ -1044,6 +1055,7 @@ if(MOMENTUM_BUILD_TESTING)
     NAME io_marker_test
     SOURCES_VARS io_marker_test_sources
     LINK_LIBRARIES
+      io_gltf
       io_marker
       io_test_helper
     ENV
@@ -1074,6 +1086,7 @@ if(MOMENTUM_BUILD_TESTING)
     NAME io_bvh_test
     SOURCES_VARS io_bvh_test_sources
     LINK_LIBRARIES
+      character_test_helpers
       io_bvh
       io_test_helper
     ENV
@@ -1209,13 +1222,59 @@ if(MOMENTUM_BUILD_EXAMPLES)
       math
   )
 
+  mt_library(
+    NAME convert_model_helpers
+    HEADERS_VARS convert_model_headers
+    SOURCES_VARS convert_model_helpers_sources
+    PUBLIC_LINK_LIBRARIES
+      character
+    PRIVATE_LINK_LIBRARIES
+      io_bvh
+      io_character
+      io_marker
+      io_urdf
+    NO_INSTALL
+  )
+
   mt_executable(
     NAME convert_model
     SOURCES_VARS convert_model_sources
     LINK_LIBRARIES
-      io_character
+      convert_model_helpers
+      CLI11::CLI11
+  )
+
+  mt_executable(
+    NAME export_rig
+    SOURCES_VARS export_rig_sources
+    LINK_LIBRARIES
+      convert_model_helpers
+      CLI11::CLI11
+  )
+
+  mt_executable(
+    NAME apply_motion
+    SOURCES_VARS apply_motion_sources
+    LINK_LIBRARIES
+      convert_model_helpers
+      CLI11::CLI11
+  )
+
+  mt_executable(
+    NAME split_characters
+    SOURCES_VARS split_characters_sources
+    LINK_LIBRARIES
+      convert_model_helpers
+      io_common
+      CLI11::CLI11
+  )
+
+  mt_executable(
+    NAME combine_characters
+    SOURCES_VARS combine_characters_sources
+    LINK_LIBRARIES
+      convert_model_helpers
       io_marker
-      io_urdf
       CLI11::CLI11
   )
 

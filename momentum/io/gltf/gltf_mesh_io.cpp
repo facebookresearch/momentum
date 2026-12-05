@@ -37,17 +37,7 @@ struct MeshBuffers {
 std::vector<uint32_t> loadIndexBuffer(
     const fx::gltf::Document& model,
     const fx::gltf::Primitive& primitive) {
-  auto indices = copyAccessorBuffer<uint32_t>(model, primitive.indices);
-  if (!indices.empty()) {
-    return indices;
-  }
-
-  const auto shortIndices = copyAccessorBuffer<uint16_t>(model, primitive.indices);
-  indices.reserve(shortIndices.size());
-  for (const auto index : shortIndices) {
-    indices.push_back(index);
-  }
-  return indices;
+  return copyAccessorBuffer<uint32_t>(model, primitive.indices);
 }
 
 std::vector<Vector3i> makeTriangleFaces(const std::vector<uint32_t>& indices) {
@@ -60,17 +50,41 @@ std::vector<Vector3i> makeTriangleFaces(const std::vector<uint32_t>& indices) {
   return faces;
 }
 
+// The triangles of `primitive`, a triangle list, strip or fan, with or without an index buffer, as
+// the glTF format defines them. The triangles of a strip or fan that repeat a vertex have no area
+// and are skipped.
 std::vector<Vector3i> loadTriangleFaces(
     const fx::gltf::Document& model,
     const fx::gltf::Primitive& primitive) {
-  if (primitive.indices < 0) {
-    // Non-indexed geometry: every three consecutive vertices form a triangle (glTF 2.0, 3.7.2.1).
-    const auto& positions = model.accessors.at(primitive.attributes.at("POSITION"));
-    std::vector<uint32_t> indices(positions.count);
+  std::vector<uint32_t> indices;
+  if (primitive.indices >= 0) {
+    indices = loadIndexBuffer(model, primitive);
+  } else {
+    // Without an index buffer, the vertices come in order.
+    indices.resize(model.accessors.at(primitive.attributes.at("POSITION")).count);
     std::iota(indices.begin(), indices.end(), 0u);
+  }
+  if (primitive.mode == fx::gltf::Primitive::Mode::Triangles) {
     return makeTriangleFaces(indices);
   }
-  return makeTriangleFaces(loadIndexBuffer(model, primitive));
+  const bool strip = primitive.mode == fx::gltf::Primitive::Mode::TriangleStrip;
+  const auto vertex = [&indices](size_t i) { return static_cast<int>(indices.at(i)); };
+  std::vector<Vector3i> faces;
+  for (size_t i = 0; i + 2 < indices.size(); ++i) {
+    Vector3i face;
+    if (!strip) {
+      face = Vector3i(vertex(i + 1), vertex(i + 2), vertex(0));
+    } else if (i % 2 == 0) {
+      face = Vector3i(vertex(i), vertex(i + 1), vertex(i + 2));
+    } else {
+      // A strip alternates the order of its triangles so that they all face the same side.
+      face = Vector3i(vertex(i), vertex(i + 2), vertex(i + 1));
+    }
+    if (face[0] != face[1] && face[1] != face[2] && face[0] != face[2]) {
+      faces.push_back(face);
+    }
+  }
+  return faces;
 }
 
 template <typename T>
@@ -83,6 +97,50 @@ std::vector<T> loadOptionalAttribute(
     return {};
   }
   return copyAccessorBuffer<T>(model, attribute->second);
+}
+
+// The colors of accessor `id`, which exists, without alpha: it has `Color4` elements when it has
+// alpha, and `Color3` elements otherwise.
+template <typename Color3, typename Color4>
+std::vector<Color3> loadColorsWithoutAlpha(const fx::gltf::Document& model, int32_t id) {
+  if (model.accessors.at(id).type != fx::gltf::Accessor::Type::Vec4) {
+    return copyAccessorBuffer<Color3>(model, id);
+  }
+  const std::vector<Color4> colors = copyAccessorBuffer<Color4>(model, id);
+  std::vector<Color3> result(colors.size());
+  std::ranges::transform(
+      colors, result.begin(), [](const Color4& color) { return color.template head<3>(); });
+  return result;
+}
+
+// The vertex colors of `primitive`, from colors with or without alpha of any component type that
+// the glTF format allows: normalized unsigned bytes and shorts, and floats. Unsigned bytes are
+// read as they are stored.
+std::vector<Vector3b> loadColors(
+    const fx::gltf::Document& model,
+    const fx::gltf::Primitive& primitive) {
+  const auto attribute = primitive.attributes.find("COLOR_0");
+  if (attribute == primitive.attributes.end()) {
+    return {};
+  }
+  const auto id = static_cast<int32_t>(attribute->second);
+  MT_THROW_IF(
+      attribute->second >= model.accessors.size(),
+      "Accessor {} of the vertex colors does not exist; the file has {} accessors",
+      attribute->second,
+      model.accessors.size());
+  const auto componentType = model.accessors.at(id).componentType;
+  if (componentType == fx::gltf::Accessor::ComponentType::UnsignedByte) {
+    return loadColorsWithoutAlpha<Vector3b, Vector4b>(model, id);
+  }
+  // Normalized unsigned shorts come in [0, 1], as floats do.
+  const std::vector<Vector3f> colors = loadColorsWithoutAlpha<Vector3f, Vector4f>(model, id);
+  std::vector<Vector3b> result(colors.size());
+  std::ranges::transform(colors, result.begin(), [](const Vector3f& color) {
+    return Vector3b(
+        (255.0f * color.cwiseMax(0.0f).cwiseMin(1.0f)).array().round().cast<uint8_t>().matrix());
+  });
+  return result;
 }
 
 std::vector<Vector3f> loadPositions(
@@ -171,7 +229,7 @@ MeshBuffers loadMeshBuffers(
       buffers.positions.size());
   MT_LOGT_IF(buffers.normals.empty(), "no vertex normal found");
 
-  buffers.colors = loadOptionalAttribute<Vector3b>(model, primitive, "COLOR_0");
+  buffers.colors = loadColors(model, primitive);
   MT_CHECK(
       buffers.colors.empty() || buffers.colors.size() == buffers.positions.size(),
       "col: {}, pos: {}",
@@ -222,8 +280,14 @@ void appendMeshBuffers(Mesh& mesh, const MeshBuffers& buffers, const size_t vert
 
 size_t
 addMesh(const fx::gltf::Document& model, const fx::gltf::Primitive& primitive, Mesh_u& mesh) {
-  if (primitive.mode != fx::gltf::Primitive::Mode::Triangles) {
-    MT_LOGW("Mesh not loaded because it's not a triangle mesh");
+  if (primitive.mode != fx::gltf::Primitive::Mode::Triangles &&
+      primitive.mode != fx::gltf::Primitive::Mode::TriangleStrip &&
+      primitive.mode != fx::gltf::Primitive::Mode::TriangleFan) {
+    MT_LOGW("Mesh not loaded because it has points or lines instead of triangles");
+    return 0;
+  }
+  if (primitive.attributes.count("POSITION") == 0) {
+    MT_LOGW("Mesh not loaded because it has no vertex positions");
     return 0;
   }
 
@@ -243,7 +307,7 @@ size_t addBlendShapes(
     const fx::gltf::Document& model,
     const fx::gltf::Primitive& primitive,
     BlendShape_u& blendShape) {
-  if (primitive.targets.empty()) {
+  if (primitive.targets.empty() || primitive.attributes.count("POSITION") == 0) {
     return 0;
   }
 
@@ -362,29 +426,24 @@ size_t addBlendShapes(
 std::vector<Vector4f> loadWeightsFromAccessor(
     const fx::gltf::Document& model,
     int32_t accessorIdx) {
-  std::vector<Vector4f> weightsData = copyAlignedAccessorBuffer<Vector4f>(model, accessorIdx);
-  if (weightsData.empty()) {
-    // Try fallback with normalized unsigned short weights (per glTF 2.0 spec, WEIGHTS_n can be
-    // FLOAT, UNSIGNED_BYTE normalized, or UNSIGNED_SHORT normalized).
-    auto weightsShort = copyAccessorBuffer<Vector4s>(model, accessorIdx);
-    if (!weightsShort.empty()) {
-      weightsData.reserve(weightsShort.size());
-      for (const auto& value : weightsShort) {
-        weightsData.emplace_back(value.cast<float>() / 65535.0f);
-      }
-    }
+  // The glTF format allows float, normalized unsigned byte and normalized unsigned short weights.
+  // Unsigned byte and short weights are read as normalized also when the file does not mark them
+  // so, as momentum always read them.
+  std::vector<Vector4f> weights = copyAlignedAccessorBuffer<Vector4f>(model, accessorIdx);
+  if (weights.empty()) {
+    return weights;
   }
-  if (weightsData.empty()) {
-    // Try fallback with normalized unsigned byte weights.
-    auto weightsByte = copyAccessorBuffer<Vector4b>(model, accessorIdx);
-    if (!weightsByte.empty()) {
-      weightsData.reserve(weightsByte.size());
-      for (const auto& value : weightsByte) {
-        weightsData.emplace_back(value.cast<float>() / 255.0f);
-      }
-    }
+  const auto& accessor = model.accessors.at(accessorIdx);
+  if (accessor.normalized ||
+      (accessor.componentType != fx::gltf::Accessor::ComponentType::UnsignedByte &&
+       accessor.componentType != fx::gltf::Accessor::ComponentType::UnsignedShort)) {
+    return weights;
   }
-  return weightsData;
+  for (auto& weight : weights) {
+    weight = weight.unaryExpr(
+        [&](float value) { return detail::normalizedComponent(value, accessor.componentType); });
+  }
+  return weights;
 }
 
 void addSkinWeights(
@@ -407,13 +466,6 @@ void addSkinWeights(
     std::vector<Vector4s> jointIndices;
     if (jointAttribute != primitive.attributes.end()) {
       jointIndices = copyAccessorBuffer<Vector4s>(model, jointAttribute->second);
-      if (jointIndices.empty()) {
-        // Try fallback with short indices.
-        auto jointIndicesShort = copyAccessorBuffer<Vector4b>(model, jointAttribute->second);
-        for (const auto& value : jointIndicesShort) {
-          jointIndices.emplace_back(value.cast<uint16_t>());
-        }
-      }
     }
 
     // load skinning weight buffer
@@ -519,6 +571,9 @@ std::tuple<Mesh_u, SkinWeights_u, BlendShape_u> loadSkinnedMesh(
             skinWeights->index.rows());
       }
     }
+    // The glTF format allows a zero weight before a nonzero one, but the skinning code stops at the
+    // first zero weight of a vertex. Sorted once here rather than per primitive.
+    skinWeights->sortByWeight();
   } else if (!unskinnedNodes.empty()) {
     for (auto nodeId : unskinnedNodes) {
       // NOLINTBEGIN(facebook-hte-ParameterUncheckedArrayBounds)
@@ -535,6 +590,100 @@ std::tuple<Mesh_u, SkinWeights_u, BlendShape_u> loadSkinnedMesh(
     return {};
   }
   return {std::move(resultMesh), std::move(skinWeights), std::move(blendShape)};
+}
+
+namespace {
+
+// Throws where the mesh reader would stop the process on `primitive` (its MT_CHECKs), so that an
+// object with such a mesh is skipped with a warning (see buildObjectCharacter()): attributes and
+// morph targets whose element counts differ from the positions, and triangles whose vertex count is
+// not a multiple of 3. These checks are stricter than the reader's, which skips attributes it
+// cannot read.
+void checkObjectPrimitive(const fx::gltf::Document& model, const fx::gltf::Primitive& primitive) {
+  const auto countOf = [&](uint32_t id) {
+    MT_THROW_IF(
+        id >= model.accessors.size(),
+        "Accessor {} does not exist; the file has {} accessors",
+        id,
+        model.accessors.size());
+    return model.accessors[id].count;
+  };
+  const auto position = primitive.attributes.find("POSITION");
+  if (position == primitive.attributes.end()) {
+    return;
+  }
+  const uint32_t numPositions = countOf(position->second);
+  for (const char* name : {"NORMAL", "COLOR_0", "TEXCOORD_0"}) {
+    const auto attribute = primitive.attributes.find(name);
+    if (attribute == primitive.attributes.end()) {
+      continue;
+    }
+    const uint32_t count = countOf(attribute->second);
+    MT_THROW_IF(
+        count != numPositions,
+        "The {} attribute of a glTF mesh has {} elements for {} positions",
+        name,
+        count,
+        numPositions);
+  }
+  if (primitive.mode == fx::gltf::Primitive::Mode::Triangles) {
+    const uint32_t numVertices =
+        primitive.indices >= 0 ? countOf(static_cast<uint32_t>(primitive.indices)) : numPositions;
+    MT_THROW_IF(
+        numVertices % 3 != 0,
+        "A glTF triangle mesh has {} vertices, which is not a multiple of 3",
+        numVertices);
+  }
+  if (primitive.targets.empty()) {
+    return;
+  }
+  const size_t numBasePositions = copyAccessorBuffer<Vector3f>(model, position->second).size();
+  for (const auto& target : primitive.targets) {
+    const auto targetPosition = target.find("POSITION");
+    if (targetPosition == target.end()) {
+      continue;
+    }
+    countOf(targetPosition->second);
+    const size_t count = copyAccessorBuffer<Vector3f>(model, targetPosition->second).size();
+    MT_THROW_IF(
+        count != numBasePositions,
+        "A morph target of a glTF mesh has {} positions for {}",
+        count,
+        numBasePositions);
+  }
+}
+
+} // namespace
+
+std::tuple<Mesh_u, SkinWeights_u, BlendShape_u> loadRigidMeshes(
+    const fx::gltf::Document& model,
+    std::span<const size_t> meshNodes,
+    std::span<const size_t> nodeToObjectMap) {
+  auto mesh = std::make_unique<Mesh>();
+  auto skinWeights = std::make_unique<SkinWeights>();
+  BlendShape_u blendShape;
+  for (const size_t nodeId : meshNodes) {
+    const auto& node = model.nodes.at(nodeId);
+    MT_THROW_IF(
+        nodeId >= nodeToObjectMap.size(),
+        "glTF node {} is not in the node map of {} nodes",
+        nodeId,
+        nodeToObjectMap.size());
+    const auto jointId = static_cast<uint32_t>(nodeToObjectMap[nodeId]);
+    for (const auto& primitive : model.meshes.at(node.mesh).primitives) {
+      checkObjectPrimitive(model, primitive);
+      const auto numVertices = static_cast<Eigen::Index>(addMesh(model, primitive, mesh));
+      const Eigen::Index start = skinWeights->index.rows();
+      skinWeights->index.conservativeResize(start + numVertices, Eigen::NoChange);
+      skinWeights->weight.conservativeResize(start + numVertices, Eigen::NoChange);
+      skinWeights->index.bottomRows(numVertices).setZero();
+      skinWeights->weight.bottomRows(numVertices).setZero();
+      skinWeights->index.bottomRows(numVertices).col(0).setConstant(jointId);
+      skinWeights->weight.bottomRows(numVertices).col(0).setOnes();
+      addBlendShapes(model, primitive, blendShape);
+    }
+  }
+  return {std::move(mesh), std::move(skinWeights), std::move(blendShape)};
 }
 
 SkinWeights_u bindMeshToJoint(const Mesh_u& mesh, size_t jointId) {

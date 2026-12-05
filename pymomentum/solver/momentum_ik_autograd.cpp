@@ -32,10 +32,6 @@
 #include "pymomentum/tensor_utility/autograd_utility.h"
 #include "pymomentum/tensor_utility/tensor_utility.h"
 
-#ifndef PYMOMENTUM_LIMITED_TORCH_API
-#include <torch/csrc/jit/python/python_ivalue.h>
-#endif
-
 // Details on how PyTorch works for building a custom differentiable module:
 //
 // For official introduction, see:
@@ -469,23 +465,16 @@ variable_list IKProblemAutogradFunction<T, IKFunction>::forward(
     }
   }
 
-  // Save non-Tensor data for gradient computation in backward():
-  // First cast pointer to momentum's class to py::object, then
-  // use ConcretePyObjectHolder::create() to cast it to
-  // c0::intrusive_ptr<PyObject>, which is then assigned to c10::IValue.
-  //
-  // Note: according to https://github.com/pytorch/pytorch/pull/30136
-  // letting a PyObject to be held by IValue seems not a part of public
-  // API and should not be used by user.
+  // Save non-Tensor data for gradient computation in backward().
 
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
-  ctx->saved_data["characters"] = c10::ivalue::ConcretePyObjectHolder::create(characters_in);
+  ctx->saved_data["characters"] = pyObjectToIValue(characters_in);
 
   if (posePrior_model) {
-    ctx->saved_data["posePrior"] = c10::ivalue::ConcretePyObjectHolder::create(posePrior_model);
+    ctx->saved_data["posePrior"] = pyObjectToIValue(posePrior_model);
   }
 #else
-  // When LIMITED_TORCH_API is defined, ConcretePyObjectHolder is not available.
+  // When LIMITED_TORCH_API is defined, non-Tensor data is not saved.
   // Note: backward pass will fail in this build configuration.
   (void)characters_in;
   (void)posePrior_model;
@@ -562,7 +551,7 @@ variable_list IKProblemAutogradFunction<T, IKFunction>::backward(
   const momentum::Mppca* mppca = nullptr;
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
   if (ctx->saved_data.find("posePrior") != ctx->saved_data.end()) {
-    mppca = py::cast<const momentum::Mppca*>(ctx->saved_data["posePrior"].toPyObject());
+    mppca = py::cast<const momentum::Mppca*>(iValueToPyObject(ctx->saved_data["posePrior"]));
   }
 #endif
 
@@ -662,10 +651,10 @@ variable_list IKProblemAutogradFunction<T, IKFunction>::backward(
 
   // Restore variables:
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
-  const auto characters =
-      toCharacterList(ctx->saved_data["characters"].toPyObject(), nBatch, "solveBodyIKProblem()");
+  const auto characters = toCharacterList(
+      iValueToPyObject(ctx->saved_data["characters"]), nBatch, "solveBodyIKProblem()");
 #else
-  // When LIMITED_TORCH_API is defined, toPyObject() is not available.
+  // When LIMITED_TORCH_API is defined, non-Tensor data is not saved.
   MT_THROW("Backward pass is not supported when PYMOMENTUM_LIMITED_TORCH_API is defined");
   const std::vector<const momentum::Character*> characters;
 #endif

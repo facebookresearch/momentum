@@ -168,11 +168,16 @@ PoseConstraints poseConstraintsFromJson(const Character& character, const nlohma
 
 void parameterTransformToJson(const Character& character, nlohmann::json& j) {
   j["parameters"] = character.parameterTransform.name;
+  // parameterTransformFromJson() needs "joints", also when no parameter drives a joint.
+  j["joints"] = nlohmann::json::object();
 
+  // A transform with fewer rows than the joint parameters, such as a default-constructed one, has
+  // no entry for the other joints.
+  const auto numRows = static_cast<size_t>(character.parameterTransform.transform.outerSize());
   for (size_t jt = 0; jt < character.skeleton.joints.size(); jt++) {
     const auto& jointName = character.skeleton.joints[jt].name;
     const size_t paramIndex = jt * kParametersPerJoint;
-    for (size_t d = 0; d < kParametersPerJoint; d++) {
+    for (size_t d = 0; d < kParametersPerJoint && paramIndex + d < numRows; d++) {
       for (auto index = character.parameterTransform.transform.outerIndexPtr()[paramIndex + d];
            index < character.parameterTransform.transform.outerIndexPtr()[paramIndex + d + 1];
            ++index) {
@@ -199,6 +204,49 @@ void parameterTransformToJson(const Character& character, nlohmann::json& j) {
   }
   j["blendShapeParameters"] = bs;
   j["faceExpressionParameters"] = fe;
+}
+
+void rigToJson(const Character& character, nlohmann::json& j) {
+  j = nlohmann::json::object();
+  parameterTransformToJson(character, j["transform"]);
+  parameterLimitsToJson(character, j["parameterLimits"]);
+  parameterSetsToJson(character, j["parameterSet"]);
+  poseConstraintsToJson(character, j["poseConstraints"]);
+}
+
+void rigFromJson(const nlohmann::json& j, Character& character) {
+  if (j.contains("transform")) {
+    character.parameterTransform = parameterTransformFromJson(character, j.at("transform"));
+  } else {
+    character.parameterTransform =
+        ParameterTransform::empty(character.skeleton.joints.size() * kParametersPerJoint);
+  }
+  if (j.contains("parameterSet")) {
+    character.parameterTransform.parameterSets =
+        parameterSetsFromJson(character, j.at("parameterSet"));
+  }
+  if (j.contains("poseConstraints")) {
+    character.parameterTransform.poseConstraints =
+        poseConstraintsFromJson(character, j.at("poseConstraints"));
+  }
+  if (j.contains("parameterLimits")) {
+    character.parameterLimits = parameterLimitsFromJson(character, j.at("parameterLimits"));
+  }
+}
+
+std::string rigToJsonString(const Character& character) {
+  nlohmann::json j;
+  rigToJson(character, j);
+  return j.dump();
+}
+
+void rigFromJsonString(const std::string& text, Character& character) {
+  const nlohmann::json j = nlohmann::json::parse(text);
+  // rigToJsonString() writes an object with the parameter transform; other JSON is not a rig.
+  MT_THROW_IF(
+      !j.is_object() || !j.contains("transform"),
+      "The JSON text is not a rig, which is an object with a 'transform' field");
+  rigFromJson(j, character);
 }
 
 ParameterTransform parameterTransformFromJson(const Character& character, const nlohmann::json& j) {
@@ -673,12 +721,20 @@ ParameterLimits parameterLimitsFromJson(const Character& character, const nlohma
   return result;
 }
 
-void warnIfMetadataIsNotJson(const std::string& metadata, std::string_view format) {
+bool isEmptyMetadata(std::string_view metadata) {
+  return metadata.empty() || metadata == "{}";
+}
+
+std::string metadataFromFile(std::string metadata, std::string_view format) {
+  if (isEmptyMetadata(metadata)) {
+    return {};
+  }
   try {
     (void)nlohmann::json::parse(metadata);
   } catch (const nlohmann::json::parse_error& e) {
     MT_LOGW("{} character metadata is not valid JSON: {}", format, e.what());
   }
+  return metadata;
 }
 
 } // namespace momentum
