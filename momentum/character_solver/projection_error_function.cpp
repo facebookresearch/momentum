@@ -218,7 +218,7 @@ double ProjectionErrorFunctionT<T>::getJacobian(
     }
   }
 
-  usedRows = static_cast<int>(jacobian.rows());
+  usedRows = static_cast<int>(2 * constraints_.size());
 
   return error;
 }

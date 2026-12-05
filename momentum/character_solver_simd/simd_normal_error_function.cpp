@@ -398,7 +398,7 @@ double SimdNormalErrorFunction::getJacobian(
   double error =
       kPlaneWeight * weight_ * std::accumulate(jointErrors.begin(), jointErrors.end(), 0.0);
 
-  usedRows = gsl::narrow_cast<int>(jacobian.rows());
+  usedRows = gsl::narrow_cast<int>(jacobianSize_);
 
   // sum the SIMD error register for final result
   return static_cast<float>(error);
@@ -406,6 +406,7 @@ double SimdNormalErrorFunction::getJacobian(
 
 size_t SimdNormalErrorFunction::getJacobianSize() const {
   if (constraints_ == nullptr) {
+    jacobianSize_ = 0;
     return 0;
   }
 
@@ -417,6 +418,7 @@ size_t SimdNormalErrorFunction::getJacobianSize() const {
     const auto numPackets = (count + kSimdPacketSize - 1) / kSimdPacketSize;
     num += numPackets * kSimdPacketSize;
   }
+  jacobianSize_ = num;
   return num;
 }
 

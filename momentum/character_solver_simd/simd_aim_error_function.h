@@ -125,6 +125,9 @@ class SimdAimDistErrorFunction : public SkeletonErrorFunction {
   static constexpr float kAimWeight = 1e-1f;
 
   mutable std::vector<size_t> jacobianOffset_;
+  /// Total rows of the layout in `jacobianOffset_`, including SIMD padding; set with it by
+  /// getJacobianSize().
+  mutable size_t jacobianSize_ = 0;
 
   const SimdAimConstraints* constraints_;
 

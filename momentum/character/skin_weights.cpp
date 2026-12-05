@@ -30,6 +30,24 @@ void SkinWeights::set(
   }
 }
 
+void SkinWeights::sortByWeight() {
+  MT_CHECK(index.rows() == weight.rows(), "{} is not {}", index.rows(), weight.rows());
+  for (Eigen::Index v = 0; v < weight.rows(); ++v) {
+    // Insertion sort, which is stable and fast for the few slots of a vertex.
+    for (Eigen::Index j = 1; j < weight.cols(); ++j) {
+      const float w = weight(v, j);
+      const uint32_t idx = index(v, j);
+      Eigen::Index k = j;
+      for (; k > 0 && weight(v, k - 1) < w; --k) {
+        weight(v, k) = weight(v, k - 1);
+        index(v, k) = index(v, k - 1);
+      }
+      weight(v, k) = w;
+      index(v, k) = idx;
+    }
+  }
+}
+
 bool SkinWeights::operator==(const SkinWeights& skinWeights) const {
   return index.isApprox(skinWeights.index) && weight.isApprox(skinWeights.weight);
 }

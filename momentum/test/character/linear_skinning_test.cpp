@@ -6,9 +6,11 @@
  */
 
 #include "momentum/character/linear_skinning.h"
+#include "momentum/character/parameter_transform.h"
 #include "momentum/character/skeleton_state.h"
 #include "momentum/character/skin_weights.h"
 #include "momentum/math/mesh.h"
+#include "momentum/math/random.h"
 #include "momentum/test/character/character_helpers.h"
 #include "momentum/test/helpers/expect_throw.h"
 
@@ -629,6 +631,47 @@ TEST_F(LinearSkinningTest, ZeroWeights) {
   EXPECT_NEAR(result[2].x(), 1.75f, 1e-2f);
   EXPECT_NEAR(result[2].y(), 0.5f, 1e-2f);
   EXPECT_NEAR(result[2].z(), 2.5f, 1e-2f);
+}
+
+// Skins a posed mesh and compares against transforming each vertex by every influencing joint
+// separately, then checks that skinning a mesh in place gives the same result.
+TEST(LinearSkinningPosedTest, MatchesPerInfluenceSkinningAndAllowsInPlace) {
+  const Character character = createTestCharacter(5);
+  const SkinWeights& skin = *character.skinWeights;
+  Mesh restMesh = *character.mesh;
+  restMesh.updateNormals();
+
+  Random<> rng{12345};
+  const ModelParameters params =
+      rng.uniform<VectorXf>(character.parameterTransform.numAllModelParameters(), -0.5f, 0.5f);
+  const SkeletonState state(character.parameterTransform.apply(params), character.skeleton);
+
+  Mesh expected = restMesh;
+  for (size_t i = 0; i < restMesh.vertices.size(); ++i) {
+    Vector3f position = Vector3f::Zero();
+    Vector3f normal = Vector3f::Zero();
+    for (size_t j = 0; j < kMaxSkinJoints && skin.weight(i, j) != 0.0f; ++j) {
+      const auto joint = skin.index(i, j);
+      const Affine3f transform =
+          state.jointState[joint].transform.toAffine3() * character.inverseBindPose[joint];
+      position += skin.weight(i, j) * (transform * restMesh.vertices[i]);
+      normal += skin.weight(i, j) * (transform.linear() * restMesh.normals[i]);
+    }
+    expected.vertices[i] = position;
+    expected.normals[i] = normal.normalized();
+  }
+
+  Mesh skinned = restMesh;
+  applySSD(character.inverseBindPose, skin, restMesh, state, skinned);
+  Mesh inPlace = restMesh;
+  applySSD(character.inverseBindPose, skin, inPlace, state, inPlace);
+
+  for (size_t i = 0; i < restMesh.vertices.size(); ++i) {
+    EXPECT_LE((skinned.vertices[i] - expected.vertices[i]).norm(), 1e-4f) << "vertex " << i;
+    EXPECT_LE((skinned.normals[i] - expected.normals[i]).norm(), 1e-5f) << "normal " << i;
+  }
+  EXPECT_EQ(inPlace.vertices, skinned.vertices);
+  EXPECT_EQ(inPlace.normals, skinned.normals);
 }
 
 } // namespace momentum

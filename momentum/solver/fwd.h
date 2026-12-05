@@ -45,6 +45,15 @@ using SparseGaussNewtonSolverOptions_const_u =
 using SparseGaussNewtonSolverOptions_const_w =
     ::std::weak_ptr<const SparseGaussNewtonSolverOptions>;
 
+struct GaussNewtonSolverQROptions;
+
+using GaussNewtonSolverQROptions_p = ::std::shared_ptr<GaussNewtonSolverQROptions>;
+using GaussNewtonSolverQROptions_u = ::std::unique_ptr<GaussNewtonSolverQROptions>;
+using GaussNewtonSolverQROptions_w = ::std::weak_ptr<GaussNewtonSolverQROptions>;
+using GaussNewtonSolverQROptions_const_p = ::std::shared_ptr<const GaussNewtonSolverQROptions>;
+using GaussNewtonSolverQROptions_const_u = ::std::unique_ptr<const GaussNewtonSolverQROptions>;
+using GaussNewtonSolverQROptions_const_w = ::std::weak_ptr<const GaussNewtonSolverQROptions>;
+
 template <typename T>
 class SolverT;
 using Solver = SolverT<float>;
@@ -141,6 +150,25 @@ using GradientDescentSolverd_const_u = ::std::unique_ptr<const GradientDescentSo
 using GradientDescentSolverd_const_w = ::std::weak_ptr<const GradientDescentSolverd>;
 
 template <typename T>
+class JtJAccumulatorT;
+using JtJAccumulator = JtJAccumulatorT<float>;
+using JtJAccumulatord = JtJAccumulatorT<double>;
+
+using JtJAccumulator_p = ::std::shared_ptr<JtJAccumulator>;
+using JtJAccumulator_u = ::std::unique_ptr<JtJAccumulator>;
+using JtJAccumulator_w = ::std::weak_ptr<JtJAccumulator>;
+using JtJAccumulator_const_p = ::std::shared_ptr<const JtJAccumulator>;
+using JtJAccumulator_const_u = ::std::unique_ptr<const JtJAccumulator>;
+using JtJAccumulator_const_w = ::std::weak_ptr<const JtJAccumulator>;
+
+using JtJAccumulatord_p = ::std::shared_ptr<JtJAccumulatord>;
+using JtJAccumulatord_u = ::std::unique_ptr<JtJAccumulatord>;
+using JtJAccumulatord_w = ::std::weak_ptr<JtJAccumulatord>;
+using JtJAccumulatord_const_p = ::std::shared_ptr<const JtJAccumulatord>;
+using JtJAccumulatord_const_u = ::std::unique_ptr<const JtJAccumulatord>;
+using JtJAccumulatord_const_w = ::std::weak_ptr<const JtJAccumulatord>;
+
+template <typename T>
 class SubsetGaussNewtonSolverT;
 using SubsetGaussNewtonSolver = SubsetGaussNewtonSolverT<float>;
 using SubsetGaussNewtonSolverd = SubsetGaussNewtonSolverT<double>;
@@ -158,5 +186,43 @@ using SubsetGaussNewtonSolverd_w = ::std::weak_ptr<SubsetGaussNewtonSolverd>;
 using SubsetGaussNewtonSolverd_const_p = ::std::shared_ptr<const SubsetGaussNewtonSolverd>;
 using SubsetGaussNewtonSolverd_const_u = ::std::unique_ptr<const SubsetGaussNewtonSolverd>;
 using SubsetGaussNewtonSolverd_const_w = ::std::weak_ptr<const SubsetGaussNewtonSolverd>;
+
+template <typename T>
+class GaussNewtonSolverQRT;
+using GaussNewtonSolverQR = GaussNewtonSolverQRT<float>;
+using GaussNewtonSolverQRd = GaussNewtonSolverQRT<double>;
+
+using GaussNewtonSolverQR_p = ::std::shared_ptr<GaussNewtonSolverQR>;
+using GaussNewtonSolverQR_u = ::std::unique_ptr<GaussNewtonSolverQR>;
+using GaussNewtonSolverQR_w = ::std::weak_ptr<GaussNewtonSolverQR>;
+using GaussNewtonSolverQR_const_p = ::std::shared_ptr<const GaussNewtonSolverQR>;
+using GaussNewtonSolverQR_const_u = ::std::unique_ptr<const GaussNewtonSolverQR>;
+using GaussNewtonSolverQR_const_w = ::std::weak_ptr<const GaussNewtonSolverQR>;
+
+using GaussNewtonSolverQRd_p = ::std::shared_ptr<GaussNewtonSolverQRd>;
+using GaussNewtonSolverQRd_u = ::std::unique_ptr<GaussNewtonSolverQRd>;
+using GaussNewtonSolverQRd_w = ::std::weak_ptr<GaussNewtonSolverQRd>;
+using GaussNewtonSolverQRd_const_p = ::std::shared_ptr<const GaussNewtonSolverQRd>;
+using GaussNewtonSolverQRd_const_u = ::std::unique_ptr<const GaussNewtonSolverQRd>;
+using GaussNewtonSolverQRd_const_w = ::std::weak_ptr<const GaussNewtonSolverQRd>;
+
+template <typename T>
+class TrustRegionQRT;
+using TrustRegionQR = TrustRegionQRT<float>;
+using TrustRegionQRd = TrustRegionQRT<double>;
+
+using TrustRegionQR_p = ::std::shared_ptr<TrustRegionQR>;
+using TrustRegionQR_u = ::std::unique_ptr<TrustRegionQR>;
+using TrustRegionQR_w = ::std::weak_ptr<TrustRegionQR>;
+using TrustRegionQR_const_p = ::std::shared_ptr<const TrustRegionQR>;
+using TrustRegionQR_const_u = ::std::unique_ptr<const TrustRegionQR>;
+using TrustRegionQR_const_w = ::std::weak_ptr<const TrustRegionQR>;
+
+using TrustRegionQRd_p = ::std::shared_ptr<TrustRegionQRd>;
+using TrustRegionQRd_u = ::std::unique_ptr<TrustRegionQRd>;
+using TrustRegionQRd_w = ::std::weak_ptr<TrustRegionQRd>;
+using TrustRegionQRd_const_p = ::std::shared_ptr<const TrustRegionQRd>;
+using TrustRegionQRd_const_u = ::std::unique_ptr<const TrustRegionQRd>;
+using TrustRegionQRd_const_w = ::std::weak_ptr<const TrustRegionQRd>;
 
 } // namespace momentum

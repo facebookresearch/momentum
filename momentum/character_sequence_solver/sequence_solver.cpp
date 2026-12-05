@@ -9,6 +9,7 @@
 
 #include "momentum/character/character.h"
 #include "momentum/character/mesh_state.h"
+#include "momentum/character/skeleton.h"
 #include "momentum/character/skeleton_state.h"
 #include "momentum/character_sequence_solver/sequence_error_function.h"
 #include "momentum/character_sequence_solver/sequence_solver_function.h"
@@ -22,6 +23,7 @@
 
 #include <dispenso/parallel_for.h>
 
+#include <algorithm>
 #include <mutex>
 
 namespace momentum {
@@ -42,6 +44,10 @@ std::string_view SequenceSolverT<T>::getName() const {
 template <typename T>
 void SequenceSolverT<T>::setOptions(const SolverOptions& options) {
   SequenceSolverBaseT<T>::setOptions(options);
+
+  if (const auto* derivedOptions = dynamic_cast<const SequenceSolverOptions*>(&options)) {
+    useSparseQR_ = derivedOptions->useSparseQR;
+  }
 }
 
 template <typename T>
@@ -176,6 +182,7 @@ typename SequenceSolverT<T>::JacobianResidual SequenceSolverT<T>::computeSequenc
 template <typename T>
 double SequenceSolverT<T>::processPerFrameErrors_serial(
     SequenceSolverFunctionT<T>* fn,
+    std::span<const Eigen::Index> perFrameOrder,
     OnlineBandedHouseholderQR<T>& qrSolver,
     ProgressBar* progress) {
   SkeletonStateT<T> skelState;
@@ -187,9 +194,9 @@ double SequenceSolverT<T>::processPerFrameErrors_serial(
 
     if (jacRes.usedRows > 0) {
       qrSolver.addMutating(
-          iFrame * fn->perFrameParameterIndices_.size(),
+          iFrame * perFrameOrder.size(),
           ColumnIndexedMatrix<Eigen::MatrixX<T>>(
-              jacRes.jacobian.topRows(jacRes.usedRows), fn->perFrameParameterIndices_),
+              jacRes.jacobian.topRows(jacRes.usedRows), perFrameOrder),
           ColumnIndexedMatrix<Eigen::MatrixX<T>>(
               jacRes.jacobian.topRows(jacRes.usedRows), fn->universalParameterIndices_),
           jacRes.residual.topRows(jacRes.usedRows));
@@ -228,6 +235,36 @@ class PriorityQueue {
  private:
   std::vector<T> queue;
 };
+
+// Sorts the frame parameters so that those that move the smallest part of the skeleton come first.
+// The cost of a parameter is the size of the largest subtree of the joints that it drives. To
+// remove the joints far from the root before their ancestors keeps the factor sparse.
+template <typename T>
+std::vector<Eigen::Index> computePerFrameOrder(const SequenceSolverFunctionT<T>& fn) {
+  const Skeleton& skeleton = fn.getCharacter().skeleton;
+  std::vector<size_t> subtreeSize(skeleton.joints.size(), 0);
+  for (size_t iJoint = 0; iJoint < skeleton.joints.size(); ++iJoint) {
+    for (size_t k = iJoint; k != kInvalidIndex; k = skeleton.joints[k].parent) {
+      ++subtreeSize[k];
+    }
+  }
+
+  const auto& transform = (*fn.getParameterTransform()).transform;
+  std::vector<size_t> cost(transform.cols(), 0);
+  for (Eigen::Index iJointParam = 0; iJointParam < transform.outerSize(); ++iJointParam) {
+    const size_t iJoint = static_cast<size_t>(iJointParam) / kParametersPerJoint;
+    for (typename SparseRowMatrix<T>::InnerIterator it(transform, iJointParam); it; ++it) {
+      cost[it.col()] = std::max(cost[it.col()], subtreeSize[iJoint]);
+    }
+  }
+
+  const auto& perFrameIndices = fn.getPerFrameParameterIndices();
+  std::vector<Eigen::Index> result(perFrameIndices.begin(), perFrameIndices.end());
+  std::stable_sort(result.begin(), result.end(), [&](Eigen::Index a, Eigen::Index b) {
+    return cost[a] < cost[b];
+  });
+  return result;
+}
 
 } // namespace
 
@@ -368,14 +405,16 @@ double SequenceSolverT<T>::processErrorFunctions_parallel(
 template <typename T>
 double SequenceSolverT<T>::processPerFrameErrors_parallel(
     SequenceSolverFunctionT<T>* fn,
+    std::span<const Eigen::Index> perFrameOrder,
     OnlineBandedHouseholderQR<T>& qrSolver,
     ProgressBar* progress) {
   return processErrorFunctions_parallel(
-      [](size_t iFrame,
-         SequenceSolverFunctionT<T>* fn,
-         OnlineBandedHouseholderQR<T>& qrSolver,
-         SkeletonStateT<T> skelState,
-         MeshStateT<T>& meshState) -> JacobianResidual {
+      [perFrameOrder](
+          size_t iFrame,
+          SequenceSolverFunctionT<T>* fn,
+          OnlineBandedHouseholderQR<T>& qrSolver,
+          SkeletonStateT<T> skelState,
+          MeshStateT<T>& meshState) -> JacobianResidual {
         // Construct the Jacobian/residual for a single frame and zero out the parts
         // of the Jacobian that only affect that frame; this is safe to do because
         // the non-shared parameters for each frame don't overlap.
@@ -383,9 +422,9 @@ double SequenceSolverT<T>::processPerFrameErrors_parallel(
 
         if (jacRes.usedRows > 0) {
           qrSolver.zeroBandedPart(
-              iFrame * fn->perFrameParameterIndices_.size(),
+              iFrame * perFrameOrder.size(),
               ColumnIndexedMatrix<Eigen::MatrixX<T>>(
-                  jacRes.jacobian.topRows(jacRes.usedRows), fn->perFrameParameterIndices_),
+                  jacRes.jacobian.topRows(jacRes.usedRows), perFrameOrder),
               ColumnIndexedMatrix<Eigen::MatrixX<T>>(
                   jacRes.jacobian.topRows(jacRes.usedRows), fn->universalParameterIndices_),
               jacRes.residual.topRows(jacRes.usedRows));
@@ -423,18 +462,27 @@ double SequenceSolverT<T>::processPerFrameErrors_parallel(
 template <typename T>
 double SequenceSolverT<T>::processSequenceErrors_serial(
     SequenceSolverFunctionT<T>* fn,
+    std::span<const Eigen::Index> perFrameOrder,
     OnlineBandedHouseholderQR<T>& qrSolver,
     ProgressBar* progress) {
   if (fn->numTotalSequenceErrorFunctions_ == 0) {
     return 0;
   }
 
-  const size_t bandwidth = qrSolver.bandwidth() / fn->perFrameParameterIndices_.size();
-  MT_CHECK(qrSolver.bandwidth() % fn->perFrameParameterIndices_.size() == 0);
+  const size_t nPerFrame = perFrameOrder.size();
+  const size_t bandwidth = qrSolver.bandwidth() / nPerFrame;
+  MT_CHECK(qrSolver.bandwidth() % nPerFrame == 0);
 
   // Our per-frame matrices our now (bandwidth) frames wide, so we need (bandwidth)
-  // copies of the perFrameParameterIndices_:
-  const auto sequenceColumnIndices = detail::buildSequenceColumnIndices(fn, bandwidth);
+  // copies of the per-frame columns:
+  const auto nFullParameters = fn->parameterTransform_.numAllModelParameters();
+  std::vector<Eigen::Index> sequenceColumnIndices;
+  sequenceColumnIndices.reserve(bandwidth * nPerFrame);
+  for (size_t iSubFrame = 0; iSubFrame < bandwidth; ++iSubFrame) {
+    for (const auto iParam : perFrameOrder) {
+      sequenceColumnIndices.push_back(iParam + iSubFrame * nFullParameters);
+    }
+  }
 
   std::vector<SkeletonStateT<T>> skelStates(bandwidth);
   std::vector<MeshStateT<T>> meshStates(bandwidth);
@@ -472,11 +520,10 @@ double SequenceSolverT<T>::processSequenceErrors_serial(
 
     if (jacRes.usedRows > 0) {
       qrSolver.addMutating(
-          iFrame * fn->perFrameParameterIndices_.size(),
+          iFrame * nPerFrame,
           ColumnIndexedMatrix<Eigen::MatrixX<T>>(
               jacRes.jacobian.topRows(jacRes.usedRows),
-              std::span(sequenceColumnIndices)
-                  .subspan(0, bandwidth_cur * fn->perFrameParameterIndices_.size())),
+              std::span(sequenceColumnIndices).subspan(0, bandwidth_cur * nPerFrame)),
           ColumnIndexedMatrix<Eigen::MatrixX<T>>(
               jacRes.jacobian.topRows(jacRes.usedRows), fn->universalParameterIndices_),
           jacRes.residual.topRows(jacRes.usedRows));
@@ -500,7 +547,8 @@ void SequenceSolverT<T>::doIteration() {
       fn->getNumFrames() * fn->perFrameParameterIndices_.size(),
       fn->universalParameterIndices_.size(),
       this->bandwidth_ * fn->perFrameParameterIndices_.size(),
-      std::sqrt(this->regularization_));
+      std::sqrt(this->regularization_),
+      useSparseQR_);
 
   fn->setFrameParametersFromJoinedParameterVector(this->parameters_);
 
@@ -511,24 +559,46 @@ void SequenceSolverT<T>::doIteration() {
         fn->numTotalPerFrameErrorFunctions_ + fn->numTotalSequenceErrorFunctions_);
   }
 
+  const std::vector<Eigen::Index> perFrameOrder = useSparseQR_
+      ? computePerFrameOrder(*fn)
+      : std::vector<Eigen::Index>(
+            fn->perFrameParameterIndices_.begin(), fn->perFrameParameterIndices_.end());
+
   this->error_ = 0;
   if (this->multithreaded_) {
-    this->error_ += processPerFrameErrors_parallel(fn, qrSolver, progress.get());
+    this->error_ += processPerFrameErrors_parallel(fn, perFrameOrder, qrSolver, progress.get());
 
     // Sequence errors still have to be be processed serially, at least for now.
-    this->error_ += processSequenceErrors_serial(fn, qrSolver, progress.get());
+    this->error_ += processSequenceErrors_serial(fn, perFrameOrder, qrSolver, progress.get());
   } else {
-    this->error_ += processPerFrameErrors_serial(fn, qrSolver, progress.get());
-    this->error_ += processSequenceErrors_serial(fn, qrSolver, progress.get());
+    this->error_ += processPerFrameErrors_serial(fn, perFrameOrder, qrSolver, progress.get());
+    this->error_ += processSequenceErrors_serial(fn, perFrameOrder, qrSolver, progress.get());
   }
 
-  // Now, extract the delta:
-  const Eigen::VectorX<T> searchDir = qrSolver.x_dense();
+  // Get the delta. Map the frame parameters from the factor order back to the order of the joined
+  // parameter vector.
+  const Eigen::VectorX<T> factorizationDelta = qrSolver.x_dense();
+  const double innerProd =
+      this->doLineSearch_ ? -qrSolver.At_times_b().dot(factorizationDelta) : 0.0;
+  Eigen::VectorX<T> searchDir = factorizationDelta;
+  {
+    const auto& perFrameIndices = fn->perFrameParameterIndices_;
+    std::vector<Eigen::Index> joinedPosition(fn->parameterTransform_.numAllModelParameters(), -1);
+    for (size_t k = 0; k < perFrameIndices.size(); ++k) {
+      joinedPosition[perFrameIndices[k]] = static_cast<Eigen::Index>(k);
+    }
+    const auto nPerFrame = static_cast<Eigen::Index>(perFrameOrder.size());
+    for (size_t iFrame = 0; iFrame < fn->getNumFrames(); ++iFrame) {
+      const Eigen::Index frameOffset = static_cast<Eigen::Index>(iFrame) * nPerFrame;
+      for (Eigen::Index q = 0; q < nPerFrame; ++q) {
+        searchDir(frameOffset + joinedPosition[perFrameOrder[q]]) =
+            factorizationDelta(frameOffset + q);
+      }
+    }
+  }
 
   const double error_orig = this->error_;
   if (this->doLineSearch_) {
-    const double innerProd = -qrSolver.At_times_b().dot(searchDir);
-
     // Line search:
     const float c_1 = 1e-4f;
     const float tau = 0.5f;

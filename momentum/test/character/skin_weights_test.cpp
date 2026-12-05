@@ -256,3 +256,21 @@ TEST_F(SkinWeightsTest, SetWithNonNormalizedWeights) {
     EXPECT_FLOAT_EQ(skinWeights.weight(0, j), nonNormalizedWeights[0][j]);
   }
 }
+
+// Sorting moves each joint index with its weight, puts the zero weights last, and keeps the slot
+// order of equal weights.
+TEST(SkinWeightsSortTest, SortByWeight) {
+  SkinWeights skinWeights;
+  skinWeights.set(
+      {{1, 2, 3, 4}, {5, 6, 7}, {8}, {}},
+      {{0.2f, 0.0f, 0.5f, 0.3f}, {0.25f, 0.5f, 0.25f}, {1.0f}, {}});
+
+  SkinWeights expected;
+  expected.set(
+      {{3, 4, 1, 2}, {6, 5, 7}, {8}, {}},
+      {{0.5f, 0.3f, 0.2f, 0.0f}, {0.5f, 0.25f, 0.25f}, {1.0f}, {}});
+
+  skinWeights.sortByWeight();
+  EXPECT_EQ(skinWeights.index, expected.index);
+  EXPECT_EQ(skinWeights.weight, expected.weight);
+}

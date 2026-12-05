@@ -386,7 +386,7 @@ double SimdDistanceErrorFunction::getJacobian(
       },
       dispensoOptions);
 
-  usedRows = gsl::narrow_cast<int>(jacobian.rows());
+  usedRows = gsl::narrow_cast<int>(jacobianSize_);
 
   const double error =
       kDistanceWeight * weight_ * std::accumulate(jointErrors.begin(), jointErrors.end(), 0.0);
@@ -395,6 +395,7 @@ double SimdDistanceErrorFunction::getJacobian(
 
 size_t SimdDistanceErrorFunction::getJacobianSize() const {
   if (constraints_ == nullptr) {
+    jacobianSize_ = 0;
     return 0;
   }
 
@@ -406,6 +407,7 @@ size_t SimdDistanceErrorFunction::getJacobianSize() const {
     const auto numPackets = (count + kSimdPacketSize - 1) / kSimdPacketSize;
     num += numPackets * kSimdPacketSize;
   }
+  jacobianSize_ = num;
   return num;
 }
 

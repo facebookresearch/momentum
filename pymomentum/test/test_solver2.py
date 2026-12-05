@@ -202,6 +202,44 @@ class TestSolver(unittest.TestCase):
         pos_error.clear_constraints()
         self.assertTrue(len(pos_error.constraints) == 0)
 
+    def test_trust_region_qr(self) -> None:
+        """TrustRegionQR solves an IK problem to the target pose."""
+
+        character = pym_test_utils.create_test_character(num_joints=4)
+        n_joints = character.skeleton.size
+        n_params = character.parameter_transform.size
+
+        np.random.seed(42)
+        model_params_init = np.zeros(n_params, dtype=np.float32)
+        model_params_target = (0.5 * np.random.rand(n_params)).astype(np.float32)
+        skel_state_target = pym_geometry.model_parameters_to_skeleton_state(
+            character, model_params_target
+        )
+
+        pos_error = pym_solver2.PositionErrorFunction(character)
+        pos_error.add_constraints(
+            parent=np.arange(n_joints), target=skel_state_target[:, :3]
+        )
+        solver_function = pym_solver2.SkeletonSolverFunction(character, [pos_error])
+
+        solver_options = pym_solver2.TrustRegionQROptions()
+        solver_options.max_iterations = 200
+        solver_options.trust_region_radius = 0.5
+        self.assertIn("trust_region_radius=0.5", repr(solver_options))
+
+        solver = pym_solver2.TrustRegionQR(solver_function, solver_options)
+        model_params_final = solver.solve(model_params_init)
+        skel_state_final = pym_geometry.model_parameters_to_skeleton_state(
+            character, model_params_final
+        )
+
+        self.assertTrue(
+            np.allclose(
+                skel_state_final[:, :3], skel_state_target[:, :3], rtol=1e-4, atol=1e-4
+            )
+        )
+        self.assertLess(solver.per_iteration_errors[-1], solver.per_iteration_errors[0])
+
     def test_incorrect_params(self) -> None:
         """Test solve_ik() with incorrect parameter transform."""
 

@@ -13,6 +13,7 @@
 #include <momentum/character_sequence_solver/fwd.h>
 #include <momentum/character_solver/fwd.h>
 #include <momentum/math/online_householder_qr.h>
+#include <momentum/math/scratch_matrix.h>
 #include <momentum/solver/solver_function.h>
 
 #include <atomic>
@@ -55,7 +56,6 @@ class SequenceSolverFunctionT : public SolverFunctionT<T> {
       Eigen::Ref<Eigen::MatrixX<T>> jacobianBlock,
       Eigen::Ref<Eigen::VectorX<T>> residualBlock,
       size_t& actualRows) override;
-  void finalizeJacobianComputation() override;
 
   void updateParameters(Eigen::VectorX<T>& parameters, const Eigen::VectorX<T>& gradient) final;
   void setEnabledParameters(const ParameterSet& parameterSet) final;
@@ -175,8 +175,8 @@ class SequenceSolverFunctionT : public SolverFunctionT<T> {
   std::vector<std::vector<std::shared_ptr<SkeletonErrorFunctionT<T>>>> perFrameErrorFunctions_;
   std::vector<std::vector<std::shared_ptr<SequenceErrorFunctionT<T>>>> sequenceErrorFunctions_;
 
-  /// Pre-allocated temporary storage for block-wise Jacobian computation
-  ResizeableMatrix<T> tempJac_;
+  /// Reusable storage for one error function's Jacobian, kept zero between uses
+  ScratchMatrix<T> tempJac_;
 
   std::atomic<size_t> numTotalPerFrameErrorFunctions_ = 0;
   std::atomic<size_t> numTotalSequenceErrorFunctions_ = 0;

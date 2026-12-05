@@ -11,6 +11,7 @@
 #include "momentum/common/exception.h"
 #include "momentum/common/log.h"
 #include "momentum/math/fmt_eigen.h"
+#include "momentum/math/scratch_matrix.h"
 
 #include <gtest/gtest.h>
 #include <Eigen/QR>
@@ -1275,70 +1276,48 @@ TEST(ValidateColumnIndices, Valid) {
   validateColumnIndices(nonSequentialIndices, 3);
 }
 
-TEST(ResizableMatrix, Basic) {
+// The view returned after every resize() must be zero, whether the previous use cleared exactly
+// the rows it wrote, the storage grew, or clearRows() was skipped entirely.
+TEST(ScratchMatrix, ViewIsZeroAfterEveryResize) {
   std::mt19937 rng{kRandomSeed};
+  ScratchMatrix<double> m;
 
-  ResizeableMatrix<float> m;
+  m.resize(6, 3);
+  EXPECT_EQ(6, m.rows());
+  EXPECT_EQ(3, m.cols());
+  EXPECT_TRUE(m.mat().isZero());
 
-  ASSERT_EQ(0, m.rows());
-  ASSERT_EQ(0, m.cols());
+  // Write only the leading rows and clear exactly those.
+  m.mat().topRows(4) = makeRandomMatrix<double>(4, 3, rng);
+  m.clearRows(4);
 
-  {
-    const Eigen::MatrixXf test1 = makeRandomMatrix<float>(5, 2, rng);
-    m.resizeAndSetZero(test1.rows(), test1.cols());
-    ASSERT_TRUE(m.mat().isZero());
-    m.mat() = test1;
-    ASSERT_EQ(test1, m.mat());
-  }
+  // Same size, then wider and taller than the storage so far.
+  m.resize(6, 3);
+  EXPECT_TRUE(m.mat().isZero());
+  m.clearRows(0);
+  m.resize(10, 5);
+  EXPECT_TRUE(m.mat().isZero());
 
-  {
-    const Eigen::MatrixXf test2 = makeRandomMatrix<float>(4, 10, rng);
-    m.resizeAndSetZero(test2.rows(), test2.cols());
-    ASSERT_TRUE(m.mat().isZero());
-    m.mat() = test2;
-    ASSERT_EQ(test2, m.mat());
-  }
-}
+  // Few rows used out of many reserved, then a view of a different shape over the same storage.
+  m.mat().topRows(2) = makeRandomMatrix<double>(2, 5, rng);
+  m.clearRows(2);
+  m.resize(5, 10);
+  EXPECT_TRUE(m.mat().isZero());
+  m.clearRows(0);
+  m.resize(10, 5);
 
-// Test ResizeableMatrix more thoroughly
-TEST(ResizableMatrix, Comprehensive) {
-  ResizeableMatrix<double> matrix;
+  // Skipping clearRows() (e.g. after an exception) must not leak values into the next view.
+  m.mat() = makeRandomMatrix<double>(10, 5, rng);
+  m.resize(8, 2);
+  EXPECT_TRUE(m.mat().isZero());
 
-  // Test initial state
-  EXPECT_EQ(matrix.rows(), 0);
-  EXPECT_EQ(matrix.cols(), 0);
-
-  // Test constructor with dimensions
-  ResizeableMatrix<double> matrix2(3, 2);
-  EXPECT_EQ(matrix2.rows(), 3);
-  EXPECT_EQ(matrix2.cols(), 2);
-  EXPECT_TRUE(matrix2.mat().isZero());
-
-  // Test resizing to larger dimensions
-  matrix.resizeAndSetZero(4, 3);
-  EXPECT_EQ(matrix.rows(), 4);
-  EXPECT_EQ(matrix.cols(), 3);
-  EXPECT_TRUE(matrix.mat().isZero());
-
-  // Fill with data
-  matrix.mat() << 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12;
-
-  // Test resizing to smaller dimensions
-  matrix.resizeAndSetZero(2, 2);
-  EXPECT_EQ(matrix.rows(), 2);
-  EXPECT_EQ(matrix.cols(), 2);
-  EXPECT_TRUE(matrix.mat().isZero());
-
-  // Test resizing with default column value
-  matrix.resizeAndSetZero(3);
-  EXPECT_EQ(matrix.rows(), 3);
-  EXPECT_EQ(matrix.cols(), 1);
-  EXPECT_TRUE(matrix.mat().isZero());
-
-  // Test const mat() accessor
-  const ResizeableMatrix<double>& constMatrix = matrix;
-  EXPECT_EQ(constMatrix.mat().rows(), 3);
-  EXPECT_EQ(constMatrix.mat().cols(), 1);
+  // vec() is the first column of the view.
+  m.mat().col(0).setOnes();
+  EXPECT_EQ(8, m.vec().size());
+  EXPECT_EQ(Eigen::VectorXd::Ones(8), m.vec());
+  m.clearRows(8);
+  m.resize(10, 5);
+  EXPECT_TRUE(m.mat().isZero());
 }
 
 // Test OnlineHouseholderQR reset method
@@ -1531,4 +1510,119 @@ TEST(OnlineBlockQR, AtTimesBiCorrectness) {
   Eigen::VectorXd AtB_n_expected = A0_common.transpose() * b0 + A1_common.transpose() * b1;
   EXPECT_LT((AtB_n_expected - AtB_n_computed).norm(), 1e-10)
       << "At_times_b_n() should return sum of A_common^T * b for all blocks";
+}
+
+namespace {
+
+// Add sparse rows for each frame and then across frames, as the sequence solver does. The result
+// must be the dense damped solution. zeroBandedPart() reduces the rows of all frames before any
+// common part is added, as in the multithreaded sequence solver.
+void checkSparseRowsMatchDense(bool useSparseTiles) {
+  std::mt19937 rng{kRandomSeed};
+  std::uniform_real_distribution<double> unit(0.0, 1.0);
+  std::normal_distribution<double> normal;
+
+  const Eigen::Index nFrames = 5;
+  const Eigen::Index nPerFrame = 12;
+  const Eigen::Index nCommon = 4;
+  const Eigen::Index nBand = nFrames * nPerFrame;
+  const Eigen::Index bandwidth = 2 * nPerFrame;
+  const double lambda = 0.3;
+
+  // Rows in groups of three with a shared random pattern over `cols` columns.
+  const auto makeRows = [&](Eigen::Index rows, Eigen::Index cols, double density) {
+    Eigen::MatrixXd result = Eigen::MatrixXd::Zero(rows, cols);
+    for (Eigen::Index r0 = 0; r0 < rows; r0 += 3) {
+      for (Eigen::Index c = 0; c < cols; ++c) {
+        if (unit(rng) < density) {
+          for (Eigen::Index r = r0; r < std::min(r0 + 3, rows); ++r) {
+            result(r, c) = normal(rng);
+          }
+        }
+      }
+    }
+    return result;
+  };
+
+  OnlineBandedHouseholderQR<double> qr(nBand, nCommon, bandwidth, lambda, useSparseTiles);
+  Eigen::MatrixXd gram =
+      Eigen::MatrixXd::Identity(nBand + nCommon, nBand + nCommon) * lambda * lambda;
+  Eigen::VectorXd gradient = Eigen::VectorXd::Zero(nBand + nCommon);
+  const auto accumulateDense = [&](Eigen::Index offset,
+                                   const Eigen::MatrixXd& band,
+                                   const Eigen::MatrixXd& common,
+                                   const Eigen::VectorXd& b) {
+    Eigen::MatrixXd full = Eigen::MatrixXd::Zero(b.size(), nBand + nCommon);
+    full.middleCols(offset, band.cols()) = band;
+    full.rightCols(nCommon) = common;
+    gram += full.transpose() * full;
+    gradient += full.transpose() * b;
+  };
+
+  std::vector<Eigen::MatrixXd> commonRemainders;
+  std::vector<Eigen::VectorXd> bRemainders;
+  for (Eigen::Index iFrame = 0; iFrame < nFrames; ++iFrame) {
+    Eigen::MatrixXd band = makeRows(70, nPerFrame, 0.25);
+    Eigen::MatrixXd common = makeRows(70, nCommon, 0.3);
+    Eigen::VectorXd b = makeRows(70, 1, 1.0);
+    accumulateDense(iFrame * nPerFrame, band, common, b);
+    qr.zeroBandedPart(
+        iFrame * nPerFrame,
+        ColumnIndexedMatrix<Eigen::MatrixXd>(band),
+        ColumnIndexedMatrix<Eigen::MatrixXd>(common),
+        b);
+    commonRemainders.push_back(common);
+    bRemainders.push_back(b);
+  }
+  for (size_t i = 0; i < commonRemainders.size(); ++i) {
+    qr.addMutating(commonRemainders[i], bRemainders[i]);
+  }
+  for (Eigen::Index iFrame = 0; iFrame + 1 < nFrames; ++iFrame) {
+    Eigen::MatrixXd band = makeRows(20, 2 * nPerFrame, 0.1);
+    Eigen::MatrixXd common = makeRows(20, nCommon, 0.1);
+    Eigen::VectorXd b = makeRows(20, 1, 1.0);
+    accumulateDense(iFrame * nPerFrame, band, common, b);
+    qr.addMutating(iFrame * nPerFrame, band, common, b);
+  }
+
+  const Eigen::VectorXd expected = gram.llt().solve(gradient);
+  const Eigen::MatrixXd R = qr.R_dense();
+  EXPECT_LE((R.transpose() * R - gram).cwiseAbs().maxCoeff(), 1e-9 * gram.cwiseAbs().maxCoeff());
+  EXPECT_LE(
+      (qr.At_times_b() - gradient).cwiseAbs().maxCoeff(), 1e-9 * gradient.cwiseAbs().maxCoeff());
+  EXPECT_LE(
+      (qr.x_dense() - expected).cwiseAbs().maxCoeff(),
+      1e-8 * (1.0 + expected.cwiseAbs().maxCoeff()));
+}
+
+} // namespace
+
+TEST(OnlineBandedQR, SparseRowsMatchDense) {
+  for (const bool useSparseTiles : {false, true}) {
+    SCOPED_TRACE(::testing::Message() << "useSparseTiles=" << useSparseTiles);
+    checkSparseRowsMatchDense(useSparseTiles);
+  }
+}
+
+// A row entry so small that its Householder vector underflows must keep R finite, with no NaN.
+TEST(OnlineBandedQR, TinyEntryStaysFinite) {
+  const float lambda = 1.0f;
+  const Eigen::MatrixXd gram = Eigen::MatrixXd::Identity(2, 2) * lambda * lambda +
+      Eigen::Vector2d(3e-23, 1.0) * Eigen::Vector2d(3e-23, 1.0).transpose();
+  const Eigen::VectorXd expected = gram.llt().solve(Eigen::Vector2d(3e-23, 1.0));
+
+  for (const bool useSparseTiles : {false, true}) {
+    SCOPED_TRACE(::testing::Message() << "useSparseTiles=" << useSparseTiles);
+    OnlineBandedHouseholderQR<float> qr(2, 0, 2, lambda, useSparseTiles);
+
+    Eigen::MatrixXf band(1, 2);
+    band << 3e-23f, 1.0f;
+    Eigen::MatrixXf common(1, 0);
+    Eigen::VectorXf b(1);
+    b << 1.0f;
+    qr.addMutating(0, band, common, b);
+
+    EXPECT_TRUE(qr.R_dense().allFinite());
+    EXPECT_LE((qr.x_dense().cast<double>() - expected).cwiseAbs().maxCoeff(), 1e-6);
+  }
 }

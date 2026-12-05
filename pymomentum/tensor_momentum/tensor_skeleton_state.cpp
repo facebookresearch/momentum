@@ -20,9 +20,6 @@
 
 #include <ceres/jet.h>
 #include <dispenso/parallel_for.h> // @manual
-#ifndef PYMOMENTUM_LIMITED_TORCH_API
-#include <torch/csrc/jit/python/python_ivalue.h>
-#endif
 #include <Eigen/Core>
 
 namespace pymomentum {
@@ -239,7 +236,7 @@ variable_list JointParametersToSkeletonStateFunction<T>::forward(
   const auto nBatch = checker.getBatchSize();
 
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
-  ctx->saved_data["character"] = c10::ivalue::ConcretePyObjectHolder::create(characters_in);
+  ctx->saved_data["character"] = pyObjectToIValue(characters_in);
 #else
   (void)ctx;
 #endif
@@ -285,7 +282,7 @@ variable_list JointParametersToSkeletonStateFunction<T>::backward(
   MT_THROW_IF(savedItr != std::end(saved), "Mismatch in saved variable counts.");
 
   const auto nJoints =
-      anyCharacter(ctx->saved_data["character"].toPyObject(), "modelParametersToPositions()")
+      anyCharacter(iValueToPyObject(ctx->saved_data["character"]), "modelParametersToPositions()")
           .skeleton.joints.size();
   const int nJointParams = nJoints * momentum::kParametersPerJoint;
 
@@ -318,7 +315,7 @@ variable_list JointParametersToSkeletonStateFunction<T>::backward(
   const auto nBatch = checker.getBatchSize();
 
   const auto characters = toCharacterList(
-      ctx->saved_data["character"].toPyObject(), nBatch, "jointParametersToSkeletonState()");
+      iValueToPyObject(ctx->saved_data["character"]), nBatch, "jointParametersToSkeletonState()");
 
   auto result = at::zeros({nBatch, nJointParams}, toScalarType<T>());
   dispenso::parallel_for(0, nBatch, [&](int64_t iBatch) {
@@ -379,7 +376,7 @@ variable_list JointParametersToLocalSkeletonStateFunction<T>::forward(
   const auto nBatch = checker.getBatchSize();
 
 #ifndef PYMOMENTUM_LIMITED_TORCH_API
-  ctx->saved_data["character"] = c10::ivalue::ConcretePyObjectHolder::create(characters_in);
+  ctx->saved_data["character"] = pyObjectToIValue(characters_in);
 #else
   (void)ctx;
 #endif
@@ -426,7 +423,7 @@ variable_list JointParametersToLocalSkeletonStateFunction<T>::backward(
   MT_THROW_IF(savedItr != std::end(saved), "Mismatch in saved variable counts.");
 
   const auto nJoints =
-      anyCharacter(ctx->saved_data["character"].toPyObject(), "modelParametersToPositions()")
+      anyCharacter(iValueToPyObject(ctx->saved_data["character"]), "modelParametersToPositions()")
           .skeleton.joints.size();
   const int nJointParams = nJoints * momentum::kParametersPerJoint;
 
@@ -459,7 +456,9 @@ variable_list JointParametersToLocalSkeletonStateFunction<T>::backward(
   const auto nBatch = checker.getBatchSize();
 
   const auto characters = toCharacterList(
-      ctx->saved_data["character"].toPyObject(), nBatch, "jointParametersToLocalSkeletonState()");
+      iValueToPyObject(ctx->saved_data["character"]),
+      nBatch,
+      "jointParametersToLocalSkeletonState()");
 
   auto result = at::zeros({nBatch, nJointParams}, toScalarType<T>());
   dispenso::parallel_for(0, nBatch, [&](int64_t iBatch) {

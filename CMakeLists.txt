@@ -978,13 +978,17 @@ if(MOMENTUM_BUILD_TESTING)
   mt_test(
     NAME online_qr_test
     SOURCES_VARS online_qr_test_sources
-    LINK_LIBRARIES online_qr
+    LINK_LIBRARIES
+      math
+      online_qr
   )
 
   mt_test(
     NAME math_test
     SOURCES_VARS math_test_sources
-    LINK_LIBRARIES math
+    LINK_LIBRARIES
+      math
+      test_helpers
   )
 
   mt_test(
@@ -999,10 +1003,17 @@ if(MOMENTUM_BUILD_TESTING)
     LINK_LIBRARIES simd_generalized_loss
   )
 
-  # TODO: Add the rest of solver_test_sources; gauss_newton_solver_test covers part of it.
+  # TODO: Add the rest of solver_test_sources; gauss_newton_solver_test and trust_region_qr_test
+  # cover part of it.
   mt_test(
     NAME gauss_newton_solver_test
     SOURCES_VARS gauss_newton_solver_test_sources
+    LINK_LIBRARIES solver
+  )
+
+  mt_test(
+    NAME trust_region_qr_test
+    SOURCES_VARS trust_region_qr_test_sources
     LINK_LIBRARIES solver
   )
 

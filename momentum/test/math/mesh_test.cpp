@@ -10,6 +10,7 @@
 #include "momentum/math/constants.h"
 #include "momentum/math/mesh.h"
 #include "momentum/math/utility.h"
+#include "momentum/test/helpers/expect_throw.h"
 
 using namespace momentum;
 
@@ -86,34 +87,17 @@ TYPED_TEST(MeshTest, UpdateNormals) {
   }
 }
 
-// Test updateNormals with invalid face indices
+// An out-of-range face index is a caller bug, so updateNormals fails instead of skipping the face
 TYPED_TEST(MeshTest, UpdateNormalsInvalidIndices) {
-  using T = TypeParam;
   using MeshType = typename TestFixture::MeshType;
-  using Vector3 = Eigen::Vector3<T>;
+  using Vector3 = Eigen::Vector3<TypeParam>;
 
-  MeshType mesh;
-
-  // Create a simple mesh
-  mesh.vertices = {Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(0, 1, 0)};
-
-  // Add a face with an invalid index
-  mesh.faces = {
-      Eigen::Vector3i(0, 1, 2), // valid
-      Eigen::Vector3i(0, 1, 3) // invalid (index 3 is out of bounds)
-  };
-
-  // Update normals should not crash
-  EXPECT_NO_THROW(mesh.updateNormals());
-
-  // Check that we have the correct number of normals
-  EXPECT_EQ(mesh.normals.size(), mesh.vertices.size());
-
-  // Check that the normal for the valid face is computed correctly
-  Vector3 expectedNormal(0, 0, 1); // normal to the xy-plane
-  EXPECT_TRUE(mesh.normals[0].isApprox(expectedNormal));
-  EXPECT_TRUE(mesh.normals[1].isApprox(expectedNormal));
-  EXPECT_TRUE(mesh.normals[2].isApprox(expectedNormal));
+  for (const Eigen::Vector3i& invalidFace : {Eigen::Vector3i(0, 1, 3), Eigen::Vector3i(-1, 1, 2)}) {
+    MeshType mesh;
+    mesh.vertices = {Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(0, 1, 0)};
+    mesh.faces = {Eigen::Vector3i(0, 1, 2), invalidFace};
+    MOMENTUM_EXPECT_DEATH(mesh.updateNormals(), "out of range");
+  }
 }
 
 // Test updateNormals with degenerate faces

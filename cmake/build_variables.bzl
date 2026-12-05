@@ -73,16 +73,19 @@ fmt_eigen_public_headers = [
 
 online_qr_public_headers = [
     "math/online_householder_qr.h",
-    "math/resizeable_matrix.h",
+    "math/scratch_matrix.h",
     "math/span_compat.h",
+    "math/sparse_online_householder_qr.h",
 ]
 
 online_qr_sources = [
     "math/online_householder_qr.cpp",
+    "math/sparse_online_householder_qr.cpp",
 ]
 
 online_qr_test_sources = [
     "test/math/online_qr_test.cpp",
+    "test/math/sparse_online_qr_test.cpp",
 ]
 
 math_public_headers = [
@@ -153,32 +156,50 @@ solver_public_headers = [
     "solver/fwd.h",
     "solver/gauss_newton_solver.h",
     "solver/gauss_newton_solver_sparse.h",
+    "solver/jtj_accumulator.h",
     "solver/solver_function.h",
     "solver/solver.h",
     "solver/subset_gauss_newton_solver.h",
     "solver/gradient_descent_solver.h",
+    "solver/gauss_newton_solver_qr.h",
+    "solver/online_qr_accumulation.h",
+    "solver/trust_region_qr.h",
 ]
 
 solver_sources = [
     "solver/gauss_newton_solver.cpp",
     "solver/gauss_newton_solver_sparse.cpp",
+    "solver/jtj_accumulator.cpp",
     "solver/solver_function.cpp",
     "solver/solver.cpp",
     "solver/subset_gauss_newton_solver.cpp",
     "solver/gradient_descent_solver.cpp",
+    "solver/gauss_newton_solver_qr.cpp",
+    "solver/online_qr_accumulation.cpp",
+    "solver/trust_region_qr.cpp",
 ]
 
 solver_test_sources = [
     "test/solver/gauss_newton_solver_test.cpp",
     "test/solver/gradient_descent_solver_test.cpp",
+    "test/solver/jtj_accumulator_test.cpp",
+    "test/solver/online_qr_accumulation_test.cpp",
     "test/solver/solver_function_test.cpp",
     "test/solver/solver_test.cpp",
     "test/solver/subset_gauss_newton_solver_test.cpp",
+    "test/solver/trust_region_qr_test.cpp",
 ]
 
 # Built as its own CMake test; see the solver_test TODO in CMakeLists.txt.
 gauss_newton_solver_test_sources = [
     "test/solver/gauss_newton_solver_test.cpp",
+    "test/solver/jtj_accumulator_test.cpp",
+]
+
+# Built as its own CMake test; see the solver_test TODO in CMakeLists.txt.
+trust_region_qr_test_sources = [
+    "test/solver/online_qr_accumulation_test.cpp",
+    "test/solver/trust_region_qr_test.cpp",
 ]
 
 skeleton_public_headers = [
@@ -285,7 +306,6 @@ character_solver_public_headers = [
     "character_solver/fixed_axis_error_function.h",
     "character_solver/floor_error_function.h",
     "character_solver/fwd.h",
-    "character_solver/gauss_newton_solver_qr.h",
     "character_solver/height_error_function.h",
     "character_solver/joint_error_function-inl.h",
     "character_solver/joint_error_function.h",
@@ -314,7 +334,6 @@ character_solver_public_headers = [
     "character_solver/state_error_function.h",
     "character_solver/support_contacts.h",
     "character_solver/transform_pose.h",
-    "character_solver/trust_region_qr.h",
     "character_solver/vertex_error_function.h",
     "character_solver/vertex_normal_error_function.h",
     "character_solver/vertex_plane_error_function.h",
@@ -336,7 +355,6 @@ character_solver_sources = [
     "character_solver/error_function_types.cpp",
     "character_solver/fixed_axis_error_function.cpp",
     "character_solver/floor_error_function.cpp",
-    "character_solver/gauss_newton_solver_qr.cpp",
     "character_solver/height_error_function.cpp",
     "character_solver/joint_to_joint_distance_error_function.cpp",
     "character_solver/joint_to_joint_orientation_error_function.cpp",
@@ -361,7 +379,6 @@ character_solver_sources = [
     "character_solver/state_error_function.cpp",
     "character_solver/support_contacts.cpp",
     "character_solver/transform_pose.cpp",
-    "character_solver/trust_region_qr.cpp",
     "character_solver/vertex_error_function.cpp",
     "character_solver/vertex_normal_error_function.cpp",
     "character_solver/vertex_plane_error_function.cpp",
@@ -456,9 +473,11 @@ character_sequence_solver_public_headers = [
     "character_sequence_solver/fwd.h",
     "character_sequence_solver/jerk_sequence_error_function.h",
     "character_sequence_solver/joint_to_joint_sequence_error_function.h",
+    "character_sequence_solver/model_parameters_difference_sequence_error_function.h",
     "character_sequence_solver/model_parameters_sequence_error_function.h",
     "character_sequence_solver/multipose_solver_function.h",
     "character_sequence_solver/multipose_solver.h",
+    "character_sequence_solver/position_sequence_error_function.h",
     "character_sequence_solver/sdf_collision_sequence_error_function.h",
     "character_sequence_solver/sequence_error_function.h",
     "character_sequence_solver/sequence_cholesky_solver.h",
@@ -475,9 +494,11 @@ character_sequence_solver_sources = [
     "character_sequence_solver/finite_difference_sequence_error_function.cpp",
     "character_sequence_solver/jerk_sequence_error_function.cpp",
     "character_sequence_solver/joint_to_joint_sequence_error_function.cpp",
+    "character_sequence_solver/model_parameters_difference_sequence_error_function.cpp",
     "character_sequence_solver/model_parameters_sequence_error_function.cpp",
     "character_sequence_solver/multipose_solver_function.cpp",
     "character_sequence_solver/multipose_solver.cpp",
+    "character_sequence_solver/position_sequence_error_function.cpp",
     "character_sequence_solver/sdf_collision_sequence_error_function.cpp",
     "character_sequence_solver/sequence_cholesky_solver.cpp",
     "character_sequence_solver/sequence_solver_function.cpp",

@@ -346,7 +346,7 @@ double SequenceSolverFunctionT<T>::getPerFrameJacobian(
 
   double error = 0.0;
 
-  ResizeableMatrix<T> tempJac;
+  ScratchMatrix<T> tempJac;
   SkeletonStateT<T> skelState;
   MeshStateT<T> meshState;
 
@@ -362,7 +362,7 @@ double SequenceSolverFunctionT<T>::getPerFrameJacobian(
       }
 
       const auto n = errf->getJacobianSize();
-      tempJac.resizeAndSetZero(n, np);
+      tempJac.resize(n, np);
 
       int rows = 0;
       error += errf->getJacobian(
@@ -384,6 +384,7 @@ double SequenceSolverFunctionT<T>::getPerFrameJacobian(
             tempJac.mat().block(0, universalParameterIndices_[k], rows, 1);
       }
 
+      tempJac.clearRows(rows);
       position += rows;
     }
   }
@@ -401,7 +402,7 @@ double SequenceSolverFunctionT<T>::getSequenceErrorFunctionsJacobian(
 
   double error = 0.0;
 
-  ResizeableMatrix<T> tempJac;
+  ScratchMatrix<T> tempJac;
   std::vector<SkeletonStateT<T>> skelStates;
   std::vector<MeshStateT<T>> meshStates;
 
@@ -429,7 +430,7 @@ double SequenceSolverFunctionT<T>::getSequenceErrorFunctionsJacobian(
         }
       }
 
-      tempJac.resizeAndSetZero(js, nFramesSubset * np);
+      tempJac.resize(js, nFramesSubset * np);
       int rows = 0;
       error += errf->getJacobian(
           std::span(frameParameters_).subspan(f, nFramesSubset),
@@ -452,6 +453,7 @@ double SequenceSolverFunctionT<T>::getSequenceErrorFunctionsJacobian(
         }
       }
 
+      tempJac.clearRows(rows);
       position += rows;
     }
   }
@@ -468,16 +470,6 @@ void SequenceSolverFunctionT<T>::initializeJacobianComputation(
 
   MT_CHECK(parameters.size() == gsl::narrow_cast<Eigen::Index>(this->numParameters_));
   setFrameParametersFromJoinedParameterVector(parameters);
-
-  // Pre-allocate temporary Jacobian storage
-  size_t maxBlockSize = 0;
-  for (size_t f = 0; f < getNumFrames(); f++) {
-    maxBlockSize = std::max(maxBlockSize, getJacobianBlockSize(f));
-  }
-  const auto np = parameterTransform_.numAllModelParameters();
-  // For sequence error functions, we may need nFrames * np columns
-  const size_t maxCols = getNumFrames() * np;
-  tempJac_.resizeAndSetZero(maxBlockSize, maxCols);
 }
 
 template <typename T>
@@ -546,7 +538,7 @@ double SequenceSolverFunctionT<T>::computeJacobianBlock(
     }
 
     const auto n = errf->getJacobianSize();
-    tempJac_.resizeAndSetZero(n, np);
+    tempJac_.resize(n, np);
 
     int rows = 0;
     error += errf->getJacobian(
@@ -570,6 +562,7 @@ double SequenceSolverFunctionT<T>::computeJacobianBlock(
           tempJac_.mat().block(0, universalParameterIndices_[k], rows, 1);
     }
 
+    tempJac_.clearRows(rows);
     position += rows;
   }
 
@@ -601,7 +594,7 @@ double SequenceSolverFunctionT<T>::computeJacobianBlock(
     }
 
     const size_t seqCols = nFramesSubset * np;
-    tempJac_.resizeAndSetZero(js, seqCols);
+    tempJac_.resize(js, seqCols);
 
     int rows = 0;
     error += errf->getJacobian(
@@ -628,17 +621,12 @@ double SequenceSolverFunctionT<T>::computeJacobianBlock(
       }
     }
 
+    tempJac_.clearRows(rows);
     position += rows;
   }
 
   actualRows = position;
   return error;
-}
-
-template <typename T>
-void SequenceSolverFunctionT<T>::finalizeJacobianComputation() {
-  // Release temporary storage
-  tempJac_.resizeAndSetZero(0, 0);
 }
 
 template <typename T>

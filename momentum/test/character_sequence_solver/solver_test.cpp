@@ -15,16 +15,17 @@
 #include "momentum/character_sequence_solver/sequence_solver.h"
 #include "momentum/character_sequence_solver/sequence_solver_function.h"
 #include "momentum/character_sequence_solver/state_sequence_error_function.h"
-#include "momentum/character_solver/gauss_newton_solver_qr.h"
 #include "momentum/character_solver/limit_error_function.h"
 #include "momentum/character_solver/model_parameters_error_function.h"
 #include "momentum/character_solver/orientation_error_function.h"
 #include "momentum/character_solver/position_error_function.h"
-#include "momentum/character_solver/trust_region_qr.h"
+#include "momentum/character_solver/skeleton_solver_function.h"
 #include "momentum/math/fmt_eigen.h"
 #include "momentum/math/random.h"
 #include "momentum/solver/gauss_newton_solver.h"
+#include "momentum/solver/gauss_newton_solver_qr.h"
 #include "momentum/solver/subset_gauss_newton_solver.h"
+#include "momentum/solver/trust_region_qr.h"
 #include "momentum/test/character/character_helpers.h"
 #include "momentum/test/solver/solver_test_helpers.h"
 
@@ -386,6 +387,100 @@ TYPED_TEST(SequenceSolverTest, CompareCholesky) {
 
   EXPECT_NEAR(errQr, errCholesky, Eps<T>(5e-5f, 1e-8));
   EXPECT_NEAR((parametersQr - parametersCholesky).norm(), T(0), Eps<T>(1e-4f, 1e-8));
+}
+
+// The character has one model parameter per joint parameter. Each position constraint uses only a
+// few parameters, so the frame and sequence Jacobians are sparse. The Cholesky solver must take
+// the same step as the QR solver, with dense J^T J and when it skips zero entries.
+TYPED_TEST(SequenceSolverTest, CompareCholeskySparseJacobian) {
+  using T = typename TestFixture::Type;
+
+  Character character = createTestCharacter(20);
+  character.parameterTransform = ParameterTransform::identity(character.skeleton.getJointNames());
+  character.parameterLimits.clear();
+  const ParameterTransformT<T> parameterTransform = character.parameterTransform.cast<T>();
+  const auto nParams = character.parameterTransform.numAllModelParameters();
+
+  // The joint scales are shared by all frames.
+  ParameterSet universalParams;
+  for (Eigen::Index i = kParametersPerJoint - 1; i < nParams; i += kParametersPerJoint) {
+    universalParams.set(i);
+  }
+
+  const size_t nFrames = 4;
+  SequenceSolverFunctionT<T> functionQr(character, parameterTransform, universalParams, nFrames);
+  SequenceSolverFunctionT<T> functionCholesky(
+      character, parameterTransform, universalParams, nFrames);
+  for (size_t iFrame = 0; iFrame < nFrames; ++iFrame) {
+    const ModelParametersT<T> target =
+        this->rng.template uniform<VectorX<T>>(nParams, T(-0.2), T(0.2));
+    const SkeletonStateT<T> state(parameterTransform.apply(target), character.skeleton);
+    auto positionError = std::make_shared<PositionErrorFunctionT<T>>(character);
+    for (size_t iJoint = 0; iJoint < character.skeleton.joints.size(); ++iJoint) {
+      positionError->addConstraint(
+          PositionDataT<T>(
+              Eigen::Vector3<T>::UnitX(),
+              state.jointState[iJoint].transform * Eigen::Vector3<T>::UnitX(),
+              iJoint,
+              1.0));
+    }
+    functionQr.addErrorFunction(iFrame, positionError);
+    functionCholesky.addErrorFunction(iFrame, positionError);
+  }
+  auto smoothnessError = std::make_shared<ModelParametersSequenceErrorFunctionT<T>>(character);
+  for (size_t iFrame = 0; iFrame + 1 < nFrames; ++iFrame) {
+    functionQr.addSequenceErrorFunction(iFrame, smoothnessError);
+    functionCholesky.addSequenceErrorFunction(iFrame, smoothnessError);
+  }
+
+  auto optionsQr = SequenceSolverOptions();
+  optionsQr.minIterations = 1;
+  optionsQr.maxIterations = 1;
+  optionsQr.threshold = 0.0f;
+  optionsQr.regularization = 0.37f;
+  optionsQr.multithreaded = false;
+
+  auto optionsCholesky = SequenceCholeskySolverOptions();
+  optionsCholesky.minIterations = 1;
+  optionsCholesky.maxIterations = 1;
+  optionsCholesky.threshold = 0.0f;
+  optionsCholesky.regularization = optionsQr.regularization;
+  optionsCholesky.multithreaded = false;
+  optionsCholesky.chunkSize = 2;
+
+  const Eigen::VectorX<T> parametersInit = functionQr.getJoinedParameterVector();
+
+  SequenceSolverT<T> solverQr(optionsQr, &functionQr);
+  Eigen::VectorX<T> parametersQr = parametersInit;
+  solverQr.solve(parametersQr);
+
+  EXPECT_GT((parametersQr - parametersInit).norm(), T(0.1));
+  for (const bool useSparseJtJ : {false, true}) {
+    SCOPED_TRACE(::testing::Message() << "useSparseJtJ=" << useSparseJtJ);
+    optionsCholesky.useSparseJtJ = useSparseJtJ;
+    SequenceCholeskySolverT<T> solverCholesky(optionsCholesky, &functionCholesky);
+    Eigen::VectorX<T> parametersCholesky = parametersInit;
+    solverCholesky.solve(parametersCholesky);
+
+    EXPECT_LE(
+        (parametersQr - parametersCholesky).norm(),
+        Eps<T>(1e-3f, 1e-8) * (parametersQr - parametersInit).norm());
+  }
+
+  // The QR solver with the sparse banded QR takes the same step, serially and multithreaded.
+  for (const bool multithreaded : {false, true}) {
+    SCOPED_TRACE(::testing::Message() << "sparse QR, multithreaded=" << multithreaded);
+    auto optionsSparseQr = optionsQr;
+    optionsSparseQr.useSparseQR = true;
+    optionsSparseQr.multithreaded = multithreaded;
+    SequenceSolverT<T> solverSparseQr(optionsSparseQr, &functionQr);
+    Eigen::VectorX<T> parametersSparseQr = parametersInit;
+    solverSparseQr.solve(parametersSparseQr);
+
+    EXPECT_LE(
+        (parametersQr - parametersSparseQr).norm(),
+        Eps<T>(1e-3f, 1e-8) * (parametersQr - parametersInit).norm());
+  }
 }
 
 TYPED_TEST(SequenceSolverTest, CompareCholeskyPerFrameOnlyAcrossBatchesAndIterations) {

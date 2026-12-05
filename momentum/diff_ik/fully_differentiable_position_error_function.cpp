@@ -168,7 +168,7 @@ double FullyDifferentiablePositionErrorFunctionT<T>::getJacobian(
         residual.middleRows(currentOffset, 3));
   }
 
-  usedRows = gsl::narrow_cast<int>(jacobian.rows());
+  usedRows = offset.load();
 
   return error;
 }

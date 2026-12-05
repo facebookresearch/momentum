@@ -9,6 +9,11 @@
 
 #include "momentum/common/profile.h"
 
+#include <algorithm>
+#include <bit>
+#include <cstdint>
+#include <vector>
+
 namespace momentum {
 
 namespace {
@@ -115,6 +120,50 @@ std::pair<T, T> computeHouseholderVec(
   vec /= v1;
 
   return std::make_pair(beta, mu);
+}
+
+constexpr Eigen::Index kBitsPerWord = 64;
+
+// dst |= (src << shift), keeping the low dstBits bits of dst.
+void orShiftedLeft(
+    uint64_t* dst,
+    Eigen::Index dstBits,
+    const uint64_t* src,
+    Eigen::Index srcWords,
+    Eigen::Index shift) {
+  const Eigen::Index dstWords = (dstBits + kBitsPerWord - 1) / kBitsPerWord;
+  const Eigen::Index wordShift = shift / kBitsPerWord;
+  const Eigen::Index bitShift = shift % kBitsPerWord;
+  for (Eigen::Index w = 0; w < srcWords && w + wordShift < dstWords; ++w) {
+    if (src[w] == 0) {
+      continue;
+    }
+    dst[w + wordShift] |= src[w] << bitShift;
+    if (bitShift != 0 && w + wordShift + 1 < dstWords) {
+      dst[w + wordShift + 1] |= src[w] >> (kBitsPerWord - bitShift);
+    }
+  }
+  if (dstBits % kBitsPerWord != 0) {
+    dst[dstWords - 1] &= (uint64_t(1) << (dstBits % kBitsPerWord)) - 1;
+  }
+}
+
+// dst |= (src >> shift).
+void orShiftedRight(
+    uint64_t* dst,
+    Eigen::Index dstWords,
+    const uint64_t* src,
+    Eigen::Index srcWords,
+    Eigen::Index shift) {
+  const Eigen::Index wordShift = shift / kBitsPerWord;
+  const Eigen::Index bitShift = shift % kBitsPerWord;
+  for (Eigen::Index w = 0; w < dstWords && w + wordShift < srcWords; ++w) {
+    uint64_t value = src[w + wordShift] >> bitShift;
+    if (bitShift != 0 && w + wordShift + 1 < srcWords) {
+      value |= src[w + wordShift + 1] << (kBitsPerWord - bitShift);
+    }
+    dst[w] |= value;
+  }
 }
 
 } // namespace
@@ -521,11 +570,13 @@ OnlineBandedHouseholderQR<T>::OnlineBandedHouseholderQR(
     const Eigen::Index n_band,
     Eigen::Index n_common,
     const Eigen::Index bandwidth,
-    T lambda)
+    T lambda,
+    bool useSparseTiles)
     : lambda_(lambda),
       R_common_{Eigen::MatrixX<T>::Zero(n_band + n_common, n_common)},
       R_band_{Eigen::MatrixX<T>::Zero(bandwidth, n_band)},
-      y_{Eigen::VectorX<T>::Zero(n_band + n_common)} {
+      y_{Eigen::VectorX<T>::Zero(n_band + n_common)},
+      useSparseTiles_(useSparseTiles) {
   // R_band_ uses a packed banded layout: R_band_(i, j) stores the (i, j+k)
   // entry of the dense R for some shift k determined by R_band_entry. Rows of
   // the storage matrix correspond to diagonals (the last row is the main
@@ -535,6 +586,11 @@ OnlineBandedHouseholderQR<T>::OnlineBandedHouseholderQR(
   // in which case it falls back to behaving the same as a regular Householder QR (for
   // the common part).
   MT_CHECK(n_band == 0 || bandwidth > 0);
+
+  if (useSparseTiles_) {
+    rowPatternWords_ = (bandwidth + kBitsPerWord - 1) / kBitsPerWord;
+    rowPatterns_.assign(n_band * rowPatternWords_, 0);
+  }
 
   initializeDiagonal();
 }
@@ -561,6 +617,7 @@ void OnlineBandedHouseholderQR<T>::reset() {
   R_common_.setZero();
   R_band_.setZero();
   y_.setZero();
+  std::ranges::fill(rowPatterns_, 0);
 
   initializeDiagonal();
 }
@@ -591,6 +648,36 @@ void OnlineBandedHouseholderQR<T>::zeroBandedPart(
   MT_CHECK(A_band.rows() == b.rows());
   MT_CHECK(A_common.rows() == b.rows());
   MT_CHECK(A_common.cols() == n_common);
+
+  if (!useSparseTiles_) {
+    zeroBandedColumns(iCol_offset, A_band, A_common, b);
+    return;
+  }
+
+  // Rows are reduced in tiles. A tile only involves the banded columns it touches plus the columns
+  // that R couples to them (the fill of the Householder updates), so the cost of a tile depends on
+  // the sparsity of the rows rather than on the width of the band. The common columns and b are
+  // carried along and passed on to the common-only addMutating().
+  constexpr Eigen::Index kTileRows = 32;
+  for (Eigen::Index rowStart = 0; rowStart < b.rows(); rowStart += kTileRows) {
+    const Eigen::Index tileRows = std::min(kTileRows, b.rows() - rowStart);
+    if (tileRows > kTileRows / 2) {
+      zeroBandedTile<kTileRows>(iCol_offset, A_band, A_common, b, rowStart, tileRows);
+    } else if (tileRows > kTileRows / 4) {
+      zeroBandedTile<kTileRows / 2>(iCol_offset, A_band, A_common, b, rowStart, tileRows);
+    } else {
+      zeroBandedTile<kTileRows / 4>(iCol_offset, A_band, A_common, b, rowStart, tileRows);
+    }
+  }
+}
+
+template <typename T>
+void OnlineBandedHouseholderQR<T>::zeroBandedColumns(
+    const Eigen::Index iCol_offset,
+    ColumnIndexedMatrix<MatrixType>& A_band,
+    ColumnIndexedMatrix<MatrixType>& A_common,
+    Eigen::Ref<VectorType>& b) {
+  const auto n_common = R_common_.cols();
 
   for (Eigen::Index iCol_local = 0; iCol_local < A_band.cols(); ++iCol_local) {
     const Eigen::Index iCol_global = iCol_local + iCol_offset;
@@ -638,6 +725,150 @@ void OnlineBandedHouseholderQR<T>::zeroBandedPart(
 
     applyHouseholderTransformation<T>(beta, v2m, y_(iCol_global), b);
   }
+}
+
+template <typename T>
+template <Eigen::Index kRows>
+void OnlineBandedHouseholderQR<T>::zeroBandedTile(
+    const Eigen::Index iCol_offset,
+    ColumnIndexedMatrix<MatrixType>& A_band,
+    ColumnIndexedMatrix<MatrixType>& A_common,
+    Eigen::Ref<VectorType>& b,
+    const Eigen::Index rowStart,
+    const Eigen::Index tileRows) {
+  using Column = Eigen::Matrix<T, kRows, 1>;
+  const Eigen::Index nBandCols = A_band.cols();
+  const Eigen::Index nCommon = R_common_.cols();
+  const Eigen::Index nWords = (nBandCols + kBitsPerWord - 1) / kBitsPerWord;
+
+  // Scratch is per thread: zeroBandedPart() may run concurrently on disjoint column ranges.
+  thread_local std::vector<uint64_t> mask;
+  thread_local std::vector<Eigen::Index> unknowns;
+  thread_local std::vector<T> tileR;
+  thread_local std::vector<T> tileA;
+
+  // Banded columns with a nonzero entry in the tile.
+  mask.assign(nWords, 0);
+  bool anyNonZero = false;
+  for (Eigen::Index i = 0; i < nBandCols; ++i) {
+    if ((A_band.col(i).segment(rowStart, tileRows).array() != T(0)).any()) {
+      mask[i / kBitsPerWord] |= uint64_t(1) << (i % kBitsPerWord);
+      anyNonZero = true;
+    }
+  }
+  if (!anyNonZero) {
+    // The banded part of these rows is already zero.
+    return;
+  }
+
+  // Add the fill: reducing column i mixes row i of R into the tile, so every column that row i
+  // couples to joins the update. Patterns only hold columns right of the diagonal, so one pass in
+  // increasing order reaches the closure. Columns right of A_band are zero in the rows of R touched
+  // here, as zeroBandedPart() requires.
+  unknowns.resize(nBandCols);
+  Eigen::Index s = 0;
+  for (Eigen::Index word = 0; word < nWords; ++word) {
+    uint64_t bits = mask[word];
+    while (bits != 0) {
+      const Eigen::Index i = word * kBitsPerWord + std::countr_zero(bits);
+      orShiftedLeft(
+          mask.data(),
+          nBandCols,
+          rowPatterns_.data() + (iCol_offset + i) * rowPatternWords_,
+          rowPatternWords_,
+          i);
+      unknowns[s++] = i;
+      bits = mask[word] & ~((uint64_t(2) << (i % kBitsPerWord)) - 1);
+    }
+  }
+
+  // Copy [R_band | R_common | y] for the coupled rows and [A_band | A_common | b] for the tile
+  // rows:
+  // - The R part is row-major.
+  // - The A part is column-major and padded with zero rows to kRows. The reflections keep these
+  //   rows at zero, so they do not change the result.
+  const Eigen::Index nCols = s + nCommon + 1;
+  tileR.resize(s * nCols);
+  tileA.resize(kRows * nCols);
+  for (Eigen::Index a = 0; a < s; ++a) {
+    const Eigen::Index iGlobal = iCol_offset + unknowns[a];
+    T* const rRow = tileR.data() + a * nCols;
+    for (Eigen::Index j = a; j < s; ++j) {
+      rRow[j] = R_band_entry(iGlobal, iCol_offset + unknowns[j]);
+    }
+    for (Eigen::Index c = 0; c < nCommon; ++c) {
+      rRow[s + c] = R_common_(iGlobal, c);
+    }
+    rRow[s + nCommon] = y_(iGlobal);
+
+    auto dst = Eigen::Map<Column>(tileA.data() + a * kRows);
+    dst.setZero();
+    dst.head(tileRows) = A_band.col(unknowns[a]).segment(rowStart, tileRows);
+  }
+  for (Eigen::Index c = 0; c <= nCommon; ++c) {
+    auto dst = Eigen::Map<Column>(tileA.data() + (s + c) * kRows);
+    dst.setZero();
+    if (c < nCommon) {
+      dst.head(tileRows) = A_common.col(c).segment(rowStart, tileRows);
+    } else {
+      dst.head(tileRows) = b.segment(rowStart, tileRows);
+    }
+  }
+
+  // Apply one Householder reflection for each coupled banded column to the columns after it, with
+  // the common ones and b. See Golub and van Loan, Matrix Computations 4e, 5.1.1.
+  for (Eigen::Index a = 0; a < s; ++a) {
+    Column v = Eigen::Map<const Column>(tileA.data() + a * kRows);
+    const T sigma = v.squaredNorm();
+    if (sigma == 0) {
+      continue;
+    }
+    T* const rRow = tileR.data() + a * nCols;
+    const T x1 = rRow[a];
+    const T mu = std::sqrt(x1 * x1 + sigma);
+    const T v1 = (x1 <= 0) ? (x1 - mu) : (-sigma / (x1 + mu));
+    const T beta = T(2) * v1 * v1 / (sigma + v1 * v1);
+    if (beta == 0) {
+      continue;
+    }
+    v /= v1;
+    rRow[a] = mu;
+
+    for (Eigen::Index j = a + 1; j < nCols; ++j) {
+      auto aj = Eigen::Map<Column>(tileA.data() + j * kRows);
+      const T w = beta * (rRow[j] + v.dot(aj));
+      rRow[j] -= w;
+      aj.noalias() -= w * v;
+    }
+  }
+
+  // Scatter back, record the new couplings, and hand the remaining common part of the tile rows on.
+  for (Eigen::Index a = 0; a < s; ++a) {
+    const Eigen::Index iGlobal = iCol_offset + unknowns[a];
+    const T* const rRow = tileR.data() + a * nCols;
+    for (Eigen::Index j = a; j < s; ++j) {
+      R_band_entry(iGlobal, iCol_offset + unknowns[j]) = rRow[j];
+    }
+    for (Eigen::Index c = 0; c < nCommon; ++c) {
+      R_common_(iGlobal, c) = rRow[s + c];
+    }
+    y_(iGlobal) = rRow[s + nCommon];
+
+    orShiftedRight(
+        rowPatterns_.data() + iGlobal * rowPatternWords_,
+        rowPatternWords_,
+        mask.data(),
+        nWords,
+        unknowns[a]);
+
+    A_band.col(unknowns[a]).segment(rowStart, tileRows).setZero();
+  }
+  for (Eigen::Index c = 0; c < nCommon; ++c) {
+    A_common.col(c).segment(rowStart, tileRows) =
+        Eigen::Map<const Column>(tileA.data() + (s + c) * kRows).head(tileRows);
+  }
+  b.segment(rowStart, tileRows) =
+      Eigen::Map<const Column>(tileA.data() + (s + nCommon) * kRows).head(tileRows);
 }
 
 template <typename T>

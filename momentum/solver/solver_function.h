@@ -7,7 +7,7 @@
 
 #pragma once
 
-#include <momentum/math/resizeable_matrix.h>
+#include <momentum/math/scratch_matrix.h>
 #include <momentum/math/types.h>
 #include <momentum/solver/fwd.h>
 
@@ -184,11 +184,9 @@ class SolverFunctionT {
   /// Always less than or equal to numParameters_
   size_t actualParameters_{};
 
-  /// Pre-allocated temporary storage for block-wise JtJ computation
-  ///
-  /// Uses ResizeableMatrix to avoid reallocations when size fluctuates
-  ResizeableMatrix<T> tJacobian_;
-  ResizeableMatrix<T> tResidual_;
+  /// Reusable storage for block-wise JtJ computation, kept zero between blocks
+  ScratchMatrix<T> tJacobian_;
+  ScratchMatrix<T> tResidual_;
 };
 
 } // namespace momentum
