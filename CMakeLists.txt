@@ -425,9 +425,10 @@ mt_library(
     math
     skeleton
     axel
-    Dispenso::dispenso
     Eigen3::Eigen
     Microsoft.GSL::GSL
+  PRIVATE_LINK_LIBRARIES
+    parallel
 )
 
 mt_library(
