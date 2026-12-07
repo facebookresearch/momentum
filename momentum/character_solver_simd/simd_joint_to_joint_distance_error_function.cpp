@@ -11,9 +11,8 @@
 #include "momentum/character/skeleton.h"
 #include "momentum/character/skeleton_state.h"
 #include "momentum/common/checks.h"
+#include "momentum/common/parallel.h"
 #include "momentum/common/profile.h"
-
-#include <dispenso/parallel_for.h>
 
 #include <numeric>
 #include <tuple>
@@ -195,9 +194,9 @@ double SimdJointToJointDistanceErrorFunction::getGradient(
 
   std::vector<std::tuple<double, VectorXd>> ets_error_grad;
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = maxThreads_;
-  dispenso::parallel_for(
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = maxThreads_;
+  parallelForWithState(
       ets_error_grad,
       [&]() -> std::tuple<double, VectorXd> {
         return {0.0, VectorXd::Zero(parameterTransform_.numAllModelParameters())};
@@ -246,7 +245,7 @@ double SimdJointToJointDistanceErrorFunction::getGradient(
             this->activeJointParams_,
             grad_local);
       },
-      dispensoOptions);
+      parallelOptions);
 
   double error = 0.0;
   if (!ets_error_grad.empty()) {
@@ -281,9 +280,9 @@ double SimdJointToJointDistanceErrorFunction::getJacobian(
 
   std::vector<double> errors(constraints_->getNumConstraints(), 0.0);
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = maxThreads_;
-  dispenso::parallel_for(
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = maxThreads_;
+  parallelFor(
       0,
       constraints_->getNumConstraints(),
       [&](const size_t i) {
@@ -328,7 +327,7 @@ double SimdJointToJointDistanceErrorFunction::getJacobian(
             this->activeJointParams_,
             jacobian);
       },
-      dispensoOptions);
+      parallelOptions);
 
   usedRows = static_cast<int>(constraints_->getNumConstraints());
   const double totalError =

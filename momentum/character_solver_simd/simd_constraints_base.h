@@ -10,11 +10,11 @@
 #include <momentum/character/skeleton.h>
 #include <momentum/common/aligned.h>
 #include <momentum/common/checks.h>
+#include <momentum/common/maybe_atomic.h>
 #include <momentum/math/types.h>
 #include <momentum/simd/simd.h>
 
 #include <array>
-#include <atomic>
 #include <cstdint>
 #include <memory>
 
@@ -118,7 +118,7 @@ class SimdConstraintsBase {
   }
 
   std::unique_ptr<float, AlignedDeleter> data_;
-  std::array<std::atomic<uint32_t>, kMaxJoints> constraintCount_;
+  std::array<MaybeAtomic<uint32_t>, kMaxJoints> constraintCount_;
   int numJoints_ = 0;
 };
 
