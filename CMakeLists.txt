@@ -88,6 +88,7 @@ mt_option(MOMENTUM_BUILD_EXAMPLES "Enable building examples" OFF)
 mt_option(MOMENTUM_BUILD_RERUN "Build native Rerun C++ visualization support" ON)
 mt_option(MOMENTUM_ENABLE_PROFILING "Enable building with profiling annotations" OFF)
 mt_option(MOMENTUM_ENABLE_SIMD "Enable building with SIMD instructions" ON)
+mt_option(MOMENTUM_SINGLE_THREADED "Run all Momentum work serially on the calling thread, without dispenso" OFF)
 mt_option(MOMENTUM_INSTALL_EXAMPLES "Install examples" OFF)
 mt_option(MOMENTUM_USE_SYSTEM_GOOGLETEST "Use GoogleTest installed in system" OFF)
 mt_option(MOMENTUM_USE_SYSTEM_MDSPAN "Use mdspan installed in system" OFF)
@@ -316,6 +317,20 @@ mt_library(
     spdlog::spdlog_header_only
   PUBLIC_COMPILE_DEFINITIONS
     MOMENTUM_WITH_SPDLOG=1
+)
+
+if(MOMENTUM_SINGLE_THREADED)
+  set(momentum_parallel_link_libraries)
+else()
+  set(momentum_parallel_link_libraries Dispenso::dispenso)
+endif()
+
+mt_library(
+  NAME parallel
+  HEADERS_VARS parallel_public_headers
+  PUBLIC_LINK_LIBRARIES
+    common
+    ${momentum_parallel_link_libraries}
 )
 
 mt_library(
@@ -926,6 +941,12 @@ if(MOMENTUM_BUILD_TESTING)
     NAME common_test
     SOURCES_VARS common_test_sources
     LINK_LIBRARIES common
+  )
+
+  mt_test(
+    NAME parallel_test
+    SOURCES_VARS parallel_test_sources
+    LINK_LIBRARIES parallel
   )
 
   mt_test(
