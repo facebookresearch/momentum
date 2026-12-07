@@ -29,7 +29,9 @@
 #include "momentum/test/character/character_helpers.h"
 #include "momentum/test/solver/solver_test_helpers.h"
 
+#if !defined(MOMENTUM_SINGLE_THREADED)
 #include <dispenso/thread_pool.h>
+#endif
 
 #include <gtest/gtest.h>
 
@@ -538,6 +540,9 @@ TYPED_TEST(SequenceSolverTest, CompareCholeskyPerFrameOnlyAcrossBatchesAndIterat
 
   SequenceCholeskySolverT<T> solverCholesky(solverOptionsCholesky, &sequenceSolverFunctionCholesky);
   Eigen::VectorX<T> parametersCholesky = parametersInit;
+#if defined(MOMENTUM_SINGLE_THREADED)
+  solverCholesky.solve(parametersCholesky);
+#else
   auto& threadPool = dispenso::globalThreadPool();
   const auto originalWorkerCount = threadPool.numThreads();
   threadPool.resize(kWorkerCount);
@@ -548,6 +553,7 @@ TYPED_TEST(SequenceSolverTest, CompareCholeskyPerFrameOnlyAcrossBatchesAndIterat
     throw;
   }
   threadPool.resize(originalWorkerCount);
+#endif
   const T errCholesky = sequenceSolverFunctionCholesky.getError(parametersCholesky);
 
   EXPECT_NEAR(errQr, errCholesky, Eps<T>(5e-5f, 1e-8));
