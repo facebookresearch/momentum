@@ -463,7 +463,7 @@ mt_library(
     Eigen3::Eigen
     Microsoft.GSL::GSL
   PRIVATE_LINK_LIBRARIES
-    Dispenso::dispenso
+    parallel
 )
 
 mt_library(
