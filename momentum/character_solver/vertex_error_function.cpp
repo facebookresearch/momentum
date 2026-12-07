@@ -11,8 +11,7 @@
 #include "momentum/character/mesh_state.h"
 #include "momentum/character/skeleton.h"
 #include "momentum/common/checks.h"
-
-#include <dispenso/parallel_for.h>
+#include "momentum/common/parallel.h"
 
 #include <numeric>
 
@@ -104,8 +103,8 @@ double VertexErrorFunctionT<T, Data, FuncDim>::getGradient(
   }
   MT_CHECK_NOTNULL(meshState.posedMesh_);
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = static_cast<uint32_t>(maxThreads_);
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = static_cast<uint32_t>(maxThreads_);
 
   const SkeletonDerivativeT<T> skeletonDerivative(
       this->skeleton_,
@@ -117,7 +116,7 @@ double VertexErrorFunctionT<T, Data, FuncDim>::getGradient(
   const T lossInvC2 = loss_.invC2();
 
   std::vector<std::tuple<double, VectorX<T>>> errorGradThread;
-  dispenso::parallel_for(
+  parallelForWithState(
       errorGradThread,
       [&]() -> std::tuple<double, VectorX<T>> {
         return {0.0, VectorX<T>::Zero(this->parameterTransform_.numAllModelParameters())};
@@ -168,7 +167,7 @@ double VertexErrorFunctionT<T, Data, FuncDim>::getGradient(
         skeletonDerivative.template accumulateVertexGradient<FuncDim>(
             vertexIndex, worldVec, dfdv, weightedResidual, state, meshState, character_, gradLocal);
       },
-      dispensoOptions);
+      parallelOptions);
 
   if (!errorGradThread.empty()) {
     errorGradThread[0] = std::accumulate(
@@ -201,8 +200,8 @@ double VertexErrorFunctionT<T, Data, FuncDim>::getJacobian(
   }
   MT_CHECK_NOTNULL(meshState.posedMesh_);
 
-  auto dispensoOptions = dispenso::ParForOptions();
-  dispensoOptions.maxThreads = static_cast<uint32_t>(maxThreads_);
+  ParallelForOptions parallelOptions;
+  parallelOptions.maxThreads = static_cast<uint32_t>(maxThreads_);
 
   const SkeletonDerivativeT<T> skeletonDerivative(
       this->skeleton_,
@@ -214,7 +213,7 @@ double VertexErrorFunctionT<T, Data, FuncDim>::getJacobian(
   const T lossInvC2Jac = loss_.invC2();
 
   std::vector<double> errorThread;
-  dispenso::parallel_for(
+  parallelForWithState(
       errorThread,
       [&]() -> double { return 0.0; },
       size_t(0),
@@ -263,7 +262,7 @@ double VertexErrorFunctionT<T, Data, FuncDim>::getJacobian(
         skeletonDerivative.template accumulateVertexJacobian<FuncDim>(
             vertexIndex, worldVec, dfdv, deriv, state, meshState, character_, jacobian, rowIndex);
       },
-      dispensoOptions);
+      parallelOptions);
 
   usedRows = static_cast<int>(numConstraints * FuncDim);
 
