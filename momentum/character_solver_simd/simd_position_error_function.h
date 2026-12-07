@@ -12,9 +12,9 @@
 #include <momentum/character_solver/fwd.h>
 #include <momentum/character_solver/skeleton_error_function.h>
 #include <momentum/common/aligned.h>
+#include <momentum/common/maybe_atomic.h>
 
 #include <array>
-#include <atomic>
 #include <cstdint>
 
 namespace momentum {
@@ -58,7 +58,7 @@ struct SimdPositionConstraints final {
   float* weights;
 
   // store the number of constraints per joint
-  std::array<std::atomic<uint32_t>, kMaxJoints> constraintCount;
+  std::array<MaybeAtomic<uint32_t>, kMaxJoints> constraintCount;
   int numJoints;
 };
 
@@ -75,19 +75,17 @@ class SimdPositionErrorFunction : public SkeletonErrorFunction {
   /// The dimensionality of each constraint.
   static constexpr size_t kConstraintDim = 3;
 
-  /// @param maxThreads An optional parameter that specifies the maximum number of threads to be
-  /// used with dispenso::parallel_for. If this parameter is set to zero, the function will run in
-  /// serial mode, i.e., it will not use any additional threads. By default, the value is set to the
-  /// maximum allowable size of a uint32_t, which is also the default for dispenso.
+  /// @param maxThreads Maximum number of threads used to evaluate the constraints, including the
+  /// calling thread. Zero or one runs on the calling thread. Ignored when Momentum is built with
+  /// `MOMENTUM_SINGLE_THREADED`.
   explicit SimdPositionErrorFunction(
       const Skeleton& skel,
       const ParameterTransform& pt,
       uint32_t maxThreads = std::numeric_limits<uint32_t>::max());
 
-  /// @param maxThreads An optional parameter that specifies the maximum number of threads to be
-  /// used with dispenso::parallel_for. If this parameter is set to zero, the function will run in
-  /// serial mode, i.e., it will not use any additional threads. By default, the value is set to the
-  /// maximum allowable size of a uint32_t, which is also the default for dispenso.
+  /// @param maxThreads Maximum number of threads used to evaluate the constraints, including the
+  /// calling thread. Zero or one runs on the calling thread. Ignored when Momentum is built with
+  /// `MOMENTUM_SINGLE_THREADED`.
   explicit SimdPositionErrorFunction(
       const Character& character,
       uint32_t maxThreads = std::numeric_limits<uint32_t>::max());
