@@ -105,6 +105,10 @@ if(MOMENTUM_ENABLE_PROFILING AND CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CMAKE_S
   set(MOMENTUM_ENABLE_PROFILING OFF CACHE BOOL "Enable building with profiling annotations" FORCE)
 endif()
 
+if(MOMENTUM_SINGLE_THREADED AND MOMENTUM_BUILD_PYMOMENTUM)
+  message(FATAL_ERROR "MOMENTUM_SINGLE_THREADED does not support MOMENTUM_BUILD_PYMOMENTUM: PyMomentum uses Dispenso directly.")
+endif()
+
 if(MOMENTUM_INSTALL_EXAMPLES AND NOT MOMENTUM_BUILD_EXAMPLES)
   message(WARNING "MOMENTUM_INSTALL_EXAMPLES is ON, but MOMENTUM_BUILD_EXAMPLES is OFF. No examples will be built or installed.")
 endif()
@@ -134,13 +138,15 @@ endif()
 # 3rd party
 find_package(Ceres CONFIG REQUIRED)
 find_package(CLI11 CONFIG REQUIRED)
-find_package(Dispenso CONFIG REQUIRED)
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  # GCC 14 reports noisy -Wstringop-overflow diagnostics from Dispenso's
-  # vendored moodycamel queue during template instantiation. The include
-  # directories are already marked as system, but the warning still appears in
-  # every translation unit using dispenso::parallel_for and overwhelms CI logs.
-  target_compile_options(Dispenso::dispenso INTERFACE -Wno-stringop-overflow)
+if(NOT MOMENTUM_SINGLE_THREADED)
+  find_package(Dispenso CONFIG REQUIRED)
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # GCC 14 reports noisy -Wstringop-overflow diagnostics from Dispenso's
+    # vendored moodycamel queue during template instantiation. The include
+    # directories are already marked as system, but the warning still appears in
+    # every translation unit using dispenso::parallel_for and overwhelms CI logs.
+    target_compile_options(Dispenso::dispenso INTERFACE -Wno-stringop-overflow)
+  endif()
 endif()
 find_package(drjit CONFIG REQUIRED)
 # DrJit's debug assertions emit jit_raise references when NDEBUG is unset. Keep
@@ -319,6 +325,7 @@ mt_library(
     MOMENTUM_WITH_SPDLOG=1
 )
 
+# Momentum's internal parallel loops use Dispenso unless built single-threaded.
 if(MOMENTUM_SINGLE_THREADED)
   set(momentum_parallel_link_libraries)
 else()
@@ -511,7 +518,7 @@ mt_library(
   PUBLIC_LINK_LIBRARIES
     character_solver
     Ceres::ceres
-    Dispenso::dispenso
+    ${momentum_parallel_link_libraries}
 )
 
 mt_library(
