@@ -26,6 +26,7 @@
 // - 0.26+: set_time_seconds deprecated -> use set_time_duration_secs
 // - 0.28+: Transform3D::with_axis_length removed (use Axes3D archetype instead)
 // - 0.29+: No breaking API changes affecting this codebase
+// - 0.45+: rerun::datatypes removed (renamed to rerun::encodings in 0.37); use the rerun:: aliases
 //
 // The RERUN_VERSION_GE macro is available since rerun 0.18.
 
