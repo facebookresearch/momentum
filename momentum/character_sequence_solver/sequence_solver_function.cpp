@@ -14,10 +14,9 @@
 #include "momentum/character_sequence_solver/sequence_error_function.h"
 #include "momentum/character_solver/skeleton_error_function.h"
 #include "momentum/common/checks.h"
+#include "momentum/common/parallel.h"
 #include "momentum/common/profile.h"
 #include "momentum/math/online_householder_qr.h"
-
-#include <dispenso/parallel_for.h>
 
 #include <atomic>
 #include <numeric>
@@ -168,7 +167,7 @@ void SequenceSolverFunctionT<T>::setFrameParametersFromJoinedParameterVector(
     const Eigen::VectorX<T>& parameters) {
   const auto nFrames = getNumFrames();
   MT_CHECK(parameters.size() == gsl::narrow_cast<Eigen::Index>(this->numParameters_));
-  dispenso::parallel_for(0, nFrames, [&](size_t f) {
+  parallelFor(0, nFrames, [&](size_t f) {
     for (size_t k = 0; k < perFrameParameterIndices_.size(); ++k) {
       frameParameters_[f](perFrameParameterIndices_[k]) =
           parameters(perFrameParameterIndices_.size() * f + k);
@@ -191,11 +190,14 @@ double SequenceSolverFunctionT<T>::getError(const Eigen::VectorX<T>& parameters)
 
   // sum up error for all per-frame error functions using thread-local states
   std::vector<double> perFrameErrors(nFrames);
+  ParallelForOptions oneFramePerChunk;
+  oneFramePerChunk.chunkSize = 1;
   std::vector<PerFrameStateT<T>> states;
-  dispenso::parallel_for(
+  parallelForRangeWithState(
       states,
       []() -> PerFrameStateT<T> { return PerFrameStateT<T>(); },
-      dispenso::makeChunkedRange(0, nFrames, 1),
+      0,
+      nFrames,
       [&](PerFrameStateT<T>& state, size_t rangeStart, size_t rangeEnd) {
         for (size_t f = rangeStart; f < rangeEnd; ++f) {
           state.skeletonState.set(
@@ -213,7 +215,8 @@ double SequenceSolverFunctionT<T>::getError(const Eigen::VectorX<T>& parameters)
                 errf->getError(frameParameters_[f], state.skeletonState, state.meshState);
           }
         }
-      });
+      },
+      oneFramePerChunk);
 
   // Now sum up the sequence error functions (single-threaded)
   std::vector<SkeletonStateT<T>> skelStates;
@@ -651,7 +654,7 @@ void SequenceSolverFunctionT<T>::addErrorFunction(
     needsMeshPerFrame_.store(true, std::memory_order_relaxed);
   }
   if (frame == kAllFrames) {
-    dispenso::parallel_for(0, getNumFrames(), [this, errorFunction](size_t iFrame) {
+    parallelFor(0, getNumFrames(), [this, errorFunction](size_t iFrame) {
       addErrorFunction(iFrame, errorFunction);
     });
   } else {
@@ -670,7 +673,7 @@ void SequenceSolverFunctionT<T>::addSequenceErrorFunction(
   }
   if (frame == kAllFrames) {
     if (getNumFrames() >= errorFunction->numFrames()) {
-      dispenso::parallel_for(
+      parallelFor(
           0, getNumFrames() - errorFunction->numFrames() + 1, [this, errorFunction](size_t iFrame) {
             addSequenceErrorFunction(iFrame, errorFunction);
           });

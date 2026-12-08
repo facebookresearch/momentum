@@ -59,7 +59,8 @@ struct SequenceSolverOptionsBase : SolverOptions {
   /// Flag to enable line search during optimization.
   bool doLineSearch = false;
 
-  /// Flag to enable multithreaded sequence processing.
+  /// Flag to enable multithreaded sequence processing. Ignored when Momentum is built with
+  /// `MOMENTUM_SINGLE_THREADED`.
   bool multithreaded = false;
 
   /// Flag to enable a progress bar during optimization.
