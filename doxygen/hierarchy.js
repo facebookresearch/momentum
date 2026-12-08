@@ -183,6 +183,7 @@ var hierarchy =
     [ "momentum::OnlineHouseholderQR&lt; T &gt;", "classmomentum_1_1OnlineHouseholderQR.html", null ],
     [ "momentum::OrientationConstraintStateT&lt; T &gt;", "structmomentum_1_1OrientationConstraintStateT.html", null ],
     [ "momentum::OrientationConstraintT&lt; T &gt;", "structmomentum_1_1OrientationConstraintT.html", null ],
+    [ "momentum::ParallelForOptions", "structmomentum_1_1ParallelForOptions.html", null ],
     [ "momentum::ParameterLimit", "structmomentum_1_1ParameterLimit.html", null ],
     [ "momentum::ParameterTransformT&lt; T &gt;", "structmomentum_1_1ParameterTransformT.html", null ],
     [ "momentum::PerFrameStateT&lt; T &gt;", "structmomentum_1_1PerFrameStateT.html", null ],

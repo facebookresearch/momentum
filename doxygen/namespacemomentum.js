@@ -15,6 +15,7 @@ var namespacemomentum =
     [ "io_detail", "namespacemomentum_1_1io__detail.html", "namespacemomentum_1_1io__detail" ],
     [ "AlignedDeleter", "structmomentum_1_1AlignedDeleter.html", "structmomentum_1_1AlignedDeleter" ],
     [ "AlignedAllocator", "classmomentum_1_1AlignedAllocator.html", "classmomentum_1_1AlignedAllocator" ],
+    [ "ParallelForOptions", "structmomentum_1_1ParallelForOptions.html", "structmomentum_1_1ParallelForOptions" ],
     [ "ProgressBar", "classmomentum_1_1ProgressBar.html", "classmomentum_1_1ProgressBar" ],
     [ "CoordinateSystem", "structmomentum_1_1CoordinateSystem.html", "structmomentum_1_1CoordinateSystem" ],
     [ "LowRankCovarianceMatrixT", "classmomentum_1_1LowRankCovarianceMatrixT.html", "classmomentum_1_1LowRankCovarianceMatrixT" ],
@@ -1133,6 +1134,7 @@ var namespacemomentum =
     [ "MatrixXi", "namespacemomentum.html#ab5fb2b63f59f7243fd99b62af4a55656", null ],
     [ "MatrixXs", "namespacemomentum.html#a285baaf0fd404315312de33bcc6fec0b", null ],
     [ "MatrixXu", "namespacemomentum.html#afc0e6d848e4d4a7999fc03a266afe3fd", null ],
+    [ "MaybeAtomic", "namespacemomentum.html#a28658707d70d95dfb3ee9ab134ad7bad", null ],
     [ "Mesh", "namespacemomentum.html#a662507d90801d201dd6192f5fa99f42a", null ],
     [ "Mesh_const_p", "namespacemomentum.html#afdc39ee969fd8ceaa44a6db35feb405b", null ],
     [ "Mesh_const_u", "namespacemomentum.html#abe6279e5734a54a1efce9be55b10085e", null ],
@@ -2526,6 +2528,10 @@ var namespacemomentum =
       [ "Debug", "namespacemomentum.html#a0da6407898e254fc522385ff8028bf1baa603905470e2a5b8c13e96b579ef0dba", null ],
       [ "Trace", "namespacemomentum.html#a0da6407898e254fc522385ff8028bf1badd4ec0ac4e58f7c32a01244ae91150b1", null ]
     ] ],
+    [ "ParallelChunking", "namespacemomentum.html#aced3e427e08474596b5b34e1995898d8", [
+      [ "Static", "namespacemomentum.html#aced3e427e08474596b5b34e1995898d8a84a8921b25f505d0d2077aeb5db4bc16", null ],
+      [ "Adaptive", "namespacemomentum.html#aced3e427e08474596b5b34e1995898d8a1244cba6ca79bfda45de46141d32ea7b", null ]
+    ] ],
     [ "Permissive", "namespacemomentum.html#a2a7718a853401b9a2e58708e950a7077", [
       [ "No", "namespacemomentum.html#a2a7718a853401b9a2e58708e950a7077abafd7322c6e97d25b6299b5d6fe8920b", null ],
       [ "Yes", "namespacemomentum.html#a2a7718a853401b9a2e58708e950a7077a93cba07454f06a4a960172bbd6e2a435", null ]
@@ -3039,6 +3045,11 @@ var namespacemomentum =
     [ "overlaps", "namespacemomentum.html#af6147994fdcc226edada1f6c7a94c63f", null ],
     [ "overlapsCapsuleCenteredPrimitive", "namespacemomentum.html#abdbb1e703431b3639b2e2464992cc99a", null ],
     [ "padToSimdAlignment", "namespacemomentum.html#a379a9f29239952580ea7d8f72fb6ad06", null ],
+    [ "parallelFor", "namespacemomentum.html#ae897ba8e8d175a0a90f5cf430e4f90ef", null ],
+    [ "parallelForRange", "namespacemomentum.html#a57db89b7b30ea6eb47846e47a5da18b3", null ],
+    [ "parallelForRangeWithState", "namespacemomentum.html#a260663a923d7ebc7f22522c1848bf9c9", null ],
+    [ "parallelForWithState", "namespacemomentum.html#aa7efc55916e5fb3fad8f4b0f52b57c02", null ],
+    [ "parallelWorkerCount", "namespacemomentum.html#a13cae9a97a3b38d1d93383bf72836556", null ],
     [ "parameterLimitsFromJson", "namespacemomentum.html#a05a1cc0958a1517cd60bbb0be5fdee7b", null ],
     [ "parameterLimitsToJson", "namespacemomentum.html#ae26c3dc6f93d764f27b701b6ba8e6fc1", null ],
     [ "parameterSetsFromJson", "namespacemomentum.html#acb8cef1c4ffba9a25bf0261f3d6c96c5", null ],

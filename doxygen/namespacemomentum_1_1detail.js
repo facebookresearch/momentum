@@ -41,6 +41,7 @@ var namespacemomentum_1_1detail =
     [ "isUnsignedInteger", "namespacemomentum_1_1detail.html#ad0d1403d2bf155f057200af12fc6d725", null ],
     [ "makeCollisionBoxLogData", "namespacemomentum_1_1detail.html#a7e948fa829b7221fd155441c7a5b30da", null ],
     [ "makeCollisionEllipsoidLogData", "namespacemomentum_1_1detail.html#af40f20c6a3b560d6113dc737b30b191f", null ],
+    [ "makeDispensoRange", "namespacemomentum_1_1detail.html#a33300ccb61ee71c99d9e0e8bce407259", null ],
     [ "normalizedComponent", "namespacemomentum_1_1detail.html#aef056d4942fc8853a5f0a3a9cd91adf7", null ],
     [ "readAccessorComponents", "namespacemomentum_1_1detail.html#af902803bda807ad6819b2eb8bad1bacb", null ],
     [ "readComponent", "namespacemomentum_1_1detail.html#a275742f2315338b4603855c09f2e953e", null ],
@@ -48,6 +49,7 @@ var namespacemomentum_1_1detail =
     [ "storedComponent", "namespacemomentum_1_1detail.html#a67499251f9dea188b8ad249bd1da9e9c", null ],
     [ "throwImpl", "namespacemomentum_1_1detail.html#a1809e5f22ece83c7f57a9887a8b114bd", null ],
     [ "throwImpl", "namespacemomentum_1_1detail.html#a7bfc6cd509e5a82687cf5f420b553aff", null ],
+    [ "toDispensoOptions", "namespacemomentum_1_1detail.html#a3206b2be6ce6a4196698071781ac3867", null ],
     [ "is_base_of_matrix_v", "namespacemomentum_1_1detail.html#a9763013f6c3661770f83e7a1ed7e523e", null ],
     [ "is_compatible_to_uniform_int_distribution_v", "namespacemomentum_1_1detail.html#a00c056f5c0aaa3a107413897bfcfc8d8", null ],
     [ "kQrTargetRowsPerChunk", "namespacemomentum_1_1detail.html#ab096646ba1e4ca00d9289cd7cd3f4da7", null ]

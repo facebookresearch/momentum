@@ -24,6 +24,7 @@ var annotated_dup =
       ] ],
       [ "AlignedDeleter", "structmomentum_1_1AlignedDeleter.html", "structmomentum_1_1AlignedDeleter" ],
       [ "AlignedAllocator", "classmomentum_1_1AlignedAllocator.html", "classmomentum_1_1AlignedAllocator" ],
+      [ "ParallelForOptions", "structmomentum_1_1ParallelForOptions.html", "structmomentum_1_1ParallelForOptions" ],
       [ "ProgressBar", "classmomentum_1_1ProgressBar.html", "classmomentum_1_1ProgressBar" ],
       [ "CoordinateSystem", "structmomentum_1_1CoordinateSystem.html", "structmomentum_1_1CoordinateSystem" ],
       [ "LowRankCovarianceMatrixT", "classmomentum_1_1LowRankCovarianceMatrixT.html", "classmomentum_1_1LowRankCovarianceMatrixT" ],

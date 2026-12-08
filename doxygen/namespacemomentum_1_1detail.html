@@ -140,6 +140,9 @@ Functions</h2></td></tr>
 <tr class="memdesc:a7bfc6cd509e5a82687cf5f420b553aff"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fallback when exceptions are disabled: write the formatted message to stderr and abort.  <br /></td></tr>
 <tr class="memitem:a1809e5f22ece83c7f57a9887a8b114bd" id="r_a1809e5f22ece83c7f57a9887a8b114bd"><td class="memTemplParams" colspan="2">template&lt;typename Exception&gt; </td></tr>
 <tr class="memitem:a1809e5f22ece83c7f57a9887a8b114bd template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1809e5f22ece83c7f57a9887a8b114bd">throwImpl</a> ()</td></tr>
+<tr class="memitem:a3206b2be6ce6a4196698071781ac3867" id="r_a3206b2be6ce6a4196698071781ac3867"><td class="memItemLeft" align="right" valign="top">dispenso::ParForOptions&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3206b2be6ce6a4196698071781ac3867">toDispensoOptions</a> (const <a class="el" href="structmomentum_1_1ParallelForOptions.html">ParallelForOptions</a> &amp;options)</td></tr>
+<tr class="memitem:a33300ccb61ee71c99d9e0e8bce407259" id="r_a33300ccb61ee71c99d9e0e8bce407259"><td class="memTemplParams" colspan="2">template&lt;typename IntegerA, typename IntegerB&gt; </td></tr>
+<tr class="memitem:a33300ccb61ee71c99d9e0e8bce407259 template"><td class="memItemLeft" align="right" valign="top">auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a33300ccb61ee71c99d9e0e8bce407259">makeDispensoRange</a> (IntegerA begin, IntegerB end, const <a class="el" href="structmomentum_1_1ParallelForOptions.html">ParallelForOptions</a> &amp;options)</td></tr>
 <tr class="memitem:ac36a41e97a505c475623cb0782c2b430" id="r_ac36a41e97a505c475623cb0782c2b430"><td class="memTemplParams" colspan="2">template&lt;template&lt; typename... &gt; class C, typename... Ts&gt; </td></tr>
 <tr class="memitem:ac36a41e97a505c475623cb0782c2b430 template"><td class="memItemLeft" align="right" valign="top">std::true_type&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac36a41e97a505c475623cb0782c2b430">is_base_of_template_impl</a> (const C&lt; Ts... &gt; *)</td></tr>
 <tr class="memitem:a14fe915391d132242af24a2b2435d8d0" id="r_a14fe915391d132242af24a2b2435d8d0"><td class="memTemplParams" colspan="2">template&lt;template&lt; typename... &gt; class C&gt; </td></tr>
@@ -658,7 +661,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="sequence__solver__base_8h_source.html#l00035">35</a> of file <a class="el" href="sequence__solver__base_8h_source.html">sequence_solver_base.h</a>.</p>
 
-<p class="reference">References <a class="el" href="sequence__solver__function_8h_source.html#l00124">momentum::SequenceSolverFunctionT&lt; T &gt;::getParameterTransform()</a>, and <a class="el" href="sequence__solver__function_8h_source.html#l00098">momentum::SequenceSolverFunctionT&lt; T &gt;::getPerFrameParameterIndices()</a>.</p>
+<p class="reference">References <a class="el" href="sequence__solver__function_8h_source.html#l00123">momentum::SequenceSolverFunctionT&lt; T &gt;::getParameterTransform()</a>, and <a class="el" href="sequence__solver__function_8h_source.html#l00097">momentum::SequenceSolverFunctionT&lt; T &gt;::getPerFrameParameterIndices()</a>.</p>
 
 </div>
 </div>
@@ -1062,6 +1065,46 @@ template&lt;template&lt; typename... &gt; class C, typename... Ts&gt; </div>
 
 </div>
 </div>
+<a id="a33300ccb61ee71c99d9e0e8bce407259" name="a33300ccb61ee71c99d9e0e8bce407259"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a33300ccb61ee71c99d9e0e8bce407259">&#9670;&#160;</a></span>makeDispensoRange()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename IntegerA, typename IntegerB&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">auto momentum::detail::makeDispensoRange </td>
+          <td>(</td>
+          <td class="paramtype">IntegerA</td>          <td class="paramname"><span class="paramname"><em>begin</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">IntegerB</td>          <td class="paramname"><span class="paramname"><em>end</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1ParallelForOptions.html">ParallelForOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="parallel_8h_source.html#l00071">71</a> of file <a class="el" href="parallel_8h_source.html">parallel.h</a>.</p>
+
+<p class="reference">References <a class="el" href="parallel_8h_source.html#l00053">momentum::ParallelForOptions::chunkSize</a>, and <a class="el" href="parallel_8h_source.html#l00059">toDispensoOptions()</a>.</p>
+
+</div>
+</div>
 <a id="aef056d4942fc8853a5f0a3a9cd91adf7" name="aef056d4942fc8853a5f0a3a9cd91adf7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#aef056d4942fc8853a5f0a3a9cd91adf7">&#9670;&#160;</a></span>normalizedComponent()</h2>
 
@@ -1301,6 +1344,37 @@ template&lt;typename Exception = DefaultException, typename... Args&gt; </div>
 <p>Fallback when exceptions are disabled: write the formatted message to stderr and abort. </p>
 
 <p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00086">86</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+</div>
+</div>
+<a id="a3206b2be6ce6a4196698071781ac3867" name="a3206b2be6ce6a4196698071781ac3867"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3206b2be6ce6a4196698071781ac3867">&#9670;&#160;</a></span>toDispensoOptions()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">dispenso::ParForOptions momentum::detail::toDispensoOptions </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="structmomentum_1_1ParallelForOptions.html">ParallelForOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="parallel_8h_source.html#l00059">59</a> of file <a class="el" href="parallel_8h_source.html">parallel.h</a>.</p>
+
+<p class="reference">References <a class="el" href="parallel_8h_source.html#l00035">momentum::Adaptive</a>, <a class="el" href="parallel_8h_source.html#l00049">momentum::ParallelForOptions::chunking</a>, <a class="el" href="parallel_8h_source.html#l00043">momentum::ParallelForOptions::maxThreads</a>, and <a class="el" href="parallel_8h_source.html#l00046">momentum::ParallelForOptions::minItemsPerChunk</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="parallel_8h_source.html#l00071">makeDispensoRange()</a>.</p>
 
 </div>
 </div>

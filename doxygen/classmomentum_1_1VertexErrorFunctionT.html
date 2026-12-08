@@ -145,7 +145,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a08881e5fc4486be0ab7e33f378642200" id="r_a08881e5fc4486be0ab7e33f378642200"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a08881e5fc4486be0ab7e33f378642200">getJacobianSize</a> () const final</td></tr>
 <tr class="memdesc:a08881e5fc4486be0ab7e33f378642200"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the Jacobian size.  <br /></td></tr>
 <tr class="memitem:a3bcceb0162598753d01a179d378a0a86" id="r_a3bcceb0162598753d01a179d378a0a86"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3bcceb0162598753d01a179d378a0a86">setMaxThreads</a> (size_t maxThreads)</td></tr>
-<tr class="memdesc:a3bcceb0162598753d01a179d378a0a86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the maximum number of threads for parallel execution.  <br /></td></tr>
+<tr class="memdesc:a3bcceb0162598753d01a179d378a0a86"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the maximum number of threads used to evaluate the constraints, including the calling thread.  <br /></td></tr>
 <tr class="memitem:a1581ac4d520cc25a6801e9883e55b60f" id="r_a1581ac4d520cc25a6801e9883e55b60f"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1581ac4d520cc25a6801e9883e55b60f">getError</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState) override</td></tr>
 <tr class="memdesc:a1581ac4d520cc25a6801e9883e55b60f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Computes the error.  <br /></td></tr>
 <tr class="memitem:a73db47ec671c8912a5135bf683d5541d" id="r_a73db47ec671c8912a5135bf683d5541d"><td class="memItemLeft" align="right" valign="top">double&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a73db47ec671c8912a5135bf683d5541d">getGradient</a> (const <a class="el" href="structmomentum_1_1ModelParametersT.html">ModelParametersT</a>&lt; T &gt; &amp;params, const <a class="el" href="structmomentum_1_1SkeletonStateT.html">SkeletonStateT</a>&lt; T &gt; &amp;state, const <a class="el" href="structmomentum_1_1MeshStateT.html">MeshStateT</a>&lt; T &gt; &amp;meshState, Eigen::Ref&lt; Eigen::VectorX&lt; T &gt; &gt; gradient) override</td></tr>
@@ -195,7 +195,7 @@ class momentum::VertexErrorFunctionT&lt; T, Data, FuncDim &gt;</div><p>Mid-level
 <p>Derived classes implement <a class="el" href="#a1f90ad7d3b71bdcdaa15eb536b8cbb8f" title="Computes the residual and derivatives.">evalFunction()</a> with vertex-specific logic. The base class handles:</p><ul>
 <li>Computing world-space vertex position from mesh state</li>
 <li>Skinning weight-based derivative chain rule via <a class="el" href="classmomentum_1_1SkeletonDerivativeT.html" title="Shared utility for derivative computation in error functions.">SkeletonDerivativeT</a></li>
-<li>Threading via dispenso</li>
+<li>Optional multithreading across constraints (see <a class="el" href="#a3bcceb0162598753d01a179d378a0a86" title="Sets the maximum number of threads used to evaluate the constraints, including the calling thread.">setMaxThreads()</a>)</li>
 <li>Generalized loss function</li>
 </ul>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
@@ -296,9 +296,9 @@ template&lt;typename T, class Data, size_t FuncDim&gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00022">22</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00021">21</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00168">character_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00170">loss_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00021">momentum::SkeletonErrorFunctionT&lt; T &gt;::SkeletonErrorFunctionT()</a>.</p>
+<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00170">character_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00172">loss_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00021">momentum::SkeletonErrorFunctionT&lt; T &gt;::SkeletonErrorFunctionT()</a>.</p>
 
 </div>
 </div>
@@ -349,9 +349,9 @@ template&lt;typename T, class Data, size_t FuncDim&gt; </div>
 
 <p>Adds a constraint. </p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00042">42</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00041">41</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00169">constraints_</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, and <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>.</p>
+<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00171">constraints_</a>, <a class="el" href="character_2types_8h_source.html#l00182">momentum::kInvalidIndex</a>, and <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="vertex__error__function_8h_source.html#l00096">momentum::VertexErrorFunctionT&lt; T, VertexNormalDataT&lt; T &gt;, 1 &gt;::addConstraints()</a>.</p>
 
@@ -407,9 +407,9 @@ template&lt;typename T, class Data, size_t FuncDim&gt; </div>
 
 <p>Clears all constraints. </p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00053">53</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00052">52</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00169">constraints_</a>.</p>
+<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00171">constraints_</a>.</p>
 
 </div>
 </div>
@@ -478,7 +478,7 @@ template&lt;typename T, class Data, size_t FuncDim = 3&gt; </div>
 
 <p>Implemented in <a class="el" href="classmomentum_1_1VertexNormalErrorFunctionT.html#a88411c606e6e26bef30cdec8138bac00">momentum::VertexNormalErrorFunctionT&lt; T &gt;</a>, <a class="el" href="classmomentum_1_1VertexPlaneErrorFunctionT.html#adb741401c08ea4b0f2891fc0af31e571">momentum::VertexPlaneErrorFunctionT&lt; T &gt;</a>, <a class="el" href="classmomentum_1_1VertexPositionErrorFunctionT.html#a1f31c8a42ce5d6ab67f9eccb02313777">momentum::VertexPositionErrorFunctionT&lt; T &gt;</a>, and <a class="el" href="classmomentum_1_1VertexProjectionErrorFunctionT.html#a06da40896ea6d26c0d0b7aa09f49ba6f">momentum::VertexProjectionErrorFunctionT&lt; T &gt;</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00063">getError()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00096">getGradient()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00190">getJacobian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00062">getError()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00095">getGradient()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00189">getJacobian()</a>.</p>
 
 </div>
 </div>
@@ -511,9 +511,9 @@ template&lt;typename T, class Data, size_t FuncDim&gt; </div>
 
 <p>Reimplemented from <a class="el" href="classmomentum_1_1SkeletonErrorFunctionT.html#abf4f884ae8291616d1e8f141fa46ab13">momentum::SkeletonErrorFunctionT&lt; T &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00032">32</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00031">31</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00168">character_</a>.</p>
+<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00170">character_</a>.</p>
 
 </div>
 </div>
@@ -544,9 +544,9 @@ template&lt;typename T, class Data, size_t FuncDim&gt; </div>
 
 <p>Returns the current constraints. </p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00058">58</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00057">57</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00169">constraints_</a>.</p>
+<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00171">constraints_</a>.</p>
 
 </div>
 </div>
@@ -588,9 +588,9 @@ template&lt;typename T, class Data, size_t FuncDim&gt; </div>
 
 <p>Reimplemented from <a class="el" href="classmomentum_1_1SkeletonErrorFunctionT.html#a9004873fbd8970a3c7026c425f7585f7">momentum::SkeletonErrorFunctionT&lt; T &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00063">63</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00062">62</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00169">constraints_</a>, <a class="el" href="#a1f90ad7d3b71bdcdaa15eb536b8cbb8f">evalFunction()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00175">legacyWeight_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00170">loss_</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00171">constraints_</a>, <a class="el" href="#a1f90ad7d3b71bdcdaa15eb536b8cbb8f">evalFunction()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00177">legacyWeight_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00172">loss_</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -639,9 +639,9 @@ template&lt;typename T, class Data, size_t FuncDim&gt; </div>
 
 <p>Reimplemented in <a class="el" href="classmomentum_1_1VertexNormalErrorFunctionT.html#a1fda165fd5e0129e9c132f1fcdeefdda">momentum::VertexNormalErrorFunctionT&lt; T &gt;</a>, and <a class="el" href="classmomentum_1_1VertexPositionErrorFunctionT.html#a548f78e7dd3a9f71f832d81a2f702e97">momentum::VertexPositionErrorFunctionT&lt; T &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00096">96</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00095">95</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="skeleton__error__function_8h_source.html#l00157">momentum::SkeletonErrorFunctionT&lt; T &gt;::activeJointParams_</a>, <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00168">character_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00169">constraints_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00158">momentum::SkeletonErrorFunctionT&lt; T &gt;::enabledParameters_</a>, <a class="el" href="#a1f90ad7d3b71bdcdaa15eb536b8cbb8f">evalFunction()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00175">legacyWeight_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00170">loss_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00171">maxThreads_</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00155">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00154">momentum::SkeletonErrorFunctionT&lt; T &gt;::skeleton_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="skeleton__error__function_8h_source.html#l00157">momentum::SkeletonErrorFunctionT&lt; T &gt;::activeJointParams_</a>, <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00170">character_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00171">constraints_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00158">momentum::SkeletonErrorFunctionT&lt; T &gt;::enabledParameters_</a>, <a class="el" href="#a1f90ad7d3b71bdcdaa15eb536b8cbb8f">evalFunction()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00177">legacyWeight_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00172">loss_</a>, <a class="el" href="parallel_8h_source.html#l00043">momentum::ParallelForOptions::maxThreads</a>, <a class="el" href="vertex__error__function_8h_source.html#l00173">maxThreads_</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="parallel_8h_source.html#l00142">momentum::parallelForWithState()</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00155">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00154">momentum::SkeletonErrorFunctionT&lt; T &gt;::skeleton_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
 </div>
 </div>
@@ -700,11 +700,11 @@ template&lt;typename T, class Data, size_t FuncDim&gt; </div>
 
 <p>Reimplemented in <a class="el" href="classmomentum_1_1VertexNormalErrorFunctionT.html#a444d016ef084c93d8d70b9da7b71503f">momentum::VertexNormalErrorFunctionT&lt; T &gt;</a>, and <a class="el" href="classmomentum_1_1VertexPositionErrorFunctionT.html#aa526b1061211d821eb13a487a75962db">momentum::VertexPositionErrorFunctionT&lt; T &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00190">190</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00189">189</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="skeleton__error__function_8h_source.html#l00157">momentum::SkeletonErrorFunctionT&lt; T &gt;::activeJointParams_</a>, <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00168">character_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00169">constraints_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00158">momentum::SkeletonErrorFunctionT&lt; T &gt;::enabledParameters_</a>, <a class="el" href="#a1f90ad7d3b71bdcdaa15eb536b8cbb8f">evalFunction()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00190">getJacobian()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00175">legacyWeight_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00170">loss_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00171">maxThreads_</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00155">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00154">momentum::SkeletonErrorFunctionT&lt; T &gt;::skeleton_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
+<p class="reference">References <a class="el" href="skeleton__error__function_8h_source.html#l00157">momentum::SkeletonErrorFunctionT&lt; T &gt;::activeJointParams_</a>, <a class="el" href="math_2types_8h_source.html#l00466">momentum::cast()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00170">character_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00171">constraints_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00158">momentum::SkeletonErrorFunctionT&lt; T &gt;::enabledParameters_</a>, <a class="el" href="#a1f90ad7d3b71bdcdaa15eb536b8cbb8f">evalFunction()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00189">getJacobian()</a>, <a class="el" href="vertex__error__function_8h_source.html#l00177">legacyWeight_</a>, <a class="el" href="vertex__error__function_8h_source.html#l00172">loss_</a>, <a class="el" href="parallel_8h_source.html#l00043">momentum::ParallelForOptions::maxThreads</a>, <a class="el" href="vertex__error__function_8h_source.html#l00173">maxThreads_</a>, <a class="el" href="checks_8h_source.html#l00045">MT_CHECK_NOTNULL</a>, <a class="el" href="parallel_8h_source.html#l00142">momentum::parallelForWithState()</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00155">momentum::SkeletonErrorFunctionT&lt; T &gt;::parameterTransform_</a>, <a class="el" href="mesh__state_8h_source.html#l00032">momentum::MeshStateT&lt; T &gt;::posedMesh_</a>, <a class="el" href="skeleton__error__function_8h_source.html#l00154">momentum::SkeletonErrorFunctionT&lt; T &gt;::skeleton_</a>, and <a class="el" href="skeleton__error__function_8h_source.html#l00156">momentum::SkeletonErrorFunctionT&lt; T &gt;::weight_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00190">getJacobian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00189">getJacobian()</a>.</p>
 
 </div>
 </div>
@@ -801,7 +801,7 @@ template&lt;typename T, class Data, size_t FuncDim&gt; </div>
 
 <p>Reimplemented from <a class="el" href="classmomentum_1_1SkeletonErrorFunctionT.html#aec7acd2180c714506cca74b033ad8b35">momentum::SkeletonErrorFunctionT&lt; T &gt;</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00037">37</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00036">36</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
 
 </div>
 </div>
@@ -824,9 +824,9 @@ template&lt;typename T, class Data, size_t FuncDim&gt; </div>
 
 <p>Sets all constraints, replacing existing ones. </p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00048">48</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8cpp_source.html#l00047">47</a> of file <a class="el" href="vertex__error__function_8cpp_source.html">vertex_error_function.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00169">constraints_</a>.</p>
+<p class="reference">References <a class="el" href="vertex__error__function_8h_source.html#l00171">constraints_</a>.</p>
 
 </div>
 </div>
@@ -855,9 +855,10 @@ template&lt;typename T, class Data, size_t FuncDim = 3&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Sets the maximum number of threads for parallel execution. </p>
+<p>Sets the maximum number of threads used to evaluate the constraints, including the calling thread. </p>
+<p>Zero (the default) or one evaluates them on the calling thread. Ignored when Momentum is built with <span class="tt">MOMENTUM_SINGLE_THREADED</span>. </p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00122">122</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00124">124</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
 
 </div>
 </div>
@@ -884,9 +885,9 @@ template&lt;typename T, class Data, size_t FuncDim = 3&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00168">168</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00170">170</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00032">getCharacter()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00096">getGradient()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00190">getJacobian()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00022">VertexErrorFunctionT()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00031">getCharacter()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00095">getGradient()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00189">getJacobian()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00021">VertexErrorFunctionT()</a>.</p>
 
 </div>
 </div>
@@ -912,9 +913,9 @@ template&lt;typename T, class Data, size_t FuncDim = 3&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00169">169</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00171">171</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00042">addConstraint()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00053">clearConstraints()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00058">getConstraints()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00063">getError()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00096">getGradient()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00190">getJacobian()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00048">setConstraints()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00041">addConstraint()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00052">clearConstraints()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00057">getConstraints()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00062">getError()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00095">getGradient()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00189">getJacobian()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00047">setConstraints()</a>.</p>
 
 </div>
 </div>
@@ -998,9 +999,9 @@ template&lt;typename T, class Data, size_t FuncDim = 3&gt; </div>
 <p>Legacy weight multiplied into error/gradient/Jacobian for backwards compatibility. </p>
 <p>Leaf classes that replace the old <a class="el" href="classmomentum_1_1VertexErrorFunctionT.html" title="Mid-level adapter for single-vertex constraints.">VertexErrorFunctionT</a> set this to kLegacyWeight (1e-4). </p>
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00175">175</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00177">177</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00063">getError()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00096">getGradient()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00190">getJacobian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00062">getError()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00095">getGradient()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00189">getJacobian()</a>.</p>
 
 </div>
 </div>
@@ -1026,9 +1027,9 @@ template&lt;typename T, class Data, size_t FuncDim = 3&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00170">170</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00172">172</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00063">getError()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00096">getGradient()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00190">getJacobian()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00022">VertexErrorFunctionT()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00062">getError()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00095">getGradient()</a>, <a class="el" href="vertex__error__function_8cpp_source.html#l00189">getJacobian()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00021">VertexErrorFunctionT()</a>.</p>
 
 </div>
 </div>
@@ -1054,9 +1055,9 @@ template&lt;typename T, class Data, size_t FuncDim = 3&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00171">171</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="vertex__error__function_8h_source.html#l00173">173</a> of file <a class="el" href="vertex__error__function_8h_source.html">vertex_error_function.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00096">getGradient()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00190">getJacobian()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="vertex__error__function_8cpp_source.html#l00095">getGradient()</a>, and <a class="el" href="vertex__error__function_8cpp_source.html#l00189">getJacobian()</a>.</p>
 
 </div>
 </div>
