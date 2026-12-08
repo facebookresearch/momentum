@@ -12,9 +12,9 @@
 #include <momentum/character_solver/fwd.h>
 #include <momentum/character_solver/skeleton_error_function.h>
 #include <momentum/common/aligned.h>
+#include <momentum/common/maybe_atomic.h>
 
 #include <array>
-#include <atomic>
 #include <cstdint>
 
 namespace momentum {
@@ -74,15 +74,15 @@ struct SimdDistanceConstraints final {
   float* weights;
 
   // Per-joint constraint counters (atomic so addConstraint is safe from concurrent producers).
-  std::array<std::atomic<uint32_t>, kMaxJoints> constraintCount;
+  std::array<MaybeAtomic<uint32_t>, kMaxJoints> constraintCount;
   int numJoints;
 };
 
 /// SIMD-accelerated error function for scalar point-to-point distance constraints.
 ///
 /// Conceptually equivalent to the per-constraint `DistanceErrorFunctionT<float>` in
-/// `character_solver/`, but parallelized across joints with `dispenso::parallel_for` and vectorized
-/// across constraints within each joint with DrJit packets. Use this when the number of distance
+/// `character_solver/`, but parallelized across joints and vectorized across constraints within
+/// each joint with DrJit packets. Use this when the number of distance
 /// constraints is large enough to outweigh the per-call dispatch overhead; otherwise prefer the
 /// generic `DistanceErrorFunctionT`.
 ///
@@ -93,8 +93,9 @@ class SimdDistanceErrorFunction : public SkeletonErrorFunction {
   /// Each constraint produces one residual row.
   static constexpr size_t kConstraintDim = 1;
 
-  /// @param maxThreads Maximum threads dispenso may use; zero forces serial execution. Defaults
-  /// to dispenso's own default.
+  /// @param maxThreads Maximum number of threads used to evaluate the constraints, including the
+  /// calling thread. Zero or one runs on the calling thread. Ignored when Momentum is built with
+  /// `MOMENTUM_SINGLE_THREADED`.
   explicit SimdDistanceErrorFunction(
       const Skeleton& skel,
       const ParameterTransform& pt,
