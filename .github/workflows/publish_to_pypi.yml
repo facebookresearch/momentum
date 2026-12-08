@@ -246,7 +246,7 @@ jobs:
           retention-days: 7
 
   # GPU wheels for Windows (linked against CUDA-enabled PyTorch)
-  # GPU only means linking against CUDA PyTorch; the C++ code itself doesn't use CUDA directly
+  # GPU wheels also contain the CUDA rasterizer binding, which needs the CUDA toolkit to build
   build_gpu_wheels:
     name: pypi-gpu-py${{ matrix.python-version }}-${{ matrix.os-short }}
     runs-on: ${{ matrix.os }}

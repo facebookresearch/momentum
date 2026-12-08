@@ -294,8 +294,9 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aa
 endif()
 
 if(MSVC)
-  add_compile_options(/bigobj)
-  add_compile_options(/utf-8)
+  # C/C++ only: nvcc treats unknown slash options as input files.
+  add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/bigobj>)
+  add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/utf-8>)
 endif()
 
 # Build only PyMomentum, linking the momentum and axel libraries that are

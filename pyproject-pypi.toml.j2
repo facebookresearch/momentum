@@ -11,6 +11,13 @@
     "-DMOMENTUM_ENABLE_SIMD=OFF",
 {%- endmacro %}
 
+{#- GPU wheel args: build the CUDA rasterizer binding (pymomentum._renderer_cuda) -#}
+{#- for the GPU architectures that the cu129 PyTorch wheels support -#}
+{%- macro cmake_cuda_rasterizer_args() %}
+    "-DMOMENTUM_BUILD_CUDA_RASTERIZER=ON",
+    "-DCMAKE_CUDA_ARCHITECTURES=70-real;75-real;80-real;86-real;90-real;100-real;120",
+{%- endmacro %}
+
 {#- Linux-specific args for manylinux compatibility -#}
 {%- macro cmake_linux_args() %}
 {{ cmake_base_args() }}
@@ -19,6 +26,9 @@
     # The pixi environment's pybind11 uses pybind11NewTools which requires python3_add_library
     # from CMake's FindPython, but manylinux Python only has Interpreter component
     "-DMOMENTUM_USE_SYSTEM_PYBIND11=OFF",
+{% if tag == "gpu" %}
+{{ cmake_cuda_rasterizer_args() }}
+{% endif %}
     # Do not static-link libstdc++ into extension modules: duplicated static C++
     # runtime symbols can put later extension imports, notably torch._C, into an
     # incompatible state under Python's default RTLD_LOCAL mode. The Linux wheel
@@ -49,7 +59,7 @@
     "-DCMAKE_CXX_SCAN_FOR_MODULES=OFF",
 {%- endmacro %}
 
-{#- Windows GPU-specific args (same as CPU; GPU only changes the PyTorch variant linked) -#}
+{#- Windows GPU-specific args (CPU args plus the CUDA rasterizer binding) -#}
 {%- macro cmake_windows_gpu_args() %}
     "-DBUILD_SHARED_LIBS=OFF",
     # The generator is selected by the build environment. Windows CI sets
@@ -65,6 +75,7 @@
     # python_add_library before scikit-build-core has enabled that command.
     "-DMOMENTUM_USE_SYSTEM_PYBIND11=OFF",
     "-DCMAKE_CXX_SCAN_FOR_MODULES=OFF",
+{{ cmake_cuda_rasterizer_args() }}
 {%- endmacro %}
 
 
@@ -358,11 +369,22 @@ fi
 [tool.cibuildwheel.linux]
 before-all = """
 {{ cibw_linux_before_all() }}
+{% if tag == "gpu" %}
+
+# The CUDA rasterizer needs nvcc. Use CUDA 12.9 to match the cu129 PyTorch
+# wheels, which also provide the CUDA runtime libraries at import time.
+dnf config-manager --add-repo https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/cuda-rhel8.repo
+dnf install -y cuda-nvcc-12-9 cuda-cudart-devel-12-9 cuda-nvrtc-devel-12-9
+{% endif %}
 """
 # Use manylinux container's gcc-toolset-12 compiler for manylinux_2_28 compatibility
 # Pixi provides dependencies (headers/libs) but we use the container's compiler
 # LD_LIBRARY_PATH is required for auditwheel to find transitive dependencies (libdeflate, libtiff, etc.)
-environment = { PATH = "$HOME/.pixi/bin:$PATH", CMAKE_PREFIX_PATH = "/tmp/build_env/.pixi/envs/default", CONDA_PREFIX = "/tmp/build_env/.pixi/envs/default", MOMENTUM_BUILD_WITH_FBXSDK = "OFF", LD_LIBRARY_PATH = "/tmp/build_env/.pixi/envs/default/lib", CCACHE_DIR = "/ccache", CCACHE_BASEDIR = "/project", CCACHE_NOHASHDIR = "true", CCACHE_COMPRESS = "true", CCACHE_MAXSIZE = "2G", CMAKE_C_COMPILER_LAUNCHER = "ccache", CMAKE_CXX_COMPILER_LAUNCHER = "ccache" }
+{% if tag == "gpu" %}
+# GPU: ATen_ROOT/Torch_ROOT make CMake find the CUDA PyTorch installed by before-build
+# instead of the CPU PyTorch in the pixi environment on CMAKE_PREFIX_PATH.
+{% endif %}
+environment = { PATH = "$HOME/.pixi/bin:$PATH", CMAKE_PREFIX_PATH = "/tmp/build_env/.pixi/envs/default", CONDA_PREFIX = "/tmp/build_env/.pixi/envs/default", MOMENTUM_BUILD_WITH_FBXSDK = "OFF", LD_LIBRARY_PATH = "/tmp/build_env/.pixi/envs/default/lib", CCACHE_DIR = "/ccache", CCACHE_BASEDIR = "/project", CCACHE_NOHASHDIR = "true", CCACHE_COMPRESS = "true", CCACHE_MAXSIZE = "2G", CMAKE_C_COMPILER_LAUNCHER = "ccache", CMAKE_CXX_COMPILER_LAUNCHER = "ccache"{% if tag == "gpu" %}, CUDACXX = "/usr/local/cuda-12.9/bin/nvcc", ATen_ROOT = "$(python -c \"import sysconfig; print(sysconfig.get_path('purelib'))\")/torch", Torch_ROOT = "$(python -c \"import sysconfig; print(sysconfig.get_path('purelib'))\")/torch"{% endif %} }
 # Forward PYMOMENTUM_VARIANT from host env into the manylinux container
 # so variant-aware hooks (before-build, repair-wheel-command, before-test) work correctly.
 # Do NOT also set PYMOMENTUM_VARIANT in the environment table above — that would
@@ -409,6 +431,7 @@ import sys
 _NATIVE_MODULES = {
     f"{__name__}.{module}"
     for module in (
+        "_renderer_cuda",
         "axel",
         "camera",
         "diff_geometry",
@@ -482,6 +505,10 @@ is_skip_lib() {
         libresolv*|libnss*|ld-linux*) return 0 ;;
         libgcc_s*) return 0 ;;
         libpython*) return 0 ;;
+{% if tag == "gpu" %}
+        # CUDA PyTorch wheels provide the CUDA runtime libraries.
+        libcudart*|libnvrtc*) return 0 ;;
+{% endif %}
         *) return 1 ;;
     esac
 }

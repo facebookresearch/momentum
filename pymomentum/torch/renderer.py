@@ -31,7 +31,8 @@ def _load_renderer_cuda() -> types.ModuleType:
         return importlib.import_module("pymomentum._renderer_cuda")
     except ImportError as error:
         raise RuntimeError(
-            "CUDA rasterization support is not available in this PyMomentum build"
+            "CUDA rasterization support is not available in this PyMomentum build. "
+            "On PyPI, install pymomentum-gpu with CUDA PyTorch to rasterize on CUDA."
         ) from error
 
 
