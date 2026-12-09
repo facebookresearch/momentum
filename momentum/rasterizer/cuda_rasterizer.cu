@@ -225,28 +225,28 @@ __device__ void shadeFragment(
     const int32_t first = setup.textureIndex[0];
     const int32_t second = setup.textureIndex[1];
     const int32_t third = setup.textureIndex[2];
-    textureU = bary0 * shading.textureCoordinates[2 * first] +
-        bary1 * shading.textureCoordinates[2 * second] +
-        bary2 * shading.textureCoordinates[2 * third];
-    textureV = bary0 * shading.textureCoordinates[2 * first + 1] +
-        bary1 * shading.textureCoordinates[2 * second + 1] +
-        bary2 * shading.textureCoordinates[2 * third + 1];
+    textureU = bary0 * shading.textureCoordinates[2 * static_cast<int64_t>(first)] +
+        bary1 * shading.textureCoordinates[2 * static_cast<int64_t>(second)] +
+        bary2 * shading.textureCoordinates[2 * static_cast<int64_t>(third)];
+    textureV = bary0 * shading.textureCoordinates[2 * static_cast<int64_t>(first) + 1] +
+        bary1 * shading.textureCoordinates[2 * static_cast<int64_t>(second) + 1] +
+        bary2 * shading.textureCoordinates[2 * static_cast<int64_t>(third) + 1];
   }
 
   float3 diffuseColor = shading.diffuseColor;
   if (shading.perVertexDiffuseColor != nullptr) {
     const float3 first = make_float3(
-        shading.perVertexDiffuseColor[3 * setup.vertexIndex[0]],
-        shading.perVertexDiffuseColor[3 * setup.vertexIndex[0] + 1],
-        shading.perVertexDiffuseColor[3 * setup.vertexIndex[0] + 2]);
+        shading.perVertexDiffuseColor[3 * static_cast<int64_t>(setup.vertexIndex[0])],
+        shading.perVertexDiffuseColor[3 * static_cast<int64_t>(setup.vertexIndex[0]) + 1],
+        shading.perVertexDiffuseColor[3 * static_cast<int64_t>(setup.vertexIndex[0]) + 2]);
     const float3 second = make_float3(
-        shading.perVertexDiffuseColor[3 * setup.vertexIndex[1]],
-        shading.perVertexDiffuseColor[3 * setup.vertexIndex[1] + 1],
-        shading.perVertexDiffuseColor[3 * setup.vertexIndex[1] + 2]);
+        shading.perVertexDiffuseColor[3 * static_cast<int64_t>(setup.vertexIndex[1])],
+        shading.perVertexDiffuseColor[3 * static_cast<int64_t>(setup.vertexIndex[1]) + 1],
+        shading.perVertexDiffuseColor[3 * static_cast<int64_t>(setup.vertexIndex[1]) + 2]);
     const float3 third = make_float3(
-        shading.perVertexDiffuseColor[3 * setup.vertexIndex[2]],
-        shading.perVertexDiffuseColor[3 * setup.vertexIndex[2] + 1],
-        shading.perVertexDiffuseColor[3 * setup.vertexIndex[2] + 2]);
+        shading.perVertexDiffuseColor[3 * static_cast<int64_t>(setup.vertexIndex[2])],
+        shading.perVertexDiffuseColor[3 * static_cast<int64_t>(setup.vertexIndex[2]) + 1],
+        shading.perVertexDiffuseColor[3 * static_cast<int64_t>(setup.vertexIndex[2]) + 2]);
     diffuseColor = interpolate(first, second, third, bary0, bary1, bary2);
   }
   if (shading.diffuseTexture != nullptr) {
@@ -489,9 +489,9 @@ __global__ void rasterizeKernel(
       }
       setup.vertexIndex[vertex] = vertexIndex;
       const float3 point = make_float3(
-          positionsModel[3 * vertexIndex],
-          positionsModel[3 * vertexIndex + 1],
-          positionsModel[3 * vertexIndex + 2]);
+          positionsModel[3 * static_cast<int64_t>(vertexIndex)],
+          positionsModel[3 * static_cast<int64_t>(vertexIndex) + 1],
+          positionsModel[3 * static_cast<int64_t>(vertexIndex) + 2]);
       setup.valid &=
           projectPoint(camera, point, setup.u[vertex], setup.v[vertex], setup.eye[vertex]);
       if (shading.enabled && shading.textureCoordinates != nullptr &&
@@ -511,9 +511,9 @@ __global__ void rasterizeKernel(
         setup.normal[vertex] = transformNormal(
             camera,
             make_float3(
-                normalsModel[3 * vertexIndex],
-                normalsModel[3 * vertexIndex + 1],
-                normalsModel[3 * vertexIndex + 2]));
+                normalsModel[3 * static_cast<int64_t>(vertexIndex)],
+                normalsModel[3 * static_cast<int64_t>(vertexIndex) + 1],
+                normalsModel[3 * static_cast<int64_t>(vertexIndex) + 2]));
       }
     }
 

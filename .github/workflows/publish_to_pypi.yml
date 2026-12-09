@@ -196,6 +196,13 @@ jobs:
             ${{ github.workflow }}-${{ matrix.package-variant }}-${{ matrix.os }}-py${{ matrix.python-version }}
           max-size: 2G
 
+      # The Windows core wheel contains the CUDA rasterizer binding, which needs the CUDA toolkit to build
+      - name: Setup CUDA
+        if: steps.should_run.outputs.run == 'true' && runner.os == 'Windows' && matrix.package-variant == 'core'
+        uses: ./.github/actions/setup-cuda
+        with:
+          cuda-version: "12.9.0"
+
       - name: Set up pixi
         if: steps.should_run.outputs.run == 'true'
         uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.9.5
@@ -246,7 +253,7 @@ jobs:
           retention-days: 7
 
   # GPU wheels for Windows (linked against CUDA-enabled PyTorch)
-  # GPU wheels also contain the CUDA rasterizer binding, which needs the CUDA toolkit to build
+  # GPU only means linking against CUDA PyTorch; the C++ code itself doesn't use CUDA directly
   build_gpu_wheels:
     name: pypi-gpu-py${{ matrix.python-version }}-${{ matrix.os-short }}
     runs-on: ${{ matrix.os }}

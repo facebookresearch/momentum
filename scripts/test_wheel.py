@@ -155,11 +155,22 @@ def check_wheel_contents(
             for name in package_files
             if name.startswith("pymomentum/diff_geometry.")
             or name.startswith("pymomentum/solver.")
-            or name.startswith("pymomentum/_renderer_cuda.")
         )
         if unexpected:
             raise RuntimeError(
                 f"core wheel contains compiled Torch extensions: {unexpected}"
+            )
+        has_renderer_cuda = any(
+            name.startswith("pymomentum/_renderer_cuda.") for name in package_files
+        )
+        ships_renderer_cuda = wheel_file.name.endswith("win_amd64.whl") or (
+            "linux" in wheel_file.name and wheel_file.name.endswith("_x86_64.whl")
+        )
+        if has_renderer_cuda != ships_renderer_cuda:
+            raise RuntimeError(
+                f"core wheel {'contains' if has_renderer_cuda else 'lacks'} the CUDA "
+                "rasterizer pymomentum._renderer_cuda (expected on Linux x86_64 and "
+                "Windows only)"
             )
         return
 
@@ -188,12 +199,10 @@ def check_wheel_contents(
     renderer_cuda = sorted(
         name for name in package_files if name.startswith("pymomentum/_renderer_cuda.")
     )
-    if wheel_type == "gpu" and not renderer_cuda:
+    if renderer_cuda:
         raise RuntimeError(
-            "gpu wheel lacks the CUDA rasterizer pymomentum._renderer_cuda"
+            f"{wheel_type} wheel contains the core CUDA rasterizer: {renderer_cuda}"
         )
-    if wheel_type == "cpu" and renderer_cuda:
-        raise RuntimeError(f"cpu wheel contains the CUDA rasterizer: {renderer_cuda}")
 
 
 def get_torch_index(wheel_type: str) -> str:
@@ -217,6 +226,7 @@ def get_import_test_script(
     lines = [
         "import importlib.util",
         "import os",
+        "import platform",
         "import sys",
         "import traceback",
         "",
@@ -258,6 +268,11 @@ def get_import_test_script(
             "    import pymomentum.skel_state as skel_state",
             "    import pymomentum.torch.character as torch_character",
             "    import pymomentum.trs as trs",
+            # The core wheel ships the PyTorch-free CUDA rasterizer on Linux x86_64 and Windows.
+            '    if sys.platform in ("linux", "win32") and platform.machine().lower() in ("x86_64", "amd64"):',
+            "        import pymomentum._renderer_cuda as renderer_cuda",
+            "    else:",
+            '        assert importlib.util.find_spec("pymomentum._renderer_cuda") is None, "pymomentum._renderer_cuda is only built for Linux x86_64 and Windows"',
         ]
     )
     if torch_extensions:
@@ -267,12 +282,6 @@ def get_import_test_script(
                 "    import pymomentum.solver as solver",
             ]
         )
-        if wheel_type == "gpu":
-            lines.append("    import pymomentum._renderer_cuda as renderer_cuda")
-        else:
-            lines.append(
-                '    assert importlib.util.find_spec("pymomentum._renderer_cuda") is None, "pymomentum-cpu must not expose pymomentum._renderer_cuda"'
-            )
         if wheel_type == "gpu" and require_cuda:
             lines.extend(
                 [
@@ -292,7 +301,6 @@ def get_import_test_script(
             [
                 '    assert importlib.util.find_spec("pymomentum.diff_geometry") is None, "pymomentum-core must not expose pymomentum.diff_geometry"',
                 '    assert importlib.util.find_spec("pymomentum.solver") is None, "pymomentum-core must not expose pymomentum.solver"',
-                '    assert importlib.util.find_spec("pymomentum._renderer_cuda") is None, "pymomentum-core must not expose pymomentum._renderer_cuda"',
             ]
         )
     lines.extend(
@@ -428,7 +436,20 @@ def get_torch_after_pymomentum_script() -> str:
     return "\n".join(
         [
             "import faulthandler",
+            "import importlib.util",
+            "import pathlib",
+            "import sys",
             "faulthandler.enable()",
+            # Linux extensions link the private libstdc++, so each must load torch first.
+            'if sys.platform == "linux":',
+            "    import pymomentum",
+            "    for directory in pymomentum.__path__:",
+            '        for path in sorted(pathlib.Path(directory).glob("*.so")):',
+            '            module = "pymomentum." + path.name.split(".")[0]',
+            "            loader = importlib.util.find_spec(module).loader",
+            '            assert type(loader).__name__ == "_TorchFirstExtensionLoader", (',
+            '                f"{module} is missing from _NATIVE_MODULES"',
+            "            )",
             'print("Testing pymomentum.geometry before torch...")',
             "import pymomentum.geometry",
             'print("  pymomentum.geometry imported")',

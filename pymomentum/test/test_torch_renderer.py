@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import threading
 import unittest
 from unittest import mock
 
@@ -1286,6 +1287,48 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
                         surface_normals_buffer=rgb,
                     )
 
+        def test_cuda_binding_validates_arrays_in_argument_order(self) -> None:
+            vertices = torch.from_numpy(self.vertices[:3].copy()).cuda()
+            triangles = torch.from_numpy(self.triangles[:1].copy()).cuda()
+            depth = torch_renderer.create_z_buffer(self.camera, device="cuda")
+            rasterize = pym_renderer_cuda.rasterize_mesh
+            with self.assertRaisesRegex(RuntimeError, "vertex_positions must be a"):
+                rasterize(vertices.cpu(), None, triangles, self.camera, depth.cpu())
+            with self.assertRaisesRegex(RuntimeError, "z_buffer must be on the same"):
+                rasterize(vertices, None, triangles, self.camera, depth.cpu())
+            with self.assertRaisesRegex(RuntimeError, "z_buffer has the wrong shape"):
+                rasterize(vertices, None, triangles, self.camera, depth[:0])
+            with self.assertRaisesRegex(RuntimeError, "z_buffer has the wrong shape"):
+                rasterize(vertices[:0], None, triangles[:0], self.camera, depth[:0])
+            rasterize(vertices[:0], None, triangles[:0], self.camera, depth)
+            self.assertTrue(bool(torch.all(depth == torch.finfo(torch.float32).max)))
+
+        def test_cuda_binding_rejects_oversized_array_interfaces(self) -> None:
+            depth = torch_renderer.create_z_buffer(self.camera, device="cuda")
+            triangles = torch.from_numpy(self.triangles[:1].copy()).cuda()
+
+            class ArrayInterface:
+                def __init__(self, **overrides: object) -> None:
+                    self.__cuda_array_interface__ = {
+                        "data": (depth.data_ptr(), False),
+                        "typestr": "<f4",
+                        "shape": (3, 3),
+                        "strides": None,
+                        "version": 2,
+                        **overrides,
+                    }
+
+            for overrides, message in (
+                ({"shape": (2**40, 2**40, 3)}, "too large"),
+                ({"shape": (0, 2**40, 2**40)}, "too large"),
+                ({"shape": (3, 3), "strides": (2**62, 4)}, "too large"),
+                ({"typestr": "<f" + "9" * 30}, "unsupported dtype"),
+            ):
+                with self.assertRaisesRegex(RuntimeError, message):
+                    pym_renderer_cuda.rasterize_mesh(
+                        ArrayInterface(**overrides), None, triangles, self.camera, depth
+                    )
+
         def test_many_small_cuda_meshes_reuse_frame_targets(self) -> None:
             depth = torch_renderer.create_z_buffer(self.camera, device="cuda")
             rgb = torch_renderer.create_rgb_buffer(self.camera, device="cuda")
@@ -2038,3 +2081,62 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
             covered = depth < torch.finfo(torch.float32).max
             self.assertGreater(int(torch.count_nonzero(covered)), 0)
             self.assertEqual(set(triangle_ids[covered].cpu().tolist()), {0})
+
+
+# Gate on two devices: the binding must follow the arrays' device, not the current one.
+if _CUDA_BACKEND_AVAILABLE and torch.cuda.device_count() >= 2:
+
+    class TestTorchRendererMultiGpu(unittest.TestCase):
+        def test_renders_on_the_array_device_and_keeps_the_current_device(
+            self,
+        ) -> None:
+            camera = _make_camera()
+            vertices, triangles = _make_mesh()
+            previous_device = torch.cuda.current_device()
+            reference = None
+            try:
+                for current, target in ((0, 0), (0, 1), (1, 0), (1, 1), (0, 1)):
+                    torch.cuda.set_device(current)
+                    device = torch.device("cuda", target)
+                    depth = torch_renderer.create_z_buffer(camera, device=device)
+                    rgb = torch_renderer.create_rgb_buffer(camera, device=device)
+                    torch_renderer.rasterize_mesh(
+                        torch.from_numpy(vertices).to(device),
+                        None,
+                        torch.from_numpy(triangles).to(device),
+                        camera,
+                        depth,
+                        rgb,
+                    )
+                    self.assertEqual(torch.cuda.current_device(), current)
+                    result = (depth.cpu(), rgb.cpu())
+                    if reference is None:
+                        reference = result
+                        covered = reference[0] < torch.finfo(torch.float32).max
+                        self.assertGreater(int(torch.count_nonzero(covered)), 0)
+                    torch.testing.assert_close(result, reference, atol=0.0, rtol=0.0)
+            finally:
+                torch.cuda.set_device(previous_device)
+            # A fresh thread starts with no current CUDA context.
+            depth = torch_renderer.create_z_buffer(camera, device="cuda:1")
+            thread = threading.Thread(
+                target=torch_renderer.rasterize_mesh,
+                args=(
+                    torch.from_numpy(vertices).to("cuda:1"),
+                    None,
+                    torch.from_numpy(triangles).to("cuda:1"),
+                    camera,
+                    depth,
+                ),
+            )
+            thread.start()
+            thread.join()
+            torch.testing.assert_close(depth.cpu(), reference[0], atol=0.0, rtol=0.0)
+            with self.assertRaisesRegex(RuntimeError, "z_buffer must be on the same"):
+                pym_renderer_cuda.rasterize_mesh(
+                    torch.from_numpy(vertices).to("cuda:0"),
+                    None,
+                    torch.from_numpy(triangles).to("cuda:0"),
+                    camera,
+                    torch_renderer.create_z_buffer(camera, device="cuda:1"),
+                )

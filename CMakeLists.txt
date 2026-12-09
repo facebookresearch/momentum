@@ -842,6 +842,13 @@ mt_library(
 )
 
 if(MOMENTUM_BUILD_CUDA_RASTERIZER)
+  if(BUILD_SHARED_LIBS)
+    set(_rasterizer_cuda_runtime CUDA::cudart)
+  else()
+    # Static libraries feed self-contained modules such as the wheels' _renderer_cuda: with the
+    # static CUDA runtime they need only the NVIDIA driver, not a matching libcudart.
+    set(_rasterizer_cuda_runtime CUDA::cudart_static)
+  endif()
   mt_library(
     NAME rasterizer_cuda
     HEADERS_VARS
@@ -853,7 +860,7 @@ if(MOMENTUM_BUILD_CUDA_RASTERIZER)
     PUBLIC_LINK_LIBRARIES
       camera
       common
-      CUDA::cudart
+      ${_rasterizer_cuda_runtime}
       Eigen3::Eigen
     PRIVATE_LINK_LIBRARIES
       rasterizer

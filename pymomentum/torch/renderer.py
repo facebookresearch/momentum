@@ -31,8 +31,7 @@ def _load_renderer_cuda() -> types.ModuleType:
         return importlib.import_module("pymomentum._renderer_cuda")
     except ImportError as error:
         raise RuntimeError(
-            "CUDA rasterization support is not available in this PyMomentum build. "
-            "On PyPI, install pymomentum-gpu with CUDA PyTorch to rasterize on CUDA."
+            "CUDA rasterization support is not available in this PyMomentum build"
         ) from error
 
 
@@ -613,27 +612,33 @@ def rasterize_mesh(  # noqa: C901 - validates and dispatches one cohesive public
         return
 
     renderer_cuda = _load_renderer_cuda()
+
+    # Tensors that require grad do not expose __cuda_array_interface__.
+    def detached(tensor: torch.Tensor | None) -> torch.Tensor | None:
+        return tensor.detach() if tensor is not None else None
+
     renderer_cuda.rasterize_mesh(
-        vertex_positions,
-        vertex_normals,
-        triangles,
+        vertex_positions.detach(),
+        detached(vertex_normals),
+        triangles.detach(),
         camera,
-        depth,
-        rgb,
-        surface_normals_buffer=surface_normals_buffer,
-        vertex_index_buffer=vertex_index_buffer,
-        triangle_index_buffer=triangle_index_buffer,
+        depth.detach(),
+        detached(rgb),
+        surface_normals_buffer=detached(surface_normals_buffer),
+        vertex_index_buffer=detached(vertex_index_buffer),
+        triangle_index_buffer=detached(triangle_index_buffer),
         material=current_material,
-        texture_coordinates=texture_coordinates,
-        texture_triangles=texture_triangles,
-        per_vertex_diffuse_color=per_vertex_diffuse_color,
-        diffuse_texture=diffuse_texture,
-        emissive_texture=emissive_texture,
+        texture_coordinates=detached(texture_coordinates),
+        texture_triangles=detached(texture_triangles),
+        per_vertex_diffuse_color=detached(per_vertex_diffuse_color),
+        diffuse_texture=detached(diffuse_texture),
+        emissive_texture=detached(emissive_texture),
         lights=[] if lights is None else lights,
         model_matrix=model_matrix,
         back_face_culling=back_face_culling,
         near_clip=near_clip,
         depth_offset=depth_offset,
+        stream=torch.cuda.current_stream(vertex_positions.device).cuda_stream,
     )
 
 
