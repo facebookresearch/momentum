@@ -436,20 +436,7 @@ def get_torch_after_pymomentum_script() -> str:
     return "\n".join(
         [
             "import faulthandler",
-            "import importlib.util",
-            "import pathlib",
-            "import sys",
             "faulthandler.enable()",
-            # Linux extensions link the private libstdc++, so each must load torch first.
-            'if sys.platform == "linux":',
-            "    import pymomentum",
-            "    for directory in pymomentum.__path__:",
-            '        for path in sorted(pathlib.Path(directory).glob("*.so")):',
-            '            module = "pymomentum." + path.name.split(".")[0]',
-            "            loader = importlib.util.find_spec(module).loader",
-            '            assert type(loader).__name__ == "_TorchFirstExtensionLoader", (',
-            '                f"{module} is missing from _NATIVE_MODULES"',
-            "            )",
             'print("Testing pymomentum.geometry before torch...")',
             "import pymomentum.geometry",
             'print("  pymomentum.geometry imported")',

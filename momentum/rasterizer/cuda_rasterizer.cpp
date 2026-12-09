@@ -322,13 +322,6 @@ void rasterizeMeshesCuda(
         return;
       }
       MT_THROW_IF(height <= 0 || width <= 0, "CUDA {} dimensions must be positive", name);
-      // Texture sampling computes pixel coordinates in float, which is exact only up to 2^24.
-      constexpr int32_t kMaxTextureDimension = 1 << 24;
-      MT_THROW_IF(
-          height > kMaxTextureDimension || width > kMaxTextureDimension,
-          "CUDA {} dimensions must be at most {}",
-          name,
-          kMaxTextureDimension);
       const auto textureHeight = static_cast<size_t>(height);
       const auto textureWidth = static_cast<size_t>(width);
       MT_THROW_IF(

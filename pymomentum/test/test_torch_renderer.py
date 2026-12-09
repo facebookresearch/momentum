@@ -1323,11 +1323,38 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
                 ({"shape": (0, 2**40, 2**40)}, "too large"),
                 ({"shape": (3, 3), "strides": (2**62, 4)}, "too large"),
                 ({"typestr": "<f" + "9" * 30}, "unsupported dtype"),
+                # The kernel's int32 offsets (3 * vertex index) cap the vertex count.
+                (
+                    {"shape": (715827883, 3), "strides": (0, 4)},
+                    "vertex_positions must have at most 715827882 rows",
+                ),
+                (
+                    {"shape": (715827882, 3), "strides": (0, 4)},
+                    "vertex_positions must be contiguous",
+                ),
+                (
+                    {"shape": (1, 715827883, 3), "strides": (0, 0, 4)},
+                    "vertex_positions must have at most 715827882 rows per mesh",
+                ),
             ):
                 with self.assertRaisesRegex(RuntimeError, message):
                     pym_renderer_cuda.rasterize_mesh(
                         ArrayInterface(**overrides), None, triangles, self.camera, depth
                     )
+            vertices = torch.from_numpy(self.vertices[:3].copy()).cuda()
+            with self.assertRaisesRegex(
+                RuntimeError, "texture_coordinates must have at most 1073741824 rows"
+            ):
+                pym_renderer_cuda.rasterize_mesh(
+                    vertices,
+                    None,
+                    triangles,
+                    self.camera,
+                    depth,
+                    texture_coordinates=ArrayInterface(
+                        shape=(2**30 + 1, 2), strides=(0, 4)
+                    ),
+                )
 
         def test_many_small_cuda_meshes_reuse_frame_targets(self) -> None:
             depth = torch_renderer.create_z_buffer(self.camera, device="cuda")

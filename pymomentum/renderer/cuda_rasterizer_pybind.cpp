@@ -271,16 +271,28 @@ class CudaDeviceGuard {
   void* previousContext_ = nullptr;
 };
 
+// The CUDA kernel computes element offsets such as 3 * vertexIndex in int32, so arrays it indexes
+// by vertex or texture coordinate hold at most this many rows.
+int64_t maxInt32IndexedRows(int64_t rowSize) {
+  return (int64_t{std::numeric_limits<int32_t>::max()} + 1) / rowSize;
+}
+
 void validateInputTensor(
     const CudaArray& tensor,
     const char* name,
     const DType& dtype,
-    int64_t secondDimension) {
+    int64_t secondDimension,
+    bool int32Indexed = false) {
   MT_THROW_IF(!tensor.isCuda(), "{} must be a CUDA tensor", name);
   MT_THROW_IF(tensor.typestr != dtype.typestr, "{} must have dtype {}", name, dtype.name);
   MT_THROW_IF(tensor.dim() != 2, "{} must have rank 2", name);
   MT_THROW_IF(
       tensor.size(1) != secondDimension, "{} must have shape [n, {}]", name, secondDimension);
+  MT_THROW_IF(
+      int32Indexed && tensor.size(0) > maxInt32IndexedRows(secondDimension),
+      "{} must have at most {} rows",
+      name,
+      maxInt32IndexedRows(secondDimension));
   MT_THROW_IF(!tensor.isContiguous(), "{} must be contiguous", name);
 }
 
@@ -307,6 +319,11 @@ void validateBatchedVertexTensor(const CudaArray& tensor, const char* name) {
       !(tensor.dim() == 3 && tensor.size(0) > 0 && tensor.size(2) == 3),
       "{} must have shape [batch, n, 3] with a non-empty batch",
       name);
+  MT_THROW_IF(
+      tensor.size(1) > maxInt32IndexedRows(3),
+      "{} must have at most {} rows per mesh",
+      name,
+      maxInt32IndexedRows(3));
   MT_THROW_IF(!tensor.isContiguous(), "{} must be contiguous", name);
 }
 
@@ -518,7 +535,7 @@ void rasterizeMeshCuda(
   if (batched) {
     validateBatchedVertexTensor(vertexPositions, "vertex_positions");
   } else {
-    validateInputTensor(vertexPositions, "vertex_positions", kFloat, 3);
+    validateInputTensor(vertexPositions, "vertex_positions", kFloat, 3, /*int32Indexed=*/true);
   }
   validateInputTensor(triangles, "triangles", kInt, 3);
   // An empty array owns no memory, so take the device from the first array that has one.
@@ -545,14 +562,15 @@ void rasterizeMeshCuda(
     if (batched) {
       validateBatchedVertexTensor(*vertexNormals, "vertex_normals");
     } else {
-      validateInputTensor(*vertexNormals, "vertex_normals", kFloat, 3);
+      validateInputTensor(*vertexNormals, "vertex_normals", kFloat, 3, /*int32Indexed=*/true);
     }
     MT_THROW_IF(
         !(isOnDevice(*vertexNormals, device) && vertexNormals->shape == vertexPositions.shape),
         "vertex_normals must match vertex_positions on the CUDA input device");
   }
   if (textureCoordinates.has_value()) {
-    validateInputTensor(*textureCoordinates, "texture_coordinates", kFloat, 2);
+    validateInputTensor(
+        *textureCoordinates, "texture_coordinates", kFloat, 2, /*int32Indexed=*/true);
     MT_THROW_IF(
         !isOnDevice(*textureCoordinates, device),
         "texture_coordinates must be on the CUDA input device");
@@ -564,7 +582,8 @@ void rasterizeMeshCuda(
         "texture_triangles must match triangles on the CUDA input device");
   }
   if (perVertexDiffuseColor.has_value()) {
-    validateInputTensor(*perVertexDiffuseColor, "per_vertex_diffuse_color", kFloat, 3);
+    validateInputTensor(
+        *perVertexDiffuseColor, "per_vertex_diffuse_color", kFloat, 3, /*int32Indexed=*/true);
     MT_THROW_IF(
         !(isOnDevice(*perVertexDiffuseColor, device) &&
           perVertexDiffuseColor->size(0) == numVertices),
