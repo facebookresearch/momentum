@@ -5,8 +5,11 @@
 
 from __future__ import annotations
 
+import concurrent.futures
+import ctypes
 import functools
-import threading
+import itertools
+import sys
 import unittest
 from unittest import mock
 
@@ -54,6 +57,43 @@ def _make_mesh() -> tuple[np.ndarray, np.ndarray]:
     )
     triangles = np.asarray([[0, 1, 2], [3, 4, 5]], dtype=np.int32)
     return vertices, triangles
+
+
+def _cuda_driver() -> ctypes.CDLL:
+    return ctypes.CDLL("nvcuda.dll" if sys.platform == "win32" else "libcuda.so.1")
+
+
+def _current_cuda_context_device() -> int | None:
+    """Returns the device of the calling thread's current CUDA context, if any."""
+    driver = _cuda_driver()
+    context = ctypes.c_void_p()
+    if driver.cuCtxGetCurrent(ctypes.byref(context)) != 0:
+        raise RuntimeError("cuCtxGetCurrent failed")
+    if not context.value:
+        return None
+    device = ctypes.c_int()
+    if driver.cuCtxGetDevice(ctypes.byref(device)) != 0:
+        raise RuntimeError("cuCtxGetDevice failed")
+    return device.value
+
+
+def _devices_with_cuda_context() -> set[int]:
+    driver = _cuda_driver()
+    result: set[int] = set()
+    for index in range(torch.cuda.device_count()):
+        device = ctypes.c_int()
+        flags = ctypes.c_uint()
+        active = ctypes.c_int()
+        if driver.cuDeviceGet(ctypes.byref(device), index) != 0 or (
+            driver.cuDevicePrimaryCtxGetState(
+                device, ctypes.byref(flags), ctypes.byref(active)
+            )
+            != 0
+        ):
+            raise RuntimeError("cuDevicePrimaryCtxGetState failed")
+        if active.value:
+            result.add(index)
+    return result
 
 
 def _make_character_inputs(
@@ -2139,64 +2179,114 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
             self.assertGreater(int(torch.count_nonzero(covered)), 0)
             self.assertEqual(set(triangle_ids[covered].cpu().tolist()), {0})
 
+        def _render_depth_and_rgb(
+            self, device: torch.device
+        ) -> tuple[torch.Tensor, torch.Tensor]:
+            depth = torch_renderer.create_z_buffer(self.camera, device=device)
+            rgb = torch_renderer.create_rgb_buffer(self.camera, device=device)
+            torch_renderer.rasterize_mesh(
+                torch.from_numpy(self.vertices).to(device),
+                None,
+                torch.from_numpy(self.triangles).to(device),
+                self.camera,
+                depth,
+                rgb,
+            )
+            return depth.cpu(), rgb.cpu()
 
-# Needs two devices: the binding must follow the arrays' device, not the current one.
-# Defined with the other CUDA tests so every CUDA host lists the same tests.
-if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():
+        def _render_cpu_reference(self) -> tuple[torch.Tensor, torch.Tensor]:
+            reference = self._render_depth_and_rgb(torch.device("cpu"))
+            covered = reference[0] < torch.finfo(torch.float32).max
+            self.assertGreater(int(torch.count_nonzero(covered)), 0)
+            return reference
 
-    @unittest.skipIf(torch.cuda.device_count() < 2, "needs two CUDA devices")
-    class TestTorchRendererMultiGpu(unittest.TestCase):
-        def test_renders_on_the_array_device_and_keeps_the_current_device(
-            self,
-        ) -> None:
-            camera = _make_camera()
-            vertices, triangles = _make_mesh()
+        def test_renders_on_each_visible_device(self) -> None:
+            # The binding must follow the arrays' device, not the current one.
+            reference = self._render_cpu_reference()
+            device_count = torch.cuda.device_count()
             previous_device = torch.cuda.current_device()
-            reference = None
             try:
-                for current, target in ((0, 0), (0, 1), (1, 0), (1, 1), (0, 1)):
-                    torch.cuda.set_device(current)
-                    device = torch.device("cuda", target)
-                    depth = torch_renderer.create_z_buffer(camera, device=device)
-                    rgb = torch_renderer.create_rgb_buffer(camera, device=device)
-                    torch_renderer.rasterize_mesh(
-                        torch.from_numpy(vertices).to(device),
-                        None,
-                        torch.from_numpy(triangles).to(device),
-                        camera,
-                        depth,
-                        rgb,
-                    )
-                    self.assertEqual(torch.cuda.current_device(), current)
-                    result = (depth.cpu(), rgb.cpu())
-                    if reference is None:
-                        reference = result
-                        covered = reference[0] < torch.finfo(torch.float32).max
-                        self.assertGreater(int(torch.count_nonzero(covered)), 0)
-                    torch.testing.assert_close(result, reference, atol=0.0, rtol=0.0)
+                for index in range(device_count):
+                    current = (index + 1) % device_count
+                    with self.subTest(device=index, current=current):
+                        torch.cuda.set_device(current)
+                        result = self._render_depth_and_rgb(torch.device("cuda", index))
+                        self.assertEqual(torch.cuda.current_device(), current)
+                        torch.testing.assert_close(result, reference)
             finally:
                 torch.cuda.set_device(previous_device)
-            # A fresh thread starts with no current CUDA context.
-            depth = torch_renderer.create_z_buffer(camera, device="cuda:1")
-            thread = threading.Thread(
-                target=torch_renderer.rasterize_mesh,
-                args=(
-                    torch.from_numpy(vertices).to("cuda:1"),
-                    None,
-                    torch.from_numpy(triangles).to("cuda:1"),
-                    camera,
-                    depth,
-                ),
-            )
-            thread.start()
-            thread.join()
-            torch.testing.assert_close(depth.cpu(), reference[0], atol=0.0, rtol=0.0)
-            with self.assertRaisesRegex(RuntimeError, "z_buffer must be on the same"):
+
+        def test_renders_on_each_device_pair_and_rejects_mixed_devices(self) -> None:
+            reference = self._render_cpu_reference()
+            vertices = torch.from_numpy(self.vertices)
+            triangles = torch.from_numpy(self.triangles)
+            previous_device = torch.cuda.current_device()
+            try:
+                for current, target in itertools.permutations(
+                    range(torch.cuda.device_count()), 2
+                ):
+                    with self.subTest(current=current, target=target):
+                        torch.cuda.set_device(current)
+                        result = self._render_depth_and_rgb(
+                            torch.device("cuda", target)
+                        )
+                        self.assertEqual(torch.cuda.current_device(), current)
+                        torch.testing.assert_close(result, reference)
+                        with self.assertRaisesRegex(
+                            RuntimeError, "z_buffer must be on the same"
+                        ):
+                            pym_renderer_cuda.rasterize_mesh(
+                                vertices.to(f"cuda:{current}"),
+                                None,
+                                triangles.to(f"cuda:{current}"),
+                                self.camera,
+                                torch_renderer.create_z_buffer(
+                                    self.camera, device=f"cuda:{target}"
+                                ),
+                                stream=torch.cuda.current_stream(current).cuda_stream,
+                            )
+            finally:
+                torch.cuda.set_device(previous_device)
+
+        def test_fresh_thread_renders_on_each_visible_device(self) -> None:
+            # A fresh thread has no current CUDA context. The render must not make
+            # (or create) a context on any other device.
+            reference = self._render_cpu_reference()[0]
+
+            def render(
+                vertices: torch.Tensor,
+                triangles: torch.Tensor,
+                depth: torch.Tensor,
+                stream: int,
+            ) -> tuple[int | None, int | None]:
+                before = _current_cuda_context_device()
                 pym_renderer_cuda.rasterize_mesh(
-                    torch.from_numpy(vertices).to("cuda:0"),
-                    None,
-                    torch.from_numpy(triangles).to("cuda:0"),
-                    camera,
-                    torch_renderer.create_z_buffer(camera, device="cuda:1"),
-                    stream=torch.cuda.current_stream("cuda:0").cuda_stream,
+                    vertices, None, triangles, self.camera, depth, stream=stream
                 )
+                return before, _current_cuda_context_device()
+
+            for index in range(torch.cuda.device_count()):
+                with self.subTest(device=index):
+                    device = torch.device("cuda", index)
+                    vertices = torch.from_numpy(self.vertices).to(device)
+                    triangles = torch.from_numpy(self.triangles).to(device)
+                    depth = torch_renderer.create_z_buffer(self.camera, device=device)
+                    stream = torch.cuda.current_stream(device).cuda_stream
+                    torch.cuda.synchronize(device)
+                    others_without_context = (
+                        set(range(torch.cuda.device_count()))
+                        - _devices_with_cuda_context()
+                        - {index}
+                    )
+                    with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                        before, after = pool.submit(
+                            render, vertices, triangles, depth, stream
+                        ).result()
+                    torch.cuda.synchronize(device)
+
+                    self.assertIsNone(before)
+                    self.assertIn(after, (None, index))
+                    self.assertFalse(
+                        others_without_context & _devices_with_cuda_context()
+                    )
+                    torch.testing.assert_close(depth.cpu(), reference)
