@@ -215,6 +215,21 @@ if(MOMENTUM_BUILD_IO_USD)
 endif()
 find_package(re2 MODULE REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
+if(MSVC AND MOMENTUM_BUILD_CUDA_RASTERIZER)
+  # spdlog 1.16 and older add /Zc:__cplusplus for every language, and nvcc reads it as an input
+  # file, so hand it to the host compiler in CUDA sources.
+  get_target_property(_spdlog_options spdlog::spdlog_header_only INTERFACE_COMPILE_OPTIONS)
+  if(_spdlog_options)
+    list(
+      TRANSFORM _spdlog_options
+      REPLACE "^/Zc:__cplusplus$"
+      "$<IF:$<COMPILE_LANGUAGE:CUDA>,-Xcompiler=/Zc:__cplusplus,/Zc:__cplusplus>"
+    )
+    set_target_properties(
+      spdlog::spdlog_header_only PROPERTIES INTERFACE_COMPILE_OPTIONS "${_spdlog_options}"
+    )
+  endif()
+endif()
 find_package(urdfdom CONFIG REQUIRED)
 
 if(MOMENTUM_USE_SYSTEM_MDSPAN)
