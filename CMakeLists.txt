@@ -120,7 +120,8 @@ if(MOMENTUM_BUILD_CUDA_RASTERIZER)
   if(CMAKE_VERSION VERSION_LESS 3.18)
     message(FATAL_ERROR "MOMENTUM_BUILD_CUDA_RASTERIZER requires CMake 3.18 or newer")
   endif()
-  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+  # enable_language(CUDA) also takes the architectures from the CUDAARCHS environment variable.
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES AND NOT DEFINED ENV{CUDAARCHS})
     message(FATAL_ERROR "Set CMAKE_CUDA_ARCHITECTURES when enabling MOMENTUM_BUILD_CUDA_RASTERIZER")
   endif()
   include(CheckLanguage)
@@ -857,11 +858,12 @@ mt_library(
 )
 
 if(MOMENTUM_BUILD_CUDA_RASTERIZER)
-  if(BUILD_SHARED_LIBS)
+  # The static CUDA runtime by default, so modules such as the wheels' _renderer_cuda need only the
+  # NVIDIA driver, not a matching libcudart. CMAKE_CUDA_RUNTIME_LIBRARY=Shared selects the shared one.
+  string(TOUPPER "${CMAKE_CUDA_RUNTIME_LIBRARY}" _rasterizer_cuda_runtime_kind)
+  if(_rasterizer_cuda_runtime_kind STREQUAL "SHARED")
     set(_rasterizer_cuda_runtime CUDA::cudart)
   else()
-    # Static libraries feed self-contained modules such as the wheels' _renderer_cuda: with the
-    # static CUDA runtime they need only the NVIDIA driver, not a matching libcudart.
     set(_rasterizer_cuda_runtime CUDA::cudart_static)
   endif()
   mt_library(
