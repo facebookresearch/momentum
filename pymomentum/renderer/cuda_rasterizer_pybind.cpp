@@ -846,7 +846,7 @@ Arrays are any objects that expose ``__cuda_array_interface__``, such as CUDA ``
 :param back_face_culling: Whether to discard back-facing triangles.
 :param near_clip: Per-pixel near clipping distance.
 :param depth_offset: Value added to rasterized depth before depth testing.
-:param stream: CUDA stream handle (``cudaStream_t`` as an integer) on which the work is launched, e.g. ``torch.cuda.current_stream().cuda_stream``. Defaults to the legacy default stream.
+:param stream: Required CUDA stream handle (``cudaStream_t`` as an integer) on which the work is launched. Pass the stream the arrays are used on: ``torch.cuda.current_stream(device).cuda_stream`` from PyTorch, ``cupy.cuda.get_current_stream().ptr`` from CuPy, or ``int(stream)`` for a Numba stream. There is no default because work on another stream races the caller's stream and is not recorded by CUDA graph capture.
 )",
       py::arg("vertex_positions"),
       py::arg("vertex_normals"),
@@ -869,5 +869,5 @@ Arrays are any objects that expose ``__cuda_array_interface__``, such as CUDA ``
       py::arg("back_face_culling") = true,
       py::arg("near_clip") = 0.1f,
       py::arg("depth_offset") = 0.0f,
-      py::arg("stream") = uintptr_t{0});
+      py::arg("stream"));
 }

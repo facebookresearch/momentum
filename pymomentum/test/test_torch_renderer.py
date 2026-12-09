@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import functools
 import threading
 import unittest
 from unittest import mock
@@ -1218,7 +1219,10 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
             triangles = torch.from_numpy(self.triangles[:1].copy()).cuda()
             for rasterize in (
                 torch_renderer.rasterize_mesh,
-                pym_renderer_cuda.rasterize_mesh,
+                functools.partial(
+                    pym_renderer_cuda.rasterize_mesh,
+                    stream=torch.cuda.current_stream().cuda_stream,
+                ),
             ):
                 depth = torch.full(
                     (self.camera.image_height, 80),
@@ -1272,7 +1276,10 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
 
             for rasterize in (
                 torch_renderer.rasterize_mesh,
-                pym_renderer_cuda.rasterize_mesh,
+                functools.partial(
+                    pym_renderer_cuda.rasterize_mesh,
+                    stream=torch.cuda.current_stream().cuda_stream,
+                ),
             ):
                 depth = torch_renderer.create_z_buffer(self.camera, device="cuda")
                 rgb = torch_renderer.create_rgb_buffer(self.camera, device="cuda")
@@ -1291,7 +1298,10 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
             vertices = torch.from_numpy(self.vertices[:3].copy()).cuda()
             triangles = torch.from_numpy(self.triangles[:1].copy()).cuda()
             depth = torch_renderer.create_z_buffer(self.camera, device="cuda")
-            rasterize = pym_renderer_cuda.rasterize_mesh
+            rasterize = functools.partial(
+                pym_renderer_cuda.rasterize_mesh,
+                stream=torch.cuda.current_stream().cuda_stream,
+            )
             with self.assertRaisesRegex(RuntimeError, "vertex_positions must be a"):
                 rasterize(vertices.cpu(), None, triangles, self.camera, depth.cpu())
             with self.assertRaisesRegex(RuntimeError, "z_buffer must be on the same"):
@@ -1339,7 +1349,12 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
             ):
                 with self.assertRaisesRegex(RuntimeError, message):
                     pym_renderer_cuda.rasterize_mesh(
-                        ArrayInterface(**overrides), None, triangles, self.camera, depth
+                        ArrayInterface(**overrides),
+                        None,
+                        triangles,
+                        self.camera,
+                        depth,
+                        stream=torch.cuda.current_stream().cuda_stream,
                     )
             vertices = torch.from_numpy(self.vertices[:3].copy()).cuda()
             with self.assertRaisesRegex(
@@ -1354,6 +1369,7 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
                     texture_coordinates=ArrayInterface(
                         shape=(2**30 + 1, 2), strides=(0, 4)
                     ),
+                    stream=torch.cuda.current_stream().cuda_stream,
                 )
 
         def test_many_small_cuda_meshes_reuse_frame_targets(self) -> None:
@@ -2079,12 +2095,26 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
                 torch.from_numpy(self.triangles).cuda(),
                 self.camera,
                 depth,
+                stream=torch.cuda.current_stream().cuda_stream,
             )
 
             self.assertIsNone(result)
             self.assertEqual(tuple(depth.shape), (48, 63))
             self.assertEqual(depth.stride(), (64, 1))
             self.assertEqual(float(depth[0, 0]), torch.finfo(torch.float32).max)
+
+        def test_native_backend_requires_stream(self) -> None:
+            # Another stream would race the caller's and miss CUDA graph capture.
+            depth = torch_renderer.create_z_buffer(self.camera, device="cuda")
+            with self.assertRaisesRegex(TypeError, "incompatible function arguments"):
+                pym_renderer_cuda.rasterize_mesh(
+                    torch.from_numpy(self.vertices).cuda(),
+                    None,
+                    torch.from_numpy(self.triangles).cuda(),
+                    self.camera,
+                    depth,
+                )
+            self.assertTrue(bool(torch.all(depth == torch.finfo(torch.float32).max)))
 
         def test_invalid_triangle_indices_are_ignored(self) -> None:
             triangles = torch.tensor(
@@ -2110,9 +2140,11 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():  # noqa: C901 - suite-
             self.assertEqual(set(triangle_ids[covered].cpu().tolist()), {0})
 
 
-# Gate on two devices: the binding must follow the arrays' device, not the current one.
-if _CUDA_BACKEND_AVAILABLE and torch.cuda.device_count() >= 2:
+# Needs two devices: the binding must follow the arrays' device, not the current one.
+# Defined with the other CUDA tests so every CUDA host lists the same tests.
+if _CUDA_BACKEND_AVAILABLE and torch.cuda.is_available():
 
+    @unittest.skipIf(torch.cuda.device_count() < 2, "needs two CUDA devices")
     class TestTorchRendererMultiGpu(unittest.TestCase):
         def test_renders_on_the_array_device_and_keeps_the_current_device(
             self,
@@ -2166,4 +2198,5 @@ if _CUDA_BACKEND_AVAILABLE and torch.cuda.device_count() >= 2:
                     torch.from_numpy(triangles).to("cuda:0"),
                     camera,
                     torch_renderer.create_z_buffer(camera, device="cuda:1"),
+                    stream=torch.cuda.current_stream("cuda:0").cuda_stream,
                 )
