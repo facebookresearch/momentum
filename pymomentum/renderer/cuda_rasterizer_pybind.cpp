@@ -7,6 +7,7 @@
 
 #include <momentum/camera/camera.h>
 #include <momentum/common/exception.h>
+#include <momentum/common/log.h>
 #include <momentum/rasterizer/cuda_rasterizer.h>
 #include <momentum/rasterizer/rasterizer.h>
 
@@ -250,8 +251,11 @@ Function cudaDriverFunction(const char* symbol) {
 class CudaDeviceGuard {
  public:
   explicit CudaDeviceGuard(int device) {
-    // CUresult cuCtxGetCurrent(CUcontext*), declared here to need no driver header.
+    // CUresult cuCtxGetCurrent(CUcontext*) and cuCtxSetCurrent(CUcontext), declared here to need no
+    // driver header. Both load before the guard changes anything, so the destructor cannot throw.
     static const auto getCurrentContext = cudaDriverFunction<int (*)(void**)>("cuCtxGetCurrent");
+    static const auto setCurrentContext = cudaDriverFunction<int (*)(void*)>("cuCtxSetCurrent");
+    setCurrentContext_ = setCurrentContext;
     MT_THROW_IF(getCurrentContext(&previousContext_) != 0, "Failed to get the CUDA context");
     const cudaError_t status = cudaSetDevice(device);
     if (status != cudaSuccess) {
@@ -259,15 +263,18 @@ class CudaDeviceGuard {
       MT_THROW("Failed to select CUDA device {}: {}", device, cudaGetErrorString(status));
     }
   }
-  ~CudaDeviceGuard() {
-    // CUresult cuCtxSetCurrent(CUcontext).
-    static const auto setCurrentContext = cudaDriverFunction<int (*)(void*)>("cuCtxSetCurrent");
-    setCurrentContext(previousContext_);
+  ~CudaDeviceGuard() noexcept {
+    // Warns rather than throws on failure, like c10::cuda::CUDAGuard.
+    const int result = setCurrentContext_(previousContext_);
+    if (result != 0) {
+      MT_LOGW("Failed to restore the CUDA context: CUDA driver error {}", result);
+    }
   }
   CudaDeviceGuard(const CudaDeviceGuard&) = delete;
   CudaDeviceGuard& operator=(const CudaDeviceGuard&) = delete;
 
  private:
+  int (*setCurrentContext_)(void*) = nullptr;
   void* previousContext_ = nullptr;
 };
 
