@@ -194,7 +194,7 @@ class TestFBX(unittest.TestCase):
         )
 
     def test_load_fbx_characters_matches_singular_on_single_skeleton(self) -> None:
-        # Loading uses OpenFBX, so unlike the tests that write FBX files this runs in every build.
+        # Loading uses ufbx, so unlike the tests that write FBX files this runs in every build.
         fbx_bytes = pkgutil.get_data(__package__, "resources/animation_test.fbx")
         assert fbx_bytes is not None
 

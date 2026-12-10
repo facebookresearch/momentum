@@ -274,7 +274,7 @@ MarkerSequence loadFbxMarkerSequence(const filesystem::path& filename, bool stri
 
 /// Loads a MarkerSequence from an in-memory FBX byte buffer.
 ///
-/// Same semantics as the filename overload. Uses OpenFBX, which natively accepts a byte
+/// Same semantics as the filename overload. Uses ufbx, which natively accepts a byte
 /// buffer, so this is true zero-copy.
 ///
 /// @param[in] inputSpan Buffer holding the FBX file contents.

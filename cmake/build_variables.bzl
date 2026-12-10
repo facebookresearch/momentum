@@ -640,16 +640,16 @@ io_fbx_private_headers = [
     "io/fbx/fbx_io_internal.h",
     "io/fbx/fbx_memory_stream.h",
     "io/fbx/marker_property_names.h",
-    "io/fbx/openfbx_loader.h",
     "io/fbx/polygon_data.h",
+    "io/fbx/ufbx_loader.h",
 ]
 
 io_fbx_sources = [
     "io/fbx/fbx_builder.cpp",
     "io/fbx/fbx_io.cpp",
     "io/fbx/fbx_memory_stream.cpp",
-    "io/fbx/openfbx_loader.cpp",
     "io/fbx/polygon_data.cpp",
+    "io/fbx/ufbx_loader.cpp",
 ]
 
 io_fbx_test_sources = [
