@@ -81,6 +81,7 @@ else()
 endif()
 mt_option(MOMENTUM_BUILD_IO_USD "Build USD I/O support" OFF)
 mt_option(MOMENTUM_BUILD_PYMOMENTUM "Build Python binding" OFF)
+mt_option(MOMENTUM_USE_SYSTEM_MOMENTUM "Build PyMomentum against an installed momentum" OFF)
 mt_option(MOMENTUM_BUILD_TORCH_EXTENSIONS "Build PyMomentum modules that link against the PyTorch C++ API" ON)
 mt_option(MOMENTUM_BUILD_CUDA_RASTERIZER "Build the CUDA rasterizer and PyMomentum binding" OFF)
 mt_option(MOMENTUM_BUILD_TESTING "Enable building tests" OFF)
@@ -88,6 +89,7 @@ mt_option(MOMENTUM_BUILD_EXAMPLES "Enable building examples" OFF)
 mt_option(MOMENTUM_BUILD_RERUN "Build native Rerun C++ visualization support" ON)
 mt_option(MOMENTUM_ENABLE_PROFILING "Enable building with profiling annotations" OFF)
 mt_option(MOMENTUM_ENABLE_SIMD "Enable building with SIMD instructions" ON)
+mt_option(MOMENTUM_SINGLE_THREADED "Run all Momentum work serially on the calling thread, without dispenso" OFF)
 mt_option(MOMENTUM_INSTALL_EXAMPLES "Install examples" OFF)
 mt_option(MOMENTUM_USE_SYSTEM_GOOGLETEST "Use GoogleTest installed in system" OFF)
 mt_option(MOMENTUM_USE_SYSTEM_MDSPAN "Use mdspan installed in system" OFF)
@@ -104,6 +106,10 @@ if(MOMENTUM_ENABLE_PROFILING AND CMAKE_SYSTEM_NAME STREQUAL "Darwin" AND CMAKE_S
   set(MOMENTUM_ENABLE_PROFILING OFF CACHE BOOL "Enable building with profiling annotations" FORCE)
 endif()
 
+if(MOMENTUM_SINGLE_THREADED AND MOMENTUM_BUILD_PYMOMENTUM)
+  message(FATAL_ERROR "MOMENTUM_SINGLE_THREADED does not support MOMENTUM_BUILD_PYMOMENTUM: PyMomentum uses Dispenso directly.")
+endif()
+
 if(MOMENTUM_INSTALL_EXAMPLES AND NOT MOMENTUM_BUILD_EXAMPLES)
   message(WARNING "MOMENTUM_INSTALL_EXAMPLES is ON, but MOMENTUM_BUILD_EXAMPLES is OFF. No examples will be built or installed.")
 endif()
@@ -114,7 +120,8 @@ if(MOMENTUM_BUILD_CUDA_RASTERIZER)
   if(CMAKE_VERSION VERSION_LESS 3.18)
     message(FATAL_ERROR "MOMENTUM_BUILD_CUDA_RASTERIZER requires CMake 3.18 or newer")
   endif()
-  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+  # enable_language(CUDA) also takes the architectures from the CUDAARCHS environment variable.
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES AND NOT DEFINED ENV{CUDAARCHS})
     message(FATAL_ERROR "Set CMAKE_CUDA_ARCHITECTURES when enabling MOMENTUM_BUILD_CUDA_RASTERIZER")
   endif()
   include(CheckLanguage)
@@ -133,13 +140,15 @@ endif()
 # 3rd party
 find_package(Ceres CONFIG REQUIRED)
 find_package(CLI11 CONFIG REQUIRED)
-find_package(Dispenso CONFIG REQUIRED)
-if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
-  # GCC 14 reports noisy -Wstringop-overflow diagnostics from Dispenso's
-  # vendored moodycamel queue during template instantiation. The include
-  # directories are already marked as system, but the warning still appears in
-  # every translation unit using dispenso::parallel_for and overwhelms CI logs.
-  target_compile_options(Dispenso::dispenso INTERFACE -Wno-stringop-overflow)
+if(NOT MOMENTUM_SINGLE_THREADED)
+  find_package(Dispenso CONFIG REQUIRED)
+  if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    # GCC 14 reports noisy -Wstringop-overflow diagnostics from Dispenso's
+    # vendored moodycamel queue during template instantiation. The include
+    # directories are already marked as system, but the warning still appears in
+    # every translation unit using dispenso::parallel_for and overwhelms CI logs.
+    target_compile_options(Dispenso::dispenso INTERFACE -Wno-stringop-overflow)
+  endif()
 endif()
 find_package(drjit CONFIG REQUIRED)
 # DrJit's debug assertions emit jit_raise references when NDEBUG is unset. Keep
@@ -207,6 +216,21 @@ if(MOMENTUM_BUILD_IO_USD)
 endif()
 find_package(re2 MODULE REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
+if(MSVC AND MOMENTUM_BUILD_CUDA_RASTERIZER)
+  # spdlog 1.16 and older add /Zc:__cplusplus for every language, and nvcc reads it as an input
+  # file, so hand it to the host compiler in CUDA sources.
+  get_target_property(_spdlog_options spdlog::spdlog_header_only INTERFACE_COMPILE_OPTIONS)
+  if(_spdlog_options)
+    list(
+      TRANSFORM _spdlog_options
+      REPLACE "^/Zc:__cplusplus$"
+      "$<IF:$<COMPILE_LANGUAGE:CUDA>,-Xcompiler=/Zc:__cplusplus,/Zc:__cplusplus>"
+    )
+    set_target_properties(
+      spdlog::spdlog_header_only PROPERTIES INTERFACE_COMPILE_OPTIONS "${_spdlog_options}"
+    )
+  endif()
+endif()
 find_package(urdfdom CONFIG REQUIRED)
 
 if(MOMENTUM_USE_SYSTEM_MDSPAN)
@@ -286,8 +310,43 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aa
 endif()
 
 if(MSVC)
-  add_compile_options(/bigobj)
-  add_compile_options(/utf-8)
+  # C/C++ only: nvcc treats unknown slash options as input files.
+  add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/bigobj>)
+  add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/utf-8>)
+endif()
+
+# Build only PyMomentum, linking the momentum and axel libraries that are
+# already installed (e.g. by the momentum-cpp package) instead of rebuilding them.
+if(MOMENTUM_USE_SYSTEM_MOMENTUM)
+  if(NOT MOMENTUM_BUILD_PYMOMENTUM)
+    message(FATAL_ERROR "MOMENTUM_USE_SYSTEM_MOMENTUM requires MOMENTUM_BUILD_PYMOMENTUM")
+  endif()
+  if(CMAKE_VERSION VERSION_LESS 3.18)
+    message(FATAL_ERROR "MOMENTUM_USE_SYSTEM_MOMENTUM requires CMake 3.18 or newer")
+  endif()
+  find_package(momentum CONFIG REQUIRED)
+  # Map the in-tree target names used by pymomentum to the exported targets.
+  add_library(axel ALIAS axel::axel)
+  foreach(_target
+      camera character character_sequence_solver character_solver common diff_ik
+      io_bvh io_character io_fbx io_file_save_options io_gltf io_legacy_json
+      io_marker io_obj io_shape io_skeleton io_urdf io_usd marker_tracker math
+      momentum process_markers rasterizer rasterizer_cuda skeleton solver)
+    if(TARGET momentum::${_target})
+      add_library(${_target} ALIAS momentum::${_target})
+    endif()
+  endforeach()
+  # Not installed, but used by pymomentum.geometry_test_utils.
+  mt_library(
+    NAME character_test_helpers
+    HEADERS_VARS character_test_helpers_public_headers
+    SOURCES_VARS character_test_helpers_sources
+    PUBLIC_LINK_LIBRARIES
+      character
+    NO_INSTALL
+  )
+  add_subdirectory(pymomentum)
+  return()
 endif()
 
 # 1st party
@@ -316,6 +375,21 @@ mt_library(
     spdlog::spdlog_header_only
   PUBLIC_COMPILE_DEFINITIONS
     MOMENTUM_WITH_SPDLOG=1
+)
+
+# Momentum's internal parallel loops use Dispenso unless built single-threaded.
+if(MOMENTUM_SINGLE_THREADED)
+  set(momentum_parallel_link_libraries)
+else()
+  set(momentum_parallel_link_libraries Dispenso::dispenso)
+endif()
+
+mt_library(
+  NAME parallel
+  HEADERS_VARS parallel_public_headers
+  PUBLIC_LINK_LIBRARIES
+    common
+    ${momentum_parallel_link_libraries}
 )
 
 mt_library(
@@ -410,9 +484,10 @@ mt_library(
     math
     skeleton
     axel
-    Dispenso::dispenso
     Eigen3::Eigen
     Microsoft.GSL::GSL
+  PRIVATE_LINK_LIBRARIES
+    parallel
 )
 
 mt_library(
@@ -447,7 +522,7 @@ mt_library(
     Eigen3::Eigen
     Microsoft.GSL::GSL
   PRIVATE_LINK_LIBRARIES
-    Dispenso::dispenso
+    parallel
 )
 
 mt_library(
@@ -458,7 +533,7 @@ mt_library(
     character_solver
     simd
   PRIVATE_LINK_LIBRARIES
-    Dispenso::dispenso
+    parallel
 )
 
 mt_library(
@@ -470,7 +545,7 @@ mt_library(
     Eigen3::Eigen
     Microsoft.GSL::GSL
   PRIVATE_LINK_LIBRARIES
-    Dispenso::dispenso
+    parallel
 )
 
 mt_library(
@@ -495,7 +570,7 @@ mt_library(
   PUBLIC_LINK_LIBRARIES
     character_solver
     Ceres::ceres
-    Dispenso::dispenso
+    ${momentum_parallel_link_libraries}
 )
 
 mt_library(
@@ -783,6 +858,14 @@ mt_library(
 )
 
 if(MOMENTUM_BUILD_CUDA_RASTERIZER)
+  # The static CUDA runtime by default, so modules such as the wheels' _renderer_cuda need only the
+  # NVIDIA driver, not a matching libcudart. CMAKE_CUDA_RUNTIME_LIBRARY=Shared selects the shared one.
+  string(TOUPPER "${CMAKE_CUDA_RUNTIME_LIBRARY}" _rasterizer_cuda_runtime_kind)
+  if(_rasterizer_cuda_runtime_kind STREQUAL "SHARED")
+    set(_rasterizer_cuda_runtime CUDA::cudart)
+  else()
+    set(_rasterizer_cuda_runtime CUDA::cudart_static)
+  endif()
   mt_library(
     NAME rasterizer_cuda
     HEADERS_VARS
@@ -794,7 +877,7 @@ if(MOMENTUM_BUILD_CUDA_RASTERIZER)
     PUBLIC_LINK_LIBRARIES
       camera
       common
-      CUDA::cudart
+      ${_rasterizer_cuda_runtime}
       Eigen3::Eigen
     PRIVATE_LINK_LIBRARIES
       rasterizer
@@ -926,6 +1009,12 @@ if(MOMENTUM_BUILD_TESTING)
     NAME common_test
     SOURCES_VARS common_test_sources
     LINK_LIBRARIES common
+  )
+
+  mt_test(
+    NAME parallel_test
+    SOURCES_VARS parallel_test_sources
+    LINK_LIBRARIES parallel
   )
 
   mt_test(

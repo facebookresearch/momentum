@@ -11,6 +11,13 @@
     "-DMOMENTUM_ENABLE_SIMD=OFF",
 {%- endmacro %}
 
+{#- Core wheel args: build the PyTorch-free CUDA rasterizer binding (pymomentum._renderer_cuda) -#}
+{#- for the GPU architectures that the cu129 PyTorch wheels support -#}
+{%- macro cmake_cuda_rasterizer_args() %}
+    "-DMOMENTUM_BUILD_CUDA_RASTERIZER=ON",
+    "-DCMAKE_CUDA_ARCHITECTURES=70-real;75-real;80-real;86-real;90-real;100-real;120",
+{%- endmacro %}
+
 {#- Linux-specific args for manylinux compatibility -#}
 {%- macro cmake_linux_args() %}
 {{ cmake_base_args() }}
@@ -19,6 +26,9 @@
     # The pixi environment's pybind11 uses pybind11NewTools which requires python3_add_library
     # from CMake's FindPython, but manylinux Python only has Interpreter component
     "-DMOMENTUM_USE_SYSTEM_PYBIND11=OFF",
+{% if tag == "core" %}
+{{ cmake_cuda_rasterizer_args() }}
+{% endif %}
     # Do not static-link libstdc++ into extension modules: duplicated static C++
     # runtime symbols can put later extension imports, notably torch._C, into an
     # incompatible state under Python's default RTLD_LOCAL mode. The Linux wheel
@@ -235,6 +245,9 @@ cmake.args = [
 {% else %}
 {{ cmake_windows_cpu_args() }}
 {% endif %}
+{% if tag == "core" %}
+{{ cmake_cuda_rasterizer_args() }}
+{% endif %}
 ]
 cmake.define.CMAKE_PREFIX_PATH = {env = "CMAKE_PREFIX_PATH"}
 
@@ -358,11 +371,18 @@ fi
 [tool.cibuildwheel.linux]
 before-all = """
 {{ cibw_linux_before_all() }}
+{% if tag == "core" %}
+
+# The CUDA rasterizer needs nvcc and the static CUDA runtime, so the binding
+# needs only the NVIDIA driver at run time.
+dnf config-manager --add-repo https://developer.download.nvidia.com/compute/cuda/repos/rhel8/x86_64/cuda-rhel8.repo
+dnf install -y cuda-nvcc-12-9 cuda-cudart-devel-12-9
+{% endif %}
 """
 # Use manylinux container's gcc-toolset-12 compiler for manylinux_2_28 compatibility
 # Pixi provides dependencies (headers/libs) but we use the container's compiler
 # LD_LIBRARY_PATH is required for auditwheel to find transitive dependencies (libdeflate, libtiff, etc.)
-environment = { PATH = "$HOME/.pixi/bin:$PATH", CMAKE_PREFIX_PATH = "/tmp/build_env/.pixi/envs/default", CONDA_PREFIX = "/tmp/build_env/.pixi/envs/default", MOMENTUM_BUILD_WITH_FBXSDK = "OFF", LD_LIBRARY_PATH = "/tmp/build_env/.pixi/envs/default/lib", CCACHE_DIR = "/ccache", CCACHE_BASEDIR = "/project", CCACHE_NOHASHDIR = "true", CCACHE_COMPRESS = "true", CCACHE_MAXSIZE = "2G", CMAKE_C_COMPILER_LAUNCHER = "ccache", CMAKE_CXX_COMPILER_LAUNCHER = "ccache" }
+environment = { PATH = "$HOME/.pixi/bin:$PATH", CMAKE_PREFIX_PATH = "/tmp/build_env/.pixi/envs/default", CONDA_PREFIX = "/tmp/build_env/.pixi/envs/default", MOMENTUM_BUILD_WITH_FBXSDK = "OFF", LD_LIBRARY_PATH = "/tmp/build_env/.pixi/envs/default/lib", CCACHE_DIR = "/ccache", CCACHE_BASEDIR = "/project", CCACHE_NOHASHDIR = "true", CCACHE_COMPRESS = "true", CCACHE_MAXSIZE = "2G", CMAKE_C_COMPILER_LAUNCHER = "ccache", CMAKE_CXX_COMPILER_LAUNCHER = "ccache"{% if tag == "core" %}, CUDACXX = "/usr/local/cuda-12.9/bin/nvcc"{% endif %} }
 # Forward PYMOMENTUM_VARIANT from host env into the manylinux container
 # so variant-aware hooks (before-build, repair-wheel-command, before-test) work correctly.
 # Do NOT also set PYMOMENTUM_VARIANT in the environment table above — that would

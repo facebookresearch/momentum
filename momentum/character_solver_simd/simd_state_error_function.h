@@ -21,8 +21,7 @@ namespace momentum {
 ///
 /// Equivalent to `StateErrorFunctionT<float>` in `character_solver/` with the
 /// `RotationMatrixDifference` rotation error. Each joint contributes a 12-element residual
-/// (3 translation + 9 rotation matrix entries) parallelized across joints with
-/// `dispenso::parallel_for`.
+/// (3 translation + 9 rotation matrix entries) parallelized across joints.
 ///
 /// Lives in `character_solver_simd/` for API consistency. The per-joint math is not SIMD-packet
 /// vectorized because state error has exactly one residual per joint (not many constraints

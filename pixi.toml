@@ -126,6 +126,24 @@ test_dev = { cmd = "ctest --test-dir build/$PIXI_ENVIRONMENT_NAME/cpp/debug --ou
 test_verbose = { cmd = "ctest --test-dir build/$PIXI_ENVIRONMENT_NAME/cpp/release --output-on-failure --verbose", depends-on = [
     "build",
 ], description = "Run C++ tests with verbose output" }
+config_single_threaded = { cmd = """
+    cmake \
+        -S . \
+        -B build/$PIXI_ENVIRONMENT_NAME/cpp/single_threaded \
+        -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DMOMENTUM_SINGLE_THREADED=ON \
+        -DMOMENTUM_BUILD_TESTING=ON \
+        -DMOMENTUM_BUILD_RERUN=OFF \
+        -DMOMENTUM_ENABLE_SIMD=$MOMENTUM_ENABLE_SIMD \
+        -DMOMENTUM_USE_SYSTEM_GOOGLETEST=ON
+    """, env = { MOMENTUM_ENABLE_SIMD = "ON" }, description = "Configure CMake for a single-threaded Release build" }
+test_single_threaded = { cmd = """
+    cmake --build build/$PIXI_ENVIRONMENT_NAME/cpp/single_threaded -j --target all \
+    && ctest --test-dir build/$PIXI_ENVIRONMENT_NAME/cpp/single_threaded --output-on-failure
+    """, depends-on = [
+    "config_single_threaded",
+], description = "Build and run C++ tests with MOMENTUM_SINGLE_THREADED=ON (Release)" }
 hello_world = { cmd = "build/$PIXI_ENVIRONMENT_NAME/cpp/release/hello_world", depends-on = [
     "build",
 ], description = "Run hello world example" }

@@ -103,6 +103,9 @@ class CameraVertexProjectionErrorFunctionT : public SkeletonErrorFunctionT<T> {
     return constraints_.empty();
   }
 
+  /// Sets the maximum number of threads used to evaluate the constraints, including the calling
+  /// thread. Zero (the default) or one evaluates them on the calling thread. Ignored when Momentum
+  /// is built with `MOMENTUM_SINGLE_THREADED`.
   void setMaxThreads(size_t maxThreads) {
     maxThreads_ = maxThreads;
   }

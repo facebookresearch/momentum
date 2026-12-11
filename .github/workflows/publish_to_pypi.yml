@@ -29,6 +29,10 @@ on:
       - "scripts/generate_pyproject.py"
       - "scripts/*wheel*.py"
 
+  # Build the macOS and Windows wheels weekly; pull requests and pushes to main build only the Linux wheels
+  schedule:
+    - cron: '23 6 * * SUN' # Runs at 06:23 UTC every Sunday
+
   # Allow manual trigger for testing builds or publishing
   workflow_dispatch:
     inputs:
@@ -49,7 +53,7 @@ on:
         default: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -153,12 +157,14 @@ jobs:
     steps:
       # Skip Python 3.13 builds on regular commits to reduce CI cost
       # Python 3.13 builds will still run when publishing (tags or manual workflow_dispatch with publish=true)
+      # macOS and Windows wheels build only in the weekly run, on tags and on manual runs
       - name: Check if should run
         id: should_run
         run: |
-          $run = "${{ matrix.python-version }}" -ne "3.13" -or `
+          $run = ("${{ matrix.python-version }}" -ne "3.13" -or `
             "${{ startsWith(github.ref, 'refs/tags/v') }}" -eq "true" -or `
-            "${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.publish == 'true' || github.event.inputs.force_all_builds == 'true') }}" -eq "true"
+            "${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.publish == 'true' || github.event.inputs.force_all_builds == 'true') }}" -eq "true") -and `
+            ($env:RUNNER_OS -eq "Linux" -or "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') }}" -eq "true")
           "run=$($run.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
         shell: pwsh
 
@@ -182,7 +188,7 @@ jobs:
       # ccache for macOS
       - name: Set up ccache (macOS)
         if: steps.should_run.outputs.run == 'true' && runner.os == 'macOS'
-        uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
+        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
         with:
           key: ${{ github.workflow }}-${{ matrix.package-variant }}-${{ matrix.os }}-py${{ matrix.python-version }}
           # ccache-action appends a timestamp when saving; restore keys are the timestamp-free prefixes.
@@ -190,13 +196,20 @@ jobs:
             ${{ github.workflow }}-${{ matrix.package-variant }}-${{ matrix.os }}-py${{ matrix.python-version }}
           max-size: 2G
 
+      # The Windows core wheel contains the CUDA rasterizer binding, which needs the CUDA toolkit to build
+      - name: Setup CUDA
+        if: steps.should_run.outputs.run == 'true' && runner.os == 'Windows' && matrix.package-variant == 'core'
+        uses: ./.github/actions/setup-cuda
+        with:
+          cuda-version: "12.9.0"
+
       - name: Set up pixi
         if: steps.should_run.outputs.run == 'true'
         uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.9.5
         with:
           pixi-version: latest
           cache: true
-          cache-write: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          cache-write: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' }}
           environments: ${{ matrix.pixi-environment }}
 
       - name: Generate pyproject configs
@@ -264,12 +277,14 @@ jobs:
             os-short: win64
     steps:
       # Skip Python 3.13 builds on regular commits to reduce CI cost
+      # macOS and Windows wheels build only in the weekly run, on tags and on manual runs
       - name: Check if should run
         id: should_run
         run: |
-          $run = "${{ matrix.python-version }}" -ne "3.13" -or `
+          $run = ("${{ matrix.python-version }}" -ne "3.13" -or `
             "${{ startsWith(github.ref, 'refs/tags/v') }}" -eq "true" -or `
-            "${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.publish == 'true' || github.event.inputs.force_all_builds == 'true') }}" -eq "true"
+            "${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.publish == 'true' || github.event.inputs.force_all_builds == 'true') }}" -eq "true") -and `
+            ($env:RUNNER_OS -eq "Linux" -or "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') }}" -eq "true")
           "run=$($run.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
         shell: pwsh
 
@@ -302,7 +317,7 @@ jobs:
         with:
           pixi-version: latest
           cache: true
-          cache-write: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          cache-write: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' }}
           environments: ${{ matrix.pixi-environment }}
 
       - name: Clean distribution artifacts
@@ -583,13 +598,14 @@ jobs:
             wheel-type: gpu
 
     steps:
-      # Skip py3.13 tests on regular commits (same logic as builds)
+      # Skip py3.13 tests on regular commits, and macOS and Windows tests outside the weekly run, tags and manual runs (same logic as builds)
       - name: Check if should run
         id: should_run
         run: |
-          $run = "${{ matrix.python-version }}" -ne "3.13" -or `
+          $run = ("${{ matrix.python-version }}" -ne "3.13" -or `
             "${{ startsWith(github.ref, 'refs/tags/v') }}" -eq "true" -or `
-            "${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.publish == 'true' || github.event.inputs.force_all_builds == 'true') }}" -eq "true"
+            "${{ github.event_name == 'workflow_dispatch' && (github.event.inputs.publish == 'true' || github.event.inputs.force_all_builds == 'true') }}" -eq "true") -and `
+            ($env:RUNNER_OS -eq "Linux" -or "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') }}" -eq "true")
           "run=$($run.ToString().ToLowerInvariant())" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
         shell: pwsh
 
@@ -604,7 +620,7 @@ jobs:
         with:
           pixi-version: latest
           cache: true
-          cache-write: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          cache-write: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && github.ref == 'refs/heads/main' }}
           environments: ${{ matrix.pixi-environment }}
 
       - name: Download wheel artifacts

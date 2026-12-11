@@ -43,7 +43,7 @@ jobs:
           lscpu | sed -n '/^Model name:/p;/^Flags:/p' > /tmp/native-cpu.txt
 
       - name: Set up ccache
-        uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
+        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
         with:
           key: ${{ github.workflow }}-cpp-ubuntu-simd-${{ matrix.simd }}-${{ matrix.mode == '' && 'opt' || 'dev' }}
           # ccache-action appends a timestamp when saving; restore keys are the timestamp-free prefixes.
@@ -88,6 +88,46 @@ jobs:
         if: always()
         run: ccache --show-stats --verbose
 
+  momentum-single-threaded:
+    name: cpp-simd-opt-single-threaded-ubuntu
+    runs-on: ubuntu-latest
+    env:
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
+      CCACHE_EXTRAFILES: /tmp/native-cpu.txt
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Record native CPU for ccache
+        run: |
+          lscpu | sed -n '/^Model name:/p;/^Flags:/p' > /tmp/native-cpu.txt
+
+      - name: Set up ccache
+        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
+        with:
+          key: ${{ github.workflow }}-cpp-ubuntu-single-threaded
+          # ccache-action appends a timestamp when saving; restore keys are the timestamp-free prefixes.
+          restore-keys: |
+            ${{ github.workflow }}-cpp-ubuntu-single-threaded
+          max-size: 2G
+
+      - name: Reset ccache stats
+        run: ccache --zero-stats
+
+      - name: Set up pixi
+        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.9.5
+        with:
+          cache: true
+
+      - name: Build and test single-threaded Momentum
+        run: |
+          pixi run test_single_threaded
+
+      - name: Print ccache stats
+        if: always()
+        run: ccache --show-stats --verbose
+
   pymomentum:
     name: py-py312-ubuntu
     runs-on: ubuntu-latest
@@ -104,7 +144,7 @@ jobs:
           lscpu | sed -n '/^Model name:/p;/^Flags:/p' > /tmp/native-cpu.txt
 
       - name: Set up ccache
-        uses: hendrikmuhs/ccache-action@e91f31892a1d1b8c44424b1a94c0b7f52d337168 # v1.2.26
+        uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
         with:
           key: ${{ github.workflow }}-py312-ubuntu
           # ccache-action appends a timestamp when saving; restore keys are the
