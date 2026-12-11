@@ -160,6 +160,18 @@ def check_wheel_contents(
             raise RuntimeError(
                 f"core wheel contains compiled Torch extensions: {unexpected}"
             )
+        has_renderer_cuda = any(
+            name.startswith("pymomentum/_renderer_cuda.") for name in package_files
+        )
+        ships_renderer_cuda = wheel_file.name.endswith("win_amd64.whl") or (
+            "linux" in wheel_file.name and wheel_file.name.endswith("_x86_64.whl")
+        )
+        if has_renderer_cuda != ships_renderer_cuda:
+            raise RuntimeError(
+                f"core wheel {'contains' if has_renderer_cuda else 'lacks'} the CUDA "
+                "rasterizer pymomentum._renderer_cuda (expected on Linux x86_64 and "
+                "Windows only)"
+            )
         return
 
     if core_wheel is None:
@@ -184,6 +196,13 @@ def check_wheel_contents(
     overlap = sorted(package_files & core_files)
     if overlap:
         raise RuntimeError(f"core and {wheel_type} wheels overlap: {overlap}")
+    renderer_cuda = sorted(
+        name for name in package_files if name.startswith("pymomentum/_renderer_cuda.")
+    )
+    if renderer_cuda:
+        raise RuntimeError(
+            f"{wheel_type} wheel contains the core CUDA rasterizer: {renderer_cuda}"
+        )
 
 
 def get_torch_index(wheel_type: str) -> str:
@@ -207,6 +226,7 @@ def get_import_test_script(
     lines = [
         "import importlib.util",
         "import os",
+        "import platform",
         "import sys",
         "import traceback",
         "",
@@ -248,6 +268,11 @@ def get_import_test_script(
             "    import pymomentum.skel_state as skel_state",
             "    import pymomentum.torch.character as torch_character",
             "    import pymomentum.trs as trs",
+            # The core wheel ships the PyTorch-free CUDA rasterizer on Linux x86_64 and Windows.
+            '    if sys.platform in ("linux", "win32") and platform.machine().lower() in ("x86_64", "amd64"):',
+            "        import pymomentum._renderer_cuda as renderer_cuda",
+            "    else:",
+            '        assert importlib.util.find_spec("pymomentum._renderer_cuda") is None, "pymomentum._renderer_cuda is only built for Linux x86_64 and Windows"',
         ]
     )
     if torch_extensions:
@@ -314,6 +339,30 @@ def get_import_test_script(
                 "    )",
                 "    torch.testing.assert_close(normals_cuda, expected_normals, atol=1e-6, rtol=1e-6)",
                 '    print("  PyMomentum diff_geometry CUDA smoke test passed")',
+                "    import pymomentum.torch.renderer as torch_renderer",
+                "    render_camera = camera.Camera(camera.PinholeIntrinsicsModel(32, 24, 30.0, 30.0, 16.0, 12.0))",
+                "    render_vertices = torch.tensor([[-1.0, -1.0, 2.0], [-1.0, 1.0, 2.0], [1.0, -1.0, 2.0]])",
+                "    render_triangles = torch.tensor([[0, 1, 2]], dtype=torch.int32)",
+                "    renders = []",
+                '    for render_device in ("cpu", cuda_device):',
+                "        z_buffer = torch_renderer.create_z_buffer(render_camera, device=render_device)",
+                "        rgb_buffer = torch_renderer.create_rgb_buffer(render_camera, device=render_device)",
+                "        torch_renderer.rasterize_mesh(",
+                "            render_vertices.to(render_device),",
+                "            None,",
+                "            render_triangles.to(render_device),",
+                "            render_camera,",
+                "            z_buffer,",
+                "            rgb_buffer,",
+                "        )",
+                "        renders.append((z_buffer.cpu(), rgb_buffer.cpu()))",
+                "    (cpu_depth, cpu_rgb), (cuda_depth, cuda_rgb) = renders",
+                "    max_depth = torch.finfo(torch.float32).max",
+                "    covered = (cpu_depth < max_depth) & (cuda_depth < max_depth)",
+                '    assert covered.any(), "CUDA and CPU renders share no covered pixels"',
+                "    torch.testing.assert_close(cuda_depth[covered], cpu_depth[covered], atol=1e-4, rtol=0.0)",
+                "    torch.testing.assert_close(cuda_rgb[covered], cpu_rgb[covered], atol=2e-4, rtol=0.0)",
+                '    print("  PyMomentum CUDA rasterizer matches the CPU rasterizer")',
                 "    if backend_selection._HAS_TRITON:",
                 "        torch.manual_seed(0)",
                 "        quats = torch.randn((64, 4), device=cuda_device, dtype=torch.float32)",

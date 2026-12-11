@@ -120,7 +120,8 @@ if(MOMENTUM_BUILD_CUDA_RASTERIZER)
   if(CMAKE_VERSION VERSION_LESS 3.18)
     message(FATAL_ERROR "MOMENTUM_BUILD_CUDA_RASTERIZER requires CMake 3.18 or newer")
   endif()
-  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES)
+  # enable_language(CUDA) also takes the architectures from the CUDAARCHS environment variable.
+  if(NOT DEFINED CMAKE_CUDA_ARCHITECTURES AND NOT DEFINED ENV{CUDAARCHS})
     message(FATAL_ERROR "Set CMAKE_CUDA_ARCHITECTURES when enabling MOMENTUM_BUILD_CUDA_RASTERIZER")
   endif()
   include(CheckLanguage)
@@ -215,6 +216,21 @@ if(MOMENTUM_BUILD_IO_USD)
 endif()
 find_package(re2 MODULE REQUIRED)
 find_package(spdlog CONFIG REQUIRED)
+if(MSVC AND MOMENTUM_BUILD_CUDA_RASTERIZER)
+  # spdlog 1.16 and older add /Zc:__cplusplus for every language, and nvcc reads it as an input
+  # file, so hand it to the host compiler in CUDA sources.
+  get_target_property(_spdlog_options spdlog::spdlog_header_only INTERFACE_COMPILE_OPTIONS)
+  if(_spdlog_options)
+    list(
+      TRANSFORM _spdlog_options
+      REPLACE "^/Zc:__cplusplus$"
+      "$<IF:$<COMPILE_LANGUAGE:CUDA>,-Xcompiler=/Zc:__cplusplus,/Zc:__cplusplus>"
+    )
+    set_target_properties(
+      spdlog::spdlog_header_only PROPERTIES INTERFACE_COMPILE_OPTIONS "${_spdlog_options}"
+    )
+  endif()
+endif()
 find_package(urdfdom CONFIG REQUIRED)
 
 if(MOMENTUM_USE_SYSTEM_MDSPAN)
@@ -294,8 +310,9 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(aa
 endif()
 
 if(MSVC)
-  add_compile_options(/bigobj)
-  add_compile_options(/utf-8)
+  # C/C++ only: nvcc treats unknown slash options as input files.
+  add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/bigobj>)
+  add_compile_options($<$<COMPILE_LANGUAGE:C,CXX>:/utf-8>)
 endif()
 
 # Build only PyMomentum, linking the momentum and axel libraries that are
@@ -841,6 +858,14 @@ mt_library(
 )
 
 if(MOMENTUM_BUILD_CUDA_RASTERIZER)
+  # The static CUDA runtime by default, so modules such as the wheels' _renderer_cuda need only the
+  # NVIDIA driver, not a matching libcudart. CMAKE_CUDA_RUNTIME_LIBRARY=Shared selects the shared one.
+  string(TOUPPER "${CMAKE_CUDA_RUNTIME_LIBRARY}" _rasterizer_cuda_runtime_kind)
+  if(_rasterizer_cuda_runtime_kind STREQUAL "SHARED")
+    set(_rasterizer_cuda_runtime CUDA::cudart)
+  else()
+    set(_rasterizer_cuda_runtime CUDA::cudart_static)
+  endif()
   mt_library(
     NAME rasterizer_cuda
     HEADERS_VARS
@@ -852,7 +877,7 @@ if(MOMENTUM_BUILD_CUDA_RASTERIZER)
     PUBLIC_LINK_LIBRARIES
       camera
       common
-      CUDA::cudart
+      ${_rasterizer_cuda_runtime}
       Eigen3::Eigen
     PRIVATE_LINK_LIBRARIES
       rasterizer

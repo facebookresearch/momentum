@@ -80,6 +80,9 @@ jobs:
       - name: Build and test PyMomentum (GPU)
         # With standalone mdspan (no Kokkos runtime), nvcc_wrapper is no longer
         # used, so Ninja works without module scanning issues.
+        # Build the CUDA rasterizer so the CUDA renderer tests run.
+        env:
+          SKBUILD_CMAKE_DEFINE: "MOMENTUM_BUILD_CUDA_RASTERIZER=ON;CMAKE_CUDA_ARCHITECTURES=native"
         run: |
           pixi run -e py312-cuda129 test_py
 
@@ -87,6 +90,7 @@ jobs:
         run: |
           pixi run -e py312-cuda129 python - <<'PY'
           import torch
+          import pymomentum._renderer_cuda
           import pymomentum.diff_geometry as diff_geometry
 
           device = torch.device("cuda")
