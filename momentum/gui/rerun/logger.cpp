@@ -149,10 +149,8 @@ void logJoints(
         rec,
         streamName + "/" + names[iJoint],
         rerun::Transform3D()
-            .with_mat3x3(
-                rerun::datatypes::Mat3x3(jointStates[iJoint].transform.toRotationMatrix().data()))
-            .with_translation(
-                rerun::datatypes::Vec3D(jointStates[iJoint].transform.translation.data()))
+            .with_mat3x3(rerun::Mat3x3(jointStates[iJoint].transform.toRotationMatrix().data()))
+            .with_translation(rerun::Vec3D(jointStates[iJoint].transform.translation.data()))
 #if !defined(RERUN_VERSION_GE) || !RERUN_VERSION_GE(0, 24, 0)
             .with_axis_length(rerun::components::AxisLength(10))
 #endif
