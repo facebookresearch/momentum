@@ -532,7 +532,7 @@ struct FbxBuilder::Impl {};
 
 FbxBuilder::FbxBuilder() {
   MT_THROW(
-      "FbxBuilder requires the Autodesk FBX SDK. FBX loading is available via OpenFBX, but building scenes requires the full SDK.");
+      "FbxBuilder requires the Autodesk FBX SDK. FBX loading is available via ufbx, but building scenes requires the full SDK.");
 }
 
 FbxBuilder::~FbxBuilder() = default;

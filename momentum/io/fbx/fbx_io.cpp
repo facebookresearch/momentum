@@ -10,7 +10,7 @@
 #include "momentum/character/character.h"
 #include "momentum/common/exception.h"
 #include "momentum/common/log.h"
-#include "momentum/io/fbx/openfbx_loader.h"
+#include "momentum/io/fbx/ufbx_loader.h"
 
 #include <algorithm>
 #include <numeric>
@@ -36,8 +36,7 @@ Character loadFbxCharacter(
     Permissive permissive,
     LoadBlendShapes loadBlendShapes,
     bool stripNamespaces) {
-  return loadOpenFbxCharacter(
-      inputPath, keepLocators, permissive, loadBlendShapes, stripNamespaces);
+  return loadUfbxCharacter(inputPath, keepLocators, permissive, loadBlendShapes, stripNamespaces);
 }
 
 Character loadFbxCharacter(
@@ -46,8 +45,7 @@ Character loadFbxCharacter(
     Permissive permissive,
     LoadBlendShapes loadBlendShapes,
     bool stripNamespaces) {
-  return loadOpenFbxCharacter(
-      inputSpan, keepLocators, permissive, loadBlendShapes, stripNamespaces);
+  return loadUfbxCharacter(inputSpan, keepLocators, permissive, loadBlendShapes, stripNamespaces);
 }
 
 std::vector<Character> loadFbxCharacters(
@@ -56,8 +54,7 @@ std::vector<Character> loadFbxCharacters(
     Permissive permissive,
     LoadBlendShapes loadBlendShapes,
     bool stripNamespaces) {
-  return loadOpenFbxCharacters(
-      inputPath, keepLocators, permissive, loadBlendShapes, stripNamespaces);
+  return loadUfbxCharacters(inputPath, keepLocators, permissive, loadBlendShapes, stripNamespaces);
 }
 
 std::vector<Character> loadFbxCharacters(
@@ -66,8 +63,7 @@ std::vector<Character> loadFbxCharacters(
     Permissive permissive,
     LoadBlendShapes loadBlendShapes,
     bool stripNamespaces) {
-  return loadOpenFbxCharacters(
-      inputSpan, keepLocators, permissive, loadBlendShapes, stripNamespaces);
+  return loadUfbxCharacters(inputSpan, keepLocators, permissive, loadBlendShapes, stripNamespaces);
 }
 
 std::tuple<std::vector<std::pair<Character, std::vector<MatrixXf>>>, float>
@@ -77,7 +73,7 @@ loadFbxCharactersWithMotion(
     Permissive permissive,
     LoadBlendShapes loadBlendShapes,
     bool stripNamespaces) {
-  return loadOpenFbxCharactersWithMotion(
+  return loadUfbxCharactersWithMotion(
       inputPath, keepLocators, permissive, loadBlendShapes, stripNamespaces);
 }
 
@@ -88,7 +84,7 @@ loadFbxCharactersWithMotion(
     Permissive permissive,
     LoadBlendShapes loadBlendShapes,
     bool stripNamespaces) {
-  return loadOpenFbxCharactersWithMotion(
+  return loadUfbxCharactersWithMotion(
       inputSpan, keepLocators, permissive, loadBlendShapes, stripNamespaces);
 }
 
@@ -98,7 +94,7 @@ std::tuple<Character, std::vector<MatrixXf>, float> loadFbxCharacterWithMotion(
     Permissive permissive,
     LoadBlendShapes loadBlendShapes,
     bool stripNamespaces) {
-  return loadOpenFbxCharacterWithMotion(
+  return loadUfbxCharacterWithMotion(
       inputPath, keepLocators, permissive, loadBlendShapes, stripNamespaces);
 }
 
@@ -108,16 +104,16 @@ std::tuple<Character, std::vector<MatrixXf>, float> loadFbxCharacterWithMotion(
     Permissive permissive,
     LoadBlendShapes loadBlendShapes,
     bool stripNamespaces) {
-  return loadOpenFbxCharacterWithMotion(
+  return loadUfbxCharacterWithMotion(
       inputSpan, keepLocators, permissive, loadBlendShapes, stripNamespaces);
 }
 
 MarkerSequence loadFbxMarkerSequence(const filesystem::path& filename, bool stripNamespaces) {
-  return loadOpenFbxMarkerSequence(filename, stripNamespaces);
+  return loadUfbxMarkerSequence(filename, stripNamespaces);
 }
 
 MarkerSequence loadFbxMarkerSequence(std::span<const std::byte> inputSpan, bool stripNamespaces) {
-  return loadOpenFbxMarkerSequence(inputSpan, stripNamespaces);
+  return loadUfbxMarkerSequence(inputSpan, stripNamespaces);
 }
 
 std::vector<MatrixXf> joinTakesOnSharedTimeline(
@@ -339,7 +335,7 @@ void saveFbx(
     std::span<const std::vector<Marker>> /* markerSequence */,
     const FileSaveOptions& /* options */) {
   MT_THROW(
-      "FBX saving is not supported in OpenFBX-only mode. FBX loading is available via OpenFBX, but saving requires the full Autodesk FBX SDK.");
+      "FBX saving is not supported in ufbx-only mode. FBX loading is available via ufbx, but saving requires the full Autodesk FBX SDK.");
 }
 
 void saveFbxWithJointParams(
@@ -350,7 +346,7 @@ void saveFbxWithJointParams(
     std::span<const std::vector<Marker>> /* markerSequence */,
     const FileSaveOptions& /* options */) {
   MT_THROW(
-      "FBX saving is not supported in OpenFBX-only mode. FBX loading is available via OpenFBX, but saving requires the full Autodesk FBX SDK.");
+      "FBX saving is not supported in ufbx-only mode. FBX loading is available via ufbx, but saving requires the full Autodesk FBX SDK.");
 }
 
 void saveFbxWithSkeletonStates(
@@ -361,7 +357,7 @@ void saveFbxWithSkeletonStates(
     std::span<const std::vector<Marker>> /* markerSequence */,
     const FileSaveOptions& /* options */) {
   MT_THROW(
-      "FBX saving is not supported in OpenFBX-only mode. FBX loading is available via OpenFBX, but saving requires the full Autodesk FBX SDK.");
+      "FBX saving is not supported in ufbx-only mode. FBX loading is available via ufbx, but saving requires the full Autodesk FBX SDK.");
 }
 
 void saveFbxModel(
@@ -369,7 +365,7 @@ void saveFbxModel(
     const Character& /* character */,
     const FileSaveOptions& /* options */) {
   MT_THROW(
-      "FBX saving is not supported in OpenFBX-only mode. FBX loading is available via OpenFBX, but saving requires the full Autodesk FBX SDK.");
+      "FBX saving is not supported in ufbx-only mode. FBX loading is available via ufbx, but saving requires the full Autodesk FBX SDK.");
 }
 
 MatrixXf loadFbxBlendShapeWeights(const filesystem::path& /* filename */) {

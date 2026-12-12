@@ -71,10 +71,10 @@ mt_option(BUILD_SHARED_LIBS "Build as shared libraries" ON)
 # This ensures the open source build only uses FBX SDK when explicitly available
 if(DEFINED ENV{MOMENTUM_BUILD_WITH_FBXSDK} AND "$ENV{MOMENTUM_BUILD_WITH_FBXSDK}")
   # FBX SDK is available, allow enabling FBX saving
-  mt_option(MOMENTUM_ENABLE_FBX_SAVING "Enable FBX saving via Autodesk FBX SDK (FBX loading always available via OpenFBX)" $ENV{MOMENTUM_BUILD_WITH_FBXSDK})
+  mt_option(MOMENTUM_ENABLE_FBX_SAVING "Enable FBX saving via Autodesk FBX SDK (FBX loading always available via ufbx)" $ENV{MOMENTUM_BUILD_WITH_FBXSDK})
 else()
   # FBX SDK is not available, force FBX saving to OFF
-  set(MOMENTUM_ENABLE_FBX_SAVING OFF CACHE BOOL "Enable FBX saving via Autodesk FBX SDK (FBX loading always available via OpenFBX)" FORCE)
+  set(MOMENTUM_ENABLE_FBX_SAVING OFF CACHE BOOL "Enable FBX saving via Autodesk FBX SDK (FBX loading always available via ufbx)" FORCE)
   if(DEFINED MOMENTUM_ENABLE_FBX_SAVING_OVERRIDE AND MOMENTUM_ENABLE_FBX_SAVING_OVERRIDE)
     message(WARNING "MOMENTUM_ENABLE_FBX_SAVING was requested but MOMENTUM_BUILD_WITH_FBXSDK environment variable is not set. FBX SDK support requires MOMENTUM_BUILD_WITH_FBXSDK=ON. Forcing MOMENTUM_ENABLE_FBX_SAVING to OFF.")
   endif()
@@ -166,49 +166,28 @@ find_package(fmt CONFIG REQUIRED)
 find_package(fx-gltf CONFIG REQUIRED)
 find_package(indicators 2.3 CONFIG REQUIRED)
 find_package(nlohmann_json CONFIG REQUIRED)
-find_package(openfbx CONFIG REQUIRED)
-
-set(momentum_needs_openfbx_debug_target OFF)
-if(MSVC AND (CMAKE_CONFIGURATION_TYPES OR CMAKE_BUILD_TYPE STREQUAL "Debug"))
-  set(momentum_needs_openfbx_debug_target ON)
-endif()
-
-set(momentum_openfbx_link_libraries OpenFBX)
-if(momentum_needs_openfbx_debug_target)
-  include(FetchContent)
-
-  # The conda-forge Windows package only provides a Release OpenFBX static
-  # library. Use it for normal builds and wheels, but build OpenFBX from source
-  # for MSVC Debug so its runtime library matches the rest of the Debug build.
-  FetchContent_Declare(
-    momentum_openfbx
-    GIT_REPOSITORY https://github.com/nem0/OpenFBX.git
-    GIT_TAG v0.9
-    SOURCE_SUBDIR runtime
-  )
-  FetchContent_MakeAvailable(momentum_openfbx)
-
-  add_library(momentum_openfbx_debug STATIC EXCLUDE_FROM_ALL
-    "${momentum_openfbx_SOURCE_DIR}/src/ofbx.cpp"
-  )
-  target_include_directories(momentum_openfbx_debug
-    PUBLIC "${momentum_openfbx_SOURCE_DIR}/src"
-  )
-  target_link_libraries(momentum_openfbx_debug
-    PRIVATE
-      $<IF:$<TARGET_EXISTS:libdeflate::libdeflate_shared>,libdeflate::libdeflate_shared,libdeflate::libdeflate_static>
-  )
-  target_compile_definitions(momentum_openfbx_debug PRIVATE _LARGEFILE64_SOURCE)
-  set_target_properties(momentum_openfbx_debug PROPERTIES
-    OUTPUT_NAME OpenFBX
-    POSITION_INDEPENDENT_CODE ON
-  )
-
-  set(momentum_openfbx_link_libraries
-    "$<BUILD_INTERFACE:$<$<CONFIG:Debug>:momentum_openfbx_debug>>"
-    "$<BUILD_INTERFACE:$<$<NOT:$<CONFIG:Debug>>:OpenFBX>>"
-    "$<INSTALL_INTERFACE:OpenFBX>"
-  )
+# FBX loading uses ufbx: an installed ufbx package, or else ufbx.c of the release built here. A
+# PyMomentum build against an installed momentum gets ufbx from the momentum package.
+if(NOT MOMENTUM_USE_SYSTEM_MOMENTUM)
+  find_package(ufbx CONFIG QUIET)
+  if(NOT ufbx_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(
+      ufbx
+      URL https://github.com/ufbx/ufbx/archive/refs/tags/v0.23.2.tar.gz
+      URL_HASH SHA256=c0547ea78186df65f4ddbdfc174dc83c5b0d15fd792511276e2bca9ea1ca40e5
+    )
+    FetchContent_MakeAvailable(ufbx)
+    add_library(ufbx STATIC "${ufbx_SOURCE_DIR}/ufbx.c")
+    target_include_directories(ufbx PUBLIC "$<BUILD_INTERFACE:${ufbx_SOURCE_DIR}>")
+    set_target_properties(ufbx PROPERTIES POSITION_INDEPENDENT_CODE ON)
+    add_library(ufbx::ufbx ALIAS ufbx)
+    install(
+      TARGETS ufbx
+      EXPORT momentumTargets
+      ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
+    )
+  endif()
 endif()
 if(MOMENTUM_BUILD_IO_USD)
   find_package(pxr CONFIG REQUIRED HINTS ${CMAKE_INSTALL_PREFIX} ${CMAKE_INSTALL_PREFIX}/cmake)
@@ -619,7 +598,7 @@ if(MOMENTUM_ENABLE_FBX_SAVING)
 
   set(io_fbx_private_link_libraries fbxsdk::fbxsdk)
 else()
-  # When FBX SDK is not available, use OpenFBX-only mode (OpenFBX is always available)
+  # When FBX SDK is not available, use ufbx-only mode (ufbx is always available)
   set(io_fbx_private_link_libraries )
 endif()
 
@@ -657,7 +636,7 @@ mt_library(
     io_common
     io_json_utils
     ${io_fbx_private_link_libraries}
-    ${momentum_openfbx_link_libraries}
+    ufbx::ufbx
 )
 
 if(MOMENTUM_ENABLE_FBX_SAVING)

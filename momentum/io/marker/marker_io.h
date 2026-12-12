@@ -60,7 +60,7 @@ namespace momentum {
 /// Same semantics as the filename overload, but takes a byte buffer plus an explicit format
 /// hint (since bytes don't carry an extension). All four formats use a true-bytes path with no
 /// temporary file: c3d via the patched ezc3d istream constructor, trc via std::istringstream,
-/// glb via fx::gltf's byte-span loader, and fbx via OpenFBX's native buffer API.
+/// glb via fx::gltf's byte-span loader, and fbx via ufbx's native buffer API.
 ///
 /// @param[in] bytes Marker file contents.
 /// @param[in] format File extension including the leading dot (".c3d", ".trc", ".glb", ".fbx"), in

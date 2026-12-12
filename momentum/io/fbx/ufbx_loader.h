@@ -20,7 +20,7 @@ namespace momentum {
 // Using keepLocators means the Nulls in the transform hierarchy will be turned into Locators.
 // This is different from historical momentum behavior so it's off by default.
 // Permissive mode allows loading mesh-only characters (without skin weights).
-Character loadOpenFbxCharacter(
+Character loadUfbxCharacter(
     const filesystem::path& inputPath,
     KeepLocators keepLocators = KeepLocators::No,
     Permissive permissive = Permissive::No,
@@ -28,7 +28,7 @@ Character loadOpenFbxCharacter(
     bool stripNamespaces = true);
 
 // Permissive mode allows loading mesh-only characters (without skin weights).
-Character loadOpenFbxCharacter(
+Character loadUfbxCharacter(
     std::span<const std::byte> inputData,
     KeepLocators keepLocators = KeepLocators::No,
     Permissive permissive = Permissive::No,
@@ -36,7 +36,7 @@ Character loadOpenFbxCharacter(
     bool stripNamespaces = true);
 
 /// Implementation of loadFbxCharacters(); see fbx_io.h.
-std::vector<Character> loadOpenFbxCharacters(
+std::vector<Character> loadUfbxCharacters(
     const filesystem::path& inputPath,
     KeepLocators keepLocators = KeepLocators::No,
     Permissive permissive = Permissive::No,
@@ -44,7 +44,7 @@ std::vector<Character> loadOpenFbxCharacters(
     bool stripNamespaces = true);
 
 /// Implementation of loadFbxCharacters(); see fbx_io.h.
-std::vector<Character> loadOpenFbxCharacters(
+std::vector<Character> loadUfbxCharacters(
     std::span<const std::byte> inputData,
     KeepLocators keepLocators = KeepLocators::No,
     Permissive permissive = Permissive::No,
@@ -53,7 +53,7 @@ std::vector<Character> loadOpenFbxCharacters(
 
 /// Implementation of loadFbxCharactersWithMotion(); see fbx_io.h.
 std::tuple<std::vector<std::pair<Character, std::vector<MatrixXf>>>, float>
-loadOpenFbxCharactersWithMotion(
+loadUfbxCharactersWithMotion(
     std::span<const std::byte> inputData,
     KeepLocators keepLocators = KeepLocators::No,
     Permissive permissive = Permissive::No,
@@ -62,7 +62,7 @@ loadOpenFbxCharactersWithMotion(
 
 /// Implementation of loadFbxCharactersWithMotion(); see fbx_io.h.
 std::tuple<std::vector<std::pair<Character, std::vector<MatrixXf>>>, float>
-loadOpenFbxCharactersWithMotion(
+loadUfbxCharactersWithMotion(
     const filesystem::path& inputPath,
     KeepLocators keepLocators = KeepLocators::No,
     Permissive permissive = Permissive::No,
@@ -70,7 +70,7 @@ loadOpenFbxCharactersWithMotion(
     bool stripNamespaces = true);
 
 // Permissive mode allows loading mesh-only characters (without skin weights).
-std::tuple<Character, std::vector<MatrixXf>, float> loadOpenFbxCharacterWithMotion(
+std::tuple<Character, std::vector<MatrixXf>, float> loadUfbxCharacterWithMotion(
     const filesystem::path& inputPath,
     KeepLocators keepLocators = KeepLocators::No,
     Permissive permissive = Permissive::No,
@@ -78,27 +78,27 @@ std::tuple<Character, std::vector<MatrixXf>, float> loadOpenFbxCharacterWithMoti
     bool stripNamespaces = true);
 
 // Permissive mode allows loading mesh-only characters (without skin weights).
-std::tuple<Character, std::vector<MatrixXf>, float> loadOpenFbxCharacterWithMotion(
+std::tuple<Character, std::vector<MatrixXf>, float> loadUfbxCharacterWithMotion(
     std::span<const std::byte> inputData,
     KeepLocators keepLocators = KeepLocators::No,
     Permissive permissive = Permissive::No,
     LoadBlendShapes loadBlendShapes = LoadBlendShapes::No,
     bool stripNamespaces = true);
 
-MarkerSequence loadOpenFbxMarkerSequence(
+MarkerSequence loadUfbxMarkerSequence(
     const filesystem::path& filename,
     bool stripNamespaces = true);
 
 /// Load a MarkerSequence from an in-memory FBX byte buffer.
 ///
 /// Same semantics as the filename overload but parses the FBX scene from a buffer instead of
-/// reading from disk. OpenFBX accepts a raw byte pointer + length, so this is true zero-copy.
+/// reading from disk. ufbx reads the buffer in place, so this is true zero-copy.
 ///
 /// @param[in] inputData Buffer holding the FBX file contents.
 /// @param[in] stripNamespaces Removes namespace from joints when true. True by default.
 /// @return A MarkerSequence object containing the marker animation data, or an empty sequence
 ///         if no markers or animations are found.
-MarkerSequence loadOpenFbxMarkerSequence(
+MarkerSequence loadUfbxMarkerSequence(
     std::span<const std::byte> inputData,
     bool stripNamespaces = true);
 
