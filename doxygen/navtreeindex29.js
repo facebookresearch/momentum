@@ -1,9 +1,5 @@
 var NAVTREEINDEX29 =
 {
-"structmomentum_1_1GloveOffset.html#a3d6f0b37a34d1d711208c1a8ea800bb5":[2,0,0,223,1],
-"structmomentum_1_1GloveSensorObservation.html":[1,0,2,222],
-"structmomentum_1_1GloveSensorObservation.html":[2,0,0,221],
-"structmomentum_1_1GloveSensorObservation.html#a10594eee6808495de4a8fd38086e5ef2":[1,0,2,222,2],
 "structmomentum_1_1GloveSensorObservation.html#a10594eee6808495de4a8fd38086e5ef2":[2,0,0,221,2],
 "structmomentum_1_1GloveSensorObservation.html#a1707717303301a5a19691d2b536af8c4":[1,0,2,222,3],
 "structmomentum_1_1GloveSensorObservation.html#a1707717303301a5a19691d2b536af8c4":[2,0,0,221,3],
@@ -249,5 +245,9 @@ var NAVTREEINDEX29 =
 "structmomentum_1_1KeypointObservation.html#a8332dff3c35f315dbd5ab9de40c28bec":[2,0,0,226,2],
 "structmomentum_1_1KeypointObservation.html#ab453f96159deb5a3807b26dbc4a4a9f2":[1,0,2,227,1],
 "structmomentum_1_1KeypointObservation.html#ab453f96159deb5a3807b26dbc4a4a9f2":[2,0,0,226,1],
-"structmomentum_1_1LimitEllipsoid.html":[1,0,2,70]
+"structmomentum_1_1LimitEllipsoid.html":[1,0,2,70],
+"structmomentum_1_1LimitEllipsoid.html":[2,0,0,69],
+"structmomentum_1_1LimitEllipsoid.html#a0adbc3104f82467490e14793310f88c4":[1,0,2,70,4],
+"structmomentum_1_1LimitEllipsoid.html#a0adbc3104f82467490e14793310f88c4":[2,0,0,69,4],
+"structmomentum_1_1LimitEllipsoid.html#a30452a9a654f50dc7f7d1b2fbb8ccfa2":[1,0,2,70,1]
 };

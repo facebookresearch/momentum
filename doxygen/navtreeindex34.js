@@ -1,9 +1,5 @@
 var NAVTREEINDEX34 =
 {
-"structmomentum_1_1VertexVertexDistanceConstraintT.html#aeb8927f4d65e94cfa8fa6fb2956c8f18":[2,0,0,164,1],
-"structmomentum_1_1detail_1_1AccessorElement.html":[1,0,2,0,2],
-"structmomentum_1_1detail_1_1AccessorElement.html":[2,0,0,0,2],
-"structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html":[1,0,2,0,6],
 "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html":[2,0,0,0,6],
 "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html#a7d681a883f2f7fc380da9b7152900a35":[1,0,2,0,6,0],
 "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html#a7d681a883f2f7fc380da9b7152900a35":[2,0,0,0,6,0],
@@ -155,6 +151,10 @@ var NAVTREEINDEX34 =
 "trust__region__qr_8cpp_source.html":[3,0,10,19],
 "trust__region__qr_8h.html":[3,0,10,20],
 "trust__region__qr_8h_source.html":[3,0,10,20],
+"ufbx__loader_8cpp.html":[3,0,6,2,10],
+"ufbx__loader_8cpp_source.html":[3,0,6,2,10],
+"ufbx__loader_8h.html":[3,0,6,2,11],
+"ufbx__loader_8h_source.html":[3,0,6,2,11],
 "union__error__function_8cpp.html":[3,0,4,20],
 "union__error__function_8cpp_source.html":[3,0,4,20],
 "union__error__function_8h.html":[3,0,4,21],

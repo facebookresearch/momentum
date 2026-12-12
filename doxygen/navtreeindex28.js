@@ -1,9 +1,5 @@
 var NAVTREEINDEX28 =
 {
-"structmomentum_1_1CollisionGeometryStateT.html#aa10f2a1653fc6a3e0e1dc7a513019caf":[2,0,0,49,4],
-"structmomentum_1_1CollisionGeometryStateT.html#ad21db757e7569020951383b801808b8a":[1,0,2,50,1],
-"structmomentum_1_1CollisionGeometryStateT.html#ad21db757e7569020951383b801808b8a":[2,0,0,49,1],
-"structmomentum_1_1CollisionGeometryStateT.html#ae36db8014509a09b0220aae2483ee4e2":[1,0,2,50,0],
 "structmomentum_1_1CollisionGeometryStateT.html#ae36db8014509a09b0220aae2483ee4e2":[2,0,0,49,0],
 "structmomentum_1_1CollisionGeometryStateT.html#af8770aa95fb1fe9c3929d22fe96cfb0b":[1,0,2,50,6],
 "structmomentum_1_1CollisionGeometryStateT.html#af8770aa95fb1fe9c3929d22fe96cfb0b":[2,0,0,49,6],
@@ -249,5 +245,9 @@ var NAVTREEINDEX28 =
 "structmomentum_1_1GloveOffset.html":[2,0,0,223],
 "structmomentum_1_1GloveOffset.html#a100ab0a62047ed5c4977dcceaa12069d":[1,0,2,224,0],
 "structmomentum_1_1GloveOffset.html#a100ab0a62047ed5c4977dcceaa12069d":[2,0,0,223,0],
-"structmomentum_1_1GloveOffset.html#a3d6f0b37a34d1d711208c1a8ea800bb5":[1,0,2,224,1]
+"structmomentum_1_1GloveOffset.html#a3d6f0b37a34d1d711208c1a8ea800bb5":[1,0,2,224,1],
+"structmomentum_1_1GloveOffset.html#a3d6f0b37a34d1d711208c1a8ea800bb5":[2,0,0,223,1],
+"structmomentum_1_1GloveSensorObservation.html":[1,0,2,222],
+"structmomentum_1_1GloveSensorObservation.html":[2,0,0,221],
+"structmomentum_1_1GloveSensorObservation.html#a10594eee6808495de4a8fd38086e5ef2":[1,0,2,222,2]
 };

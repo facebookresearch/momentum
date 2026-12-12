@@ -1,9 +1,5 @@
 var NAVTREEINDEX33 =
 {
-"structmomentum_1_1SparseGaussNewtonSolverOptions.html#a57f0a1f056dea1054c16f04291fe6ad4":[2,0,0,35,0],
-"structmomentum_1_1SparseGaussNewtonSolverOptions.html#a98dbddc86ece265b7ed3e167db2602b9":[1,0,2,36,5],
-"structmomentum_1_1SparseGaussNewtonSolverOptions.html#a98dbddc86ece265b7ed3e167db2602b9":[2,0,0,35,5],
-"structmomentum_1_1SparseGaussNewtonSolverOptions.html#adf3024d510c5157a72335a23a10c27d3":[1,0,2,36,1],
 "structmomentum_1_1SparseGaussNewtonSolverOptions.html#adf3024d510c5157a72335a23a10c27d3":[2,0,0,35,1],
 "structmomentum_1_1StateSimilarity.html":[1,0,2,76],
 "structmomentum_1_1StateSimilarity.html":[2,0,0,75],
@@ -249,5 +245,9 @@ var NAVTREEINDEX33 =
 "structmomentum_1_1VertexVertexDistanceConstraintT.html#ab5791b8d05cea1960c8d5a455c7479e5":[2,0,0,164,0],
 "structmomentum_1_1VertexVertexDistanceConstraintT.html#ac65feeb44b9f66b2189597946e7f6def":[1,0,2,165,2],
 "structmomentum_1_1VertexVertexDistanceConstraintT.html#ac65feeb44b9f66b2189597946e7f6def":[2,0,0,164,2],
-"structmomentum_1_1VertexVertexDistanceConstraintT.html#aeb8927f4d65e94cfa8fa6fb2956c8f18":[1,0,2,165,1]
+"structmomentum_1_1VertexVertexDistanceConstraintT.html#aeb8927f4d65e94cfa8fa6fb2956c8f18":[1,0,2,165,1],
+"structmomentum_1_1VertexVertexDistanceConstraintT.html#aeb8927f4d65e94cfa8fa6fb2956c8f18":[2,0,0,164,1],
+"structmomentum_1_1detail_1_1AccessorElement.html":[1,0,2,0,2],
+"structmomentum_1_1detail_1_1AccessorElement.html":[2,0,0,0,2],
+"structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html":[1,0,2,0,6]
 };

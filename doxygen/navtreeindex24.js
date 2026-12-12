@@ -234,7 +234,7 @@ var NAVTREEINDEX24 =
 "namespacemomentum.html#aff41fd533e6ea0e927aafaac61b77004":[1,0,2,914],
 "namespacemomentum.html#aff438c34fcdf5091c57d89645fd60d0a":[1,0,2,1551],
 "namespacemomentum.html#aff65874a0db0e0aa74a5c38a3b661844":[1,0,2,2547],
-"namespacemomentum.html#aff997e0d661bcb969f96f3375f5df612":[1,0,2,2854],
+"namespacemomentum.html#aff997e0d661bcb969f96f3375f5df612":[1,0,2,2844],
 "namespacemomentum.html#affa8840e5acad7610c2d4bb6b59d938a":[1,0,2,2599],
 "namespacemomentum.html#affdae75b999d900680a64738c12ac87e":[1,0,2,3011],
 "namespacemomentum.html#afffa88396ff52fc376bf7ce4562c72ba":[1,0,2,1038],

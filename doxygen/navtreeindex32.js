@@ -1,9 +1,5 @@
 var NAVTREEINDEX32 =
 {
-"structmomentum_1_1ProjectionConstraintDataT.html#a3a5512590ab6afa2fc84f7fb627948ba":[2,0,0,151,4],
-"structmomentum_1_1ProjectionConstraintDataT.html#a6c8315a71cc44847bb6670c3d52fde23":[1,0,2,152,2],
-"structmomentum_1_1ProjectionConstraintDataT.html#a6c8315a71cc44847bb6670c3d52fde23":[2,0,0,151,2],
-"structmomentum_1_1ProjectionConstraintDataT.html#a8ef1a4fa45c48c0c3d72754a025d5c8d":[1,0,2,152,3],
 "structmomentum_1_1ProjectionConstraintDataT.html#a8ef1a4fa45c48c0c3d72754a025d5c8d":[2,0,0,151,3],
 "structmomentum_1_1ProjectionConstraintT.html":[1,0,2,90],
 "structmomentum_1_1ProjectionConstraintT.html":[2,0,0,89],
@@ -249,5 +245,9 @@ var NAVTREEINDEX32 =
 "structmomentum_1_1SparseGaussNewtonSolverOptions.html#a3839e57739ec4a43866ae244c0e7b30c":[2,0,0,35,3],
 "structmomentum_1_1SparseGaussNewtonSolverOptions.html#a564c9a4df03bd0979ecb6de544ee4d48":[1,0,2,36,2],
 "structmomentum_1_1SparseGaussNewtonSolverOptions.html#a564c9a4df03bd0979ecb6de544ee4d48":[2,0,0,35,2],
-"structmomentum_1_1SparseGaussNewtonSolverOptions.html#a57f0a1f056dea1054c16f04291fe6ad4":[1,0,2,36,0]
+"structmomentum_1_1SparseGaussNewtonSolverOptions.html#a57f0a1f056dea1054c16f04291fe6ad4":[1,0,2,36,0],
+"structmomentum_1_1SparseGaussNewtonSolverOptions.html#a57f0a1f056dea1054c16f04291fe6ad4":[2,0,0,35,0],
+"structmomentum_1_1SparseGaussNewtonSolverOptions.html#a98dbddc86ece265b7ed3e167db2602b9":[1,0,2,36,5],
+"structmomentum_1_1SparseGaussNewtonSolverOptions.html#a98dbddc86ece265b7ed3e167db2602b9":[2,0,0,35,5],
+"structmomentum_1_1SparseGaussNewtonSolverOptions.html#adf3024d510c5157a72335a23a10c27d3":[1,0,2,36,1]
 };

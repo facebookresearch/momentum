@@ -107,7 +107,7 @@ Momentum uses the `build/` directory for CMake builds, and `.pixi/` for the Pixi
 
 ### FBX Support
 
-Momentum uses OpenFBX to load Autodesk's FBX file format, which is enabled by default. To save files in FBX format, you must install the FBX SDK 2020.3.
+Momentum uses ufbx to load Autodesk's FBX file format, which is enabled by default. To save files in FBX format, you must install the FBX SDK 2020.3.
 
 #### Linux
 
