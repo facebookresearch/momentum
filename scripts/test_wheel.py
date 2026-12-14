@@ -663,19 +663,41 @@ for module in modules:
     with tempfile.TemporaryDirectory() as tmp:
         env = dict(os.environ, LD_DEBUG="bindings")
         env["LD_DEBUG_OUTPUT"] = os.path.join(tmp, "bindings")
-        subprocess.run(
-            [sys.executable, "-I", "-c", f"import pymomentum.{module}"],
+        child = subprocess.run(
+            [
+                sys.executable,
+                "-I",
+                "-c",
+                f"import sys, pymomentum.{module}; print('torch' in sys.modules)",
+            ],
             env=env,
             check=True,
+            stdout=subprocess.PIPE,
+            text=True,
         )
+        # Positive controls: a log without these bindings proves nothing.
+        controls = {
+            "module to private libstdc++": re.compile(
+                rf"binding file [^ ]*/pymomentum/{module}\\.[^ /]*\\.so \\[0\\]" + PRIVATE
+            )
+        }
+        if child.stdout.strip().endswith("True"):
+            controls["torch libraries to system libstdc++"] = re.compile(
+                r"binding file [^ ]*/torch/lib/lib(torch|torch_cpu|torch_python|c10)"
+                r"\\.so \\[0\\] to [^ ]*/libstdc\\+\\+\\.so\\.6 "
+            )
         counts = dict.fromkeys(PATTERNS, 0)
+        seen = dict.fromkeys(controls, 0)
         for name in os.listdir(tmp):
             with open(os.path.join(tmp, name), errors="replace") as log:
                 for line in log:
                     for key, pattern in PATTERNS.items():
                         counts[key] += bool(pattern.search(line))
+                    for key, pattern in controls.items():
+                        seen[key] += bool(pattern.search(line))
     print(f"pymomentum.{module} before torch, bindings to the private libstdc++:", counts)
-    failed = failed or any(counts.values())
+    print("  expected bindings:", seen)
+    failed = failed or any(counts.values()) or not all(seen.values())
 if failed:
     sys.exit("[FAIL] a library bound to PyMomentum's private libstdc++")
 print("[PASS] every extension module before torch")

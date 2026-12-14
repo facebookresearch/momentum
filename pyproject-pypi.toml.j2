@@ -398,8 +398,10 @@ repair-wheel-command = """
 #
 # We manually bundle dependencies, including libstdc++, because conda-forge
 # dependencies require newer GLIBCXX symbols than manylinux_2_28's system
-# libstdc++ provides. libstdc++ is renamed to a private SONAME so a system
-# libstdc++.so.6 loaded earlier (e.g. by torch) cannot stand in for it.
+# libstdc++ provides. libstdc++ is renamed to a private SONAME so PyMomentum's
+# DT_NEEDED entries do not resolve to a libstdc++.so.6 that is already loaded
+# (e.g. by torch). Symbols can still resolve to a libstdc++ in the global
+# scope, for example after a CUDA 13 torch import.
 
 set -e
 
