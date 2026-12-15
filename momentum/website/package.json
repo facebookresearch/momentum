@@ -54,7 +54,8 @@
     "**/picomatch": "^2.3.2",
     "**/webpack-dev-server/ws": ">=8.20.1",
     "**/webpack-bundle-analyzer/ws": "^7.5.11",
-    "**/uuid": ">=14.0.0"
+    "**/uuid": ">=14.0.0",
+    "**/css-what": "^8.1.0"
   },
   "browserslist": {
     "production": [
