@@ -94,15 +94,14 @@ jobs:
         uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
         with:
           # ccache hashes the expansion of -march=native, so objects built with
-          # it hit only when the runner CPU features match. One 2G cache holds about
-          # one Debug build, so keep one archive per CPU model and restore the
-          # one built on this model first. Another model's archive still
-          # serves the objects that do not use -march=native.
+          # it hit only when the runner CPU features match. Keep one archive per
+          # CPU model and restore only this model's archive.
           key: ${{ github.workflow }}-cpp-debug-ubuntu-${{ steps.cpu.outputs.model }}
           restore-keys: |
             ${{ github.workflow }}-cpp-debug-ubuntu-${{ steps.cpu.outputs.model }}
-            ${{ github.workflow }}-cpp-debug-ubuntu
-          max-size: 2G
+          # One cold Debug build fills up to 2.0 GB. Leave headroom so the next
+          # build's new objects do not make ccache evict ones it still needs.
+          max-size: 3G
 
       - name: Reset ccache stats
         run: ccache --zero-stats
