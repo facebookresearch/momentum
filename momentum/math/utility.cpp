@@ -478,17 +478,21 @@ std::tuple<bool, T, Eigen::Vector2<T>> closestPointsOnSegments(
 
   // D is the determinant of the 2x2 normal-equations matrix; when small, the segments
   // are nearly parallel (or one direction has near-zero length) and the linear system
-  // is ill-conditioned, so we pin s=0 and solve for t along d2 only.
+  // is ill-conditioned, so we pin one parameter and solve for the other: t=0 when the
+  // second segment is a point, else s=0. There is no early exit here: no cheap lower bound
+  // of the segments' distance holds for every such case, so the final check decides.
   constexpr T kTolerance = Eps<T>(T(1e-7), T(1e-15));
   if (D < kTolerance) {
-    sN = T(0);
-    sD = T(1);
-    tN = e;
-    tD = c;
-
-    // early check if we are too far
-    if (w.squaredNorm() > maxSquareDist) {
-      return std::make_tuple(false, std::numeric_limits<T>::max(), Eigen::Vector2<T>::Zero());
+    if (c < kTolerance) {
+      sN = std::clamp(-d, T(0), a);
+      sD = a;
+      tN = T(0);
+      tD = T(1);
+    } else {
+      sN = T(0);
+      sD = T(1);
+      tN = e;
+      tD = c;
     }
   } else {
     sN = (b * e - c * d);

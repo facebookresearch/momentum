@@ -408,6 +408,105 @@ TYPED_TEST(UtilityTest, ClosestPointsOnSegments) {
     EXPECT_NEAR(params[1], T(0), T(1e-5));
   }
 
+  // Test parallel segments end to end, with origins farther apart than the cutoff
+  {
+    Vector3<T> o1(0, 0, 0);
+    Vector3<T> d1(9, 0, 0);
+    Vector3<T> o2(10, 0.5, 0);
+    Vector3<T> d2(7, 0, 0);
+
+    auto [success, distance, params] = closestPointsOnSegments(o1, d1, o2, d2, T(7));
+
+    EXPECT_TRUE(success);
+    EXPECT_NEAR(distance, std::sqrt(T(1.25)), T(1e-5));
+    EXPECT_NEAR(params[0], T(1), T(1e-5));
+    EXPECT_NEAR(params[1], T(0), T(1e-5));
+  }
+
+  // Test collinear segments end to end with a 0.5 gap and a cutoff of 2
+  {
+    Vector3<T> o1(0, 0, 0);
+    Vector3<T> d1(10, 0, 0);
+    Vector3<T> o2(10.5, 0, 0);
+    Vector3<T> d2(10, 0, 0);
+
+    auto [success, distance, params] = closestPointsOnSegments(o1, d1, o2, d2, T(2));
+
+    EXPECT_TRUE(success);
+    EXPECT_NEAR(distance, T(0.5), T(1e-5));
+  }
+
+  // Test parallel segments overlapping along their direction, 0.5 apart, with a cutoff of 2
+  {
+    Vector3<T> o1(0, 0, 0);
+    Vector3<T> d1(10, 0, 0);
+    Vector3<T> o2(5, 0.5, 0);
+    Vector3<T> d2(10, 0, 0);
+
+    auto [success, distance, params] = closestPointsOnSegments(o1, d1, o2, d2, T(2));
+
+    EXPECT_TRUE(success);
+    EXPECT_NEAR(distance, T(0.5), T(1e-5));
+  }
+
+  // Test parallel segments whose lines are farther apart than the cutoff
+  {
+    Vector3<T> o1(0, 0, 0);
+    Vector3<T> d1(9, 0, 0);
+    Vector3<T> o2(3, 8, 0);
+    Vector3<T> d2(7, 0, 0);
+
+    auto [success, distance, params] = closestPointsOnSegments(o1, d1, o2, d2, T(7));
+
+    EXPECT_FALSE(success);
+    EXPECT_EQ(distance, std::numeric_limits<T>::max());
+  }
+
+  // Test a zero-length first segment lying on the middle of the second, with a cutoff of 1
+  {
+    Vector3<T> o1(5, 0, 0);
+    Vector3<T> d1(0, 0, 0);
+    Vector3<T> o2(0, 0, 0);
+    Vector3<T> d2(10, 0, 0);
+
+    auto [success, distance, params] = closestPointsOnSegments(o1, d1, o2, d2, T(1));
+
+    EXPECT_TRUE(success);
+    EXPECT_NEAR(distance, T(0), T(1e-5));
+    EXPECT_NEAR(params[0], T(0), T(1e-5));
+    EXPECT_NEAR(params[1], T(0.5), T(1e-5));
+  }
+
+  // Test a zero-length second segment 0.5 beside the middle of the first, with a cutoff of 1
+  {
+    Vector3<T> o1(0, 0, 0);
+    Vector3<T> d1(10, 0, 0);
+    Vector3<T> o2(5, 0.5, 0);
+    Vector3<T> d2(0, 0, 0);
+
+    auto [success, distance, params] = closestPointsOnSegments(o1, d1, o2, d2, T(1));
+
+    EXPECT_TRUE(success);
+    EXPECT_NEAR(distance, T(0.5), T(1e-5));
+    EXPECT_NEAR(params[0], T(0.5), T(1e-5));
+    EXPECT_NEAR(params[1], T(0), T(1e-5));
+  }
+
+  // Test two zero-length segments 0.5 apart, within and beyond the cutoff
+  {
+    Vector3<T> o1(0, 0, 0);
+    Vector3<T> d1(0, 0, 0);
+    Vector3<T> o2(0, 0.5, 0);
+    Vector3<T> d2(0, 0, 0);
+
+    auto [success, distance, params] = closestPointsOnSegments(o1, d1, o2, d2, T(1));
+
+    EXPECT_TRUE(success);
+    EXPECT_NEAR(distance, T(0.5), T(1e-5));
+    EXPECT_EQ(params, Eigen::Vector2<T>::Zero());
+    EXPECT_FALSE(std::get<0>(closestPointsOnSegments(o1, d1, o2, d2, T(0.25))));
+  }
+
   // Test segments that are too far apart
   {
     Vector3<T> o1(0, 0, 0);
