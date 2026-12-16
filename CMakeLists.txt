@@ -15,11 +15,12 @@ list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 
 # Needed by mt_defs.cmake
 # For scikit-build-core builds, we use Development.Module (doesn't require libpython-dev)
-# For regular builds, we need full Development component
+# For regular builds, the Development component is looked up below the build options,
+# only when a target links Python (USD I/O or PyMomentum)
 if(SKBUILD)
   find_package(Python3 REQUIRED COMPONENTS Interpreter Development.Module)
 else()
-  find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
+  find_package(Python3 REQUIRED COMPONENTS Interpreter)
 endif()
 include(cmake/mt_defs.cmake)
 
@@ -108,6 +109,12 @@ endif()
 
 if(MOMENTUM_SINGLE_THREADED AND MOMENTUM_BUILD_PYMOMENTUM)
   message(FATAL_ERROR "MOMENTUM_SINGLE_THREADED does not support MOMENTUM_BUILD_PYMOMENTUM: PyMomentum uses Dispenso directly.")
+endif()
+
+# io_usd links Python3::Python, and PyMomentum needs the Python headers. A C++-only build
+# without USD needs just the interpreter, so it does not require libpython.
+if(NOT SKBUILD AND (MOMENTUM_BUILD_IO_USD OR MOMENTUM_BUILD_PYMOMENTUM))
+  find_package(Python3 REQUIRED COMPONENTS Interpreter Development)
 endif()
 
 if(MOMENTUM_INSTALL_EXAMPLES AND NOT MOMENTUM_BUILD_EXAMPLES)
