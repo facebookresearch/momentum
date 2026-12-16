@@ -71,9 +71,9 @@ jobs:
     name: nightly-cpp-debug-ubuntu
     if: ${{ github.event.schedule == '0 4 * * 2,5' || (github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'all' || github.event.inputs.target == 'ubuntu')) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # A cold Debug build at -j3 can take more than 90 minutes.
+    timeout-minutes: 150
     env:
-      CCACHE_EXTRAFILES: /tmp/native-cpu.txt
       CMAKE_C_COMPILER_LAUNCHER: ccache
       CMAKE_CXX_COMPILER_LAUNCHER: ccache
       MOMENTUM_BUILD_PYMOMENTUM: "OFF"
@@ -82,17 +82,26 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Record native CPU for ccache
+      - name: Record runner CPU model
+        id: cpu
         run: |
-          lscpu | sed -n '/^Model name:/p;/^Flags:/p' > /tmp/native-cpu.txt
+          model=$(lscpu | sed -n 's/^Model name:[[:space:]]*//p' | head -n 1 | tr -cs 'A-Za-z0-9' '-' | sed 's/-$//')
+          test -n "$model" || { echo "::error::lscpu reported no CPU model name"; exit 1; }
+          echo "Runner CPU: $model"
+          echo "model=$model" >> "$GITHUB_OUTPUT"
 
       - name: Set up ccache
         uses: hendrikmuhs/ccache-action@c8eb9d11a6190c4bad1cf7dbe822b648672895ae # v1.2.27
         with:
-          key: ${{ github.workflow }}-cpp-debug-ubuntu
+          # ccache hashes the expansion of -march=native, so objects built with
+          # it hit only when the runner CPU features match. Keep one archive per
+          # CPU model and restore only this model's archive.
+          key: ${{ github.workflow }}-cpp-debug-ubuntu-${{ steps.cpu.outputs.model }}
           restore-keys: |
-            ${{ github.workflow }}-cpp-debug-ubuntu
-          max-size: 2G
+            ${{ github.workflow }}-cpp-debug-ubuntu-${{ steps.cpu.outputs.model }}
+          # One cold Debug build fills up to 2.0 GB. Leave headroom so the next
+          # build's new objects do not make ccache evict ones it still needs.
+          max-size: 3G
 
       - name: Reset ccache stats
         run: ccache --zero-stats
