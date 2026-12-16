@@ -248,8 +248,8 @@ function(mt_library)
     set(public_or_interface INTERFACE)
     set(private_or_interface INTERFACE)
   elseif(_ARG_STATIC)
-    # Always static, even with BUILD_SHARED_LIBS=ON: for NO_INSTALL helpers that installed
-    # executables link, so they embed the code instead of needing an uninstalled shared library.
+    # Static even when BUILD_SHARED_LIBS is ON, for a helper that is not installed.
+    # The installed tools that link it then contain its code.
     set(library_type STATIC)
     set(public_or_interface PUBLIC)
     set(private_or_interface PRIVATE)
