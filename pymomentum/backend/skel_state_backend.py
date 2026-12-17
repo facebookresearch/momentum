@@ -104,7 +104,8 @@ def global_skel_state_from_local_skel_state_impl(
     - scale (1D): uniform scale factor [s]
 
     Forward Kinematics Algorithm:
-    For each joint j with parent p in the kinematic hierarchy:
+    For each joint j with parent p in the kinematic hierarchy::
+
         global_state_j = global_state_p ⊙ local_state_j
 
     Where ⊙ represents similarity transformation composition:
@@ -444,7 +445,8 @@ def skin_points_from_skel_state(
     position computed as a weighted average of joint-transformed positions.
 
     Linear Blend Skinning Formula:
-    For each vertex v_i with position p_i in template:
+    For each vertex v_i with position p_i in template::
+
         skinned_p_i = Σ_j w_ij * T_j * (T_bind_j^(-1) * p_i)
 
     Where:

@@ -60,7 +60,8 @@ def global_trs_state_from_local_trs_state_impl(
     - Scale (1D): uniform scale factor [s]
 
     Forward Kinematics Formula:
-    For each joint j with parent p in the kinematic hierarchy:
+    For each joint j with parent p in the kinematic hierarchy::
+
         s_global_j = s_parent * s_local_j
         R_global_j = R_parent * R_local_j
         t_global_j = t_parent + s_parent * R_parent * t_local_j
@@ -71,6 +72,7 @@ def global_trs_state_from_local_trs_state_impl(
         local_state_t: Local joint translations, shape (batch_size, num_joints, 3).
         local_state_r: Local joint rotations, shape (batch_size, num_joints, 3, 3).
         local_state_s: Local joint scales, shape (batch_size, num_joints, 1).
+
         prefix_mul_indices: List of [child_index, parent_index] tensor pairs that define
             the traversal order for the kinematic tree. This ordering enables efficient
             parallel computation while respecting parent-child dependencies.
@@ -85,6 +87,7 @@ def global_trs_state_from_local_trs_state_impl(
         global_state_t: Global joint translations, shape (batch_size, num_joints, 3).
         global_state_r: Global joint rotations, shape (batch_size, num_joints, 3, 3).
         global_state_s: Global joint scales, shape (batch_size, num_joints, 1).
+
         intermediate_results: List of (t, r, s) tuples from the forward pass.
             Required for efficient gradient computation during backpropagation.
             Empty if save_intermediate_results=False.
@@ -224,18 +227,22 @@ def global_trs_state_from_local_trs_state_backprop(
     level 1: [2, 3] <- [1, 1]
     now the chain is [0, 01, 012, 0123]
 
-    now consider backward, for level 0 we need to cast
-    {
-        g(s1), g(s1s2), g(s1s2s3), g(s1s2s3s4);
-        g(R1), g(R1R2), g(R1R2R3), g(R1R2R3R4);
-        g(t1), g(t1+s1R1t2), g(s1+s1R2t2+s1R1s2R2t3), ...
-    }
-    into
-    {
-        g(s1), g(s1s2), g(s3), g(s3s4);
-        g(R1), g(R1R2), g(R3), g(R3R4);
-        g(t1), g(t1+s1R1t2), g(t3), g(t3+s3R3t4)
-    }
+    now consider backward, for level 0 we need to cast::
+
+        {
+            g(s1), g(s1s2), g(s1s2s3), g(s1s2s3s4);
+            g(R1), g(R1R2), g(R1R2R3), g(R1R2R3R4);
+            g(t1), g(t1+s1R1t2), g(s1+s1R2t2+s1R1s2R2t3), ...
+        }
+
+    into::
+
+        {
+            g(s1), g(s1s2), g(s3), g(s3s4);
+            g(R1), g(R1R2), g(R3), g(R3R4);
+            g(t1), g(t1+s1R1t2), g(t3), g(t3+s3R3t4)
+        }
+
     which is actually in reverse order of forward levels.
     """
     dtype = joint_state_t.dtype
@@ -765,6 +772,7 @@ def get_local_state_from_joint_params(
         joint_params: [batch_size, num_joints, 7] or [batch_size, num_joints * 7]
         joint_offset: [num_joints, 3]
         joint_rotation: [num_joints, 3, 3]
+
         allow_inverse_kinematic_chain: if set to True, this hints that the kinematic
             chain might be reversed (e.g. from wrist to root). This leads to a few
             changes in assumption. One of the major difference is that the root joint
