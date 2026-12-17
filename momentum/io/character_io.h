@@ -69,6 +69,23 @@ enum class CharacterFormat : uint8_t {
     std::span<const std::byte> locBuffer = std::span<const std::byte>(),
     LoadBlendShapes loadBlendShapes = LoadBlendShapes::No);
 
+/// FBX-only version of loadFullCharacterFromBuffer.
+///
+/// It returns the same character as loadFullCharacterFromBuffer with CharacterFormat::Fbx, but
+/// references no other format's loader, so a binary that only loads FBX characters does not link
+/// them.
+///
+/// @param[in] fbxBuffer The buffer containing the FBX character data.
+/// @param[in] paramBuffer The optional buffer containing additional parameters for the character.
+/// @param[in] locBuffer The optional buffer containing additional locators for the character.
+/// @param[in] loadBlendShapes Whether to load blendshapes from the file (default: No).
+/// @return The loaded Character object.
+[[nodiscard]] Character loadFullFbxCharacterFromBuffer(
+    std::span<const std::byte> fbxBuffer,
+    std::span<const std::byte> paramBuffer = std::span<const std::byte>(),
+    std::span<const std::byte> locBuffer = std::span<const std::byte>(),
+    LoadBlendShapes loadBlendShapes = LoadBlendShapes::No);
+
 /// High level function to save a character with motion and markers to any supported format.
 ///
 /// The format is determined by the file extension (.fbx, .glb, .gltf, .usd, .usda, .usdc).

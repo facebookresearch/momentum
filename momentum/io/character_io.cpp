@@ -94,6 +94,23 @@ namespace {
   }
 }
 
+void addParametersAndLocatorsFromBuffer(
+    Character& character,
+    const std::span<const std::byte> paramBuffer,
+    const std::span<const std::byte> locBuffer) {
+  // load parameter transform
+  if (!paramBuffer.empty()) {
+    auto def = loadMomentumModelFromBuffer(paramBuffer);
+    loadParameters(def, character);
+  }
+
+  // Load locators
+  if (!locBuffer.empty()) {
+    character.locators =
+        loadLocatorsFromBuffer(locBuffer, character.skeleton, character.parameterTransform);
+  }
+}
+
 } // namespace
 
 Character loadFullCharacter(
@@ -135,19 +152,18 @@ Character loadFullCharacterFromBuffer(
   auto character = loadCharacterByFormatFromBuffer(format, characterBuffer, loadBlendShapes);
   MT_THROW_IF(!character, "Failed to load buffered character");
 
-  // load parameter transform
-  if (!paramBuffer.empty()) {
-    auto def = loadMomentumModelFromBuffer(paramBuffer);
-    loadParameters(def, *character);
-  }
-
-  // Load locators
-  if (!locBuffer.empty()) {
-    (*character).locators =
-        loadLocatorsFromBuffer(locBuffer, (*character).skeleton, (*character).parameterTransform);
-  }
-
+  addParametersAndLocatorsFromBuffer(*character, paramBuffer, locBuffer);
   return character.value();
+}
+
+Character loadFullFbxCharacterFromBuffer(
+    const std::span<const std::byte> fbxBuffer,
+    const std::span<const std::byte> paramBuffer,
+    const std::span<const std::byte> locBuffer,
+    LoadBlendShapes loadBlendShapes) {
+  auto character = loadFbxCharacter(fbxBuffer, KeepLocators::Yes, Permissive::No, loadBlendShapes);
+  addParametersAndLocatorsFromBuffer(character, paramBuffer, locBuffer);
+  return character;
 }
 
 void saveCharacter(
