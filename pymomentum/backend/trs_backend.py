@@ -37,7 +37,6 @@ import torch as th
 from pymomentum import trs
 
 
-@th.jit.script
 def global_trs_state_from_local_trs_state_impl(
     local_state_t: th.Tensor,
     local_state_r: th.Tensor,
@@ -91,8 +90,8 @@ def global_trs_state_from_local_trs_state_impl(
             Empty if save_intermediate_results=False.
 
     Note:
-        This function is JIT-compiled for performance. The prefix multiplication approach
-        allows vectorized batch computation while maintaining kinematic chain dependencies.
+        The prefix multiplication approach allows vectorized batch computation while
+        maintaining kinematic chain dependencies.
         The function is not differentiable by itself - use the wrapper function for gradients.
 
     See Also:
@@ -147,7 +146,6 @@ def global_trs_state_from_local_trs_state_impl(
     )
 
 
-@th.jit.script
 def global_trs_state_from_local_trs_state_no_grad(
     local_state_t: th.Tensor,
     local_state_r: th.Tensor,
@@ -194,7 +192,6 @@ def global_trs_state_from_local_trs_state_no_grad(
     return outputs
 
 
-@th.jit.script
 def global_trs_state_from_local_trs_state_backprop(
     joint_state_t: th.Tensor,
     joint_state_r: th.Tensor,
@@ -536,7 +533,6 @@ def global_trs_state_from_local_trs_state_forward_only(
     )
 
 
-@th.jit.script
 def skinning(
     template: th.Tensor,
     t: th.Tensor,
@@ -599,7 +595,6 @@ def skinning(
     return skinned
 
 
-@th.jit.script
 def multi_topology_skinning(
     template: th.Tensor,
     t: th.Tensor,
@@ -756,7 +751,6 @@ def unpose_from_global_joint_state(
     return unposed_mesh
 
 
-@th.jit.script
 def get_local_state_from_joint_params(
     joint_params: th.Tensor,
     joint_offset: th.Tensor,

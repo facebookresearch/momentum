@@ -27,6 +27,9 @@ def generateRandomQuats(sz: int) -> torch.Tensor:
 
 
 class TestQuaternion(unittest.TestCase):
+    @unittest.skipUnless(
+        hasattr(torch.jit, "script"), "PyTorch 2.16 removed torch.jit.script"
+    )
     def test_rotation_conversions_are_scriptable(self) -> None:
         quaternions = quaternion.normalize(torch.randn(4, 4))
         matrices = quaternion.to_rotation_matrix(quaternions)

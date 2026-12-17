@@ -42,7 +42,6 @@ from pymomentum.backend import (
 from pymomentum.backend.trs_backend import unpose_from_global_joint_state
 
 
-@th.jit.script
 def local_skel_state_from_joint_params(
     joint_params: th.Tensor,
     joint_offset: th.Tensor,
@@ -86,7 +85,6 @@ def local_skel_state_from_joint_params(
     return th.cat([t, q, s], dim=-1)
 
 
-@th.jit.script
 def global_skel_state_from_local_skel_state_impl(
     local_skel_state: th.Tensor,
     prefix_mul_indices: List[th.Tensor],
@@ -135,8 +133,8 @@ def global_skel_state_from_local_skel_state_impl(
             Empty if save_intermediate_results=False.
 
     Note:
-        This function is JIT-compiled for performance. The prefix multiplication approach
-        allows vectorized batch computation while maintaining kinematic chain dependencies.
+        The prefix multiplication approach allows vectorized batch computation while
+        maintaining kinematic chain dependencies.
 
     See Also:
         :func:`global_skel_state_from_local_skel_state`: User-facing wrapper function
@@ -199,7 +197,6 @@ def global_skel_state_from_local_skel_state_no_grad(
     return outputs
 
 
-# @th.jit.script
 def global_skel_state_from_local_skel_state_backprop(
     global_skel_state: th.Tensor,
     grad_global_skel_state: th.Tensor,
@@ -431,7 +428,6 @@ def global_skel_state_from_local_skel_state(
         return global_skel_state
 
 
-@th.jit.script
 def skin_points_from_skel_state(
     template: th.Tensor,
     global_skel_state: th.Tensor,
@@ -479,8 +475,8 @@ def skin_points_from_skel_state(
             Points transformed according to current joint poses and skinning weights.
 
     Note:
-        This function is JIT-compiled for performance. The flattened indices allow
-        efficient vectorized computation of skinning influences across all vertices.
+        The flattened indices allow efficient vectorized computation of skinning
+        influences across all vertices.
 
     See Also:
         :func:`skin_oriented_points_from_skel_state`: Skinning for oriented points (gaussians)
@@ -512,7 +508,6 @@ def skin_points_from_skel_state(
     return skinned
 
 
-@th.jit.script
 def skin_points_from_skel_state_assume_normalized(
     template: th.Tensor,
     global_skel_state: th.Tensor,
@@ -547,7 +542,6 @@ def skin_points_from_skel_state_assume_normalized(
     return skinned
 
 
-@th.jit.script
 def skin_oriented_points_from_skel_state(
     means: th.Tensor,
     quaternions: th.Tensor,
