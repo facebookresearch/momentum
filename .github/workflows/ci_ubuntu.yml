@@ -84,6 +84,18 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release
           pixi run cmake --build momentum/examples/hello_world/build
 
+      - name: Run the installed tools without the build tree
+        run: |
+          # Installed tools must not need anything left in the build tree, such
+          # as a NO_INSTALL shared library they link: move the tree away first.
+          tools=$(grep '/bin/' build/default/cpp/release/install_manifest.txt)
+          mv build build.moved
+          trap 'mv build.moved build' EXIT
+          for tool in $tools; do
+            echo "$tool --help"
+            pixi run "$tool" --help > /dev/null
+          done
+
       - name: Print ccache stats
         if: always()
         run: ccache --show-stats --verbose

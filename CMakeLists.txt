@@ -1302,6 +1302,7 @@ if(MOMENTUM_BUILD_EXAMPLES)
       io_marker
       io_urdf
     NO_INSTALL
+    STATIC
   )
 
   mt_executable(

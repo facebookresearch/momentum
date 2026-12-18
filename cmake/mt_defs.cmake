@@ -174,6 +174,7 @@ function(mt_library)
   set(prefix _ARG)
   set(options
     NO_INSTALL
+    STATIC
   )
   set(oneValueArgs
     NAME
@@ -246,6 +247,12 @@ function(mt_library)
     set(library_type INTERFACE)
     set(public_or_interface INTERFACE)
     set(private_or_interface INTERFACE)
+  elseif(_ARG_STATIC)
+    # Static even when BUILD_SHARED_LIBS is ON, for a helper that is not installed.
+    # The installed tools that link it then contain its code.
+    set(library_type STATIC)
+    set(public_or_interface PUBLIC)
+    set(private_or_interface PRIVATE)
   else()
     set(library_type )
     set(public_or_interface PUBLIC)
