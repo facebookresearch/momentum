@@ -404,7 +404,6 @@ def from_matrix(matrices: torch.Tensor) -> torch.Tensor:
     return result.reshape(result_shape)
 
 
-@torch.jit.script
 def multiply_backprop(
     state1: torch.Tensor, state2: torch.Tensor, grad_state: torch.Tensor
 ) -> tuple[torch.Tensor, torch.Tensor]:
