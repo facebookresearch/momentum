@@ -773,6 +773,14 @@ class ParameterTransform(torch.nn.Module):
             "active_joints",
             self.parameter_transform.ne(0).any(dim=1).reshape(-1, 7).any(dim=1),
         )
+        self.register_buffer(
+            "blend_shape_parameter_indices",
+            torch.tensor(
+                character.parameter_transform.blend_shape_parameter_indices,
+                dtype=torch.int64,
+            ),
+            persistent=False,
+        )
 
         self.parameter_names: list[str] = character.parameter_transform.names
 
@@ -1079,7 +1087,26 @@ class Character(torch.nn.Module):
     def model_parameters_to_blendshape_coefficients(
         self, model_parameters: torch.Tensor
     ) -> torch.Tensor:
-        return model_parameters[..., self.parameter_transform.blendshape_parameters]
+        """Extract the blend shape coefficients from model parameters.
+
+        This is the PyTorch counterpart of
+        :func:`pymomentum.geometry.model_parameters_to_blend_shape_coefficients`: the
+        coefficients are returned in blend shape order, ready to pass to :attr:`blend_shape`, and
+        blend shapes not driven by any model parameter get a coefficient of zero.
+
+        Args:
+            model_parameters: Model parameters, shape ``(..., n_model_params)``.
+
+        Returns:
+            Blend shape coefficients, shape ``(..., n_blend_shapes)``.
+        """
+        if not hasattr(self, "parameter_transform"):
+            raise RuntimeError(
+                "Character has no parameter transform, please provide one"
+            )
+        indices = self.parameter_transform.blend_shape_parameter_indices
+        coefficients = model_parameters.index_select(-1, indices.clamp(min=0))
+        return torch.where(indices >= 0, coefficients, torch.zeros_like(coefficients))
 
     def bind_pose(self) -> torch.Tensor:
         return self.joint_parameters_to_skeleton_state(

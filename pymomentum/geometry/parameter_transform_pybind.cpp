@@ -189,6 +189,14 @@ joint. Rotations are in Euler angles.
           &getBlendShapeParametersArray,
           "Boolean numpy array with just the blend shape parameters enabled.")
       .def_property_readonly(
+          "blend_shape_parameter_indices",
+          [](const mm::ParameterTransform& paramTransform) -> Eigen::VectorXi {
+            return paramTransform.blendShapeParameters;
+          },
+          R"(Integer numpy array with, for each blend shape, the index of the model parameter that drives it, or -1 if no parameter drives that blend shape.
+
+Unlike :attr:`blend_shape_parameters`, this preserves the blend shape order used by :meth:`BlendShapeBase.compute_shape`; see also :func:`model_parameters_to_blend_shape_coefficients`.)")
+      .def_property_readonly(
           "face_expression_parameters",
           &getFaceExpressionParametersArray,
           "Boolean numpy array with just the face expression parameters enabled.")

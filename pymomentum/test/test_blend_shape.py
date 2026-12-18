@@ -226,6 +226,9 @@ class TestBlendShape(unittest.TestCase):
         bp1 = params[c2.parameter_transform.blend_shape_parameters]
         bp2 = pym_geometry.model_parameters_to_blend_shape_coefficients(c2, params)
         self.assertTrue(np.allclose(bp1, bp2))
+        bs_indices = c2.parameter_transform.blend_shape_parameter_indices
+        self.assertEqual(bs_indices.shape, (blend_shape.n_shapes,))
+        self.assertTrue(np.allclose(params[bs_indices], bp2))
 
         blend_shape_2 = c2.blend_shape
         self.assertTrue(blend_shape_2 is not None)
@@ -237,6 +240,7 @@ class TestBlendShape(unittest.TestCase):
         c3 = c.with_blend_shape(None)
         self.assertTrue(c3.blend_shape is None)
         self.assertTrue(np.sum(c3.parameter_transform.blend_shape_parameters) == 0)
+        self.assertEqual(c3.parameter_transform.blend_shape_parameter_indices.size, 0)
 
     def test_save_and_load(self) -> None:
         np.random.seed(0)  # ensure repeatability
