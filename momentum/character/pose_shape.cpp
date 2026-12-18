@@ -19,7 +19,7 @@ std::vector<Vector3f> PoseShape::compute(const SkeletonState& state) const {
       baseShape.size(),
       shapeVectors.rows());
 
-  VectorXf coefficients(shapeVectors.cols());
+  VectorXf coefficients = VectorXf::Zero(shapeVectors.cols());
 
   // If baseJoint is out of range, fall back to baseRot directly (no relative rotation).
   const Quaternionf base = (baseJoint < state.jointState.size())
@@ -27,8 +27,7 @@ std::vector<Vector3f> PoseShape::compute(const SkeletonState& state) const {
       : baseRot;
 
   // Pack each driving joint's rotation (relative to base) as a 4-vector of quaternion
-  // coefficients (x, y, z, w). Out-of-range joints leave their segment uninitialized.
-  // TODO: zero-initialize `coefficients` so out-of-range joint indices don't read garbage.
+  // coefficients (x, y, z, w).
   for (size_t i = 0; i < jointMap.size(); i++) {
     const auto& jid = jointMap[i];
     if (jid < state.jointState.size()) {
