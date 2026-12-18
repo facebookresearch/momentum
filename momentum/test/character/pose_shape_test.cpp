@@ -90,6 +90,24 @@ TEST_F(PoseShapeTest, ComputeWithIdentityRotations) {
   EXPECT_NEAR(result[2].z(), 1.0f, 1e-6f);
 }
 
+TEST_F(PoseShapeTest, ComputeWithOutOfRangeJoint) {
+  poseShape.jointMap = {0, state.jointState.size()};
+  poseShape.shapeVectors = MatrixXf::Zero(poseShape.baseShape.size(), 8);
+  poseShape.shapeVectors.rightCols<4>().setOnes();
+
+  const std::vector<Vector3f> expected = {
+      {1.0f, 0.0f, 0.0f},
+      {0.0f, 1.0f, 0.0f},
+      {0.0f, 0.0f, 1.0f},
+  };
+  const std::vector<Vector3f> result = poseShape.compute(state);
+
+  ASSERT_EQ(result.size(), expected.size());
+  for (size_t i = 0; i < result.size(); ++i) {
+    EXPECT_TRUE(result[i].isApprox(expected[i]));
+  }
+}
+
 // Test the compute method with non-identity rotations
 TEST_F(PoseShapeTest, ComputeWithNonIdentityRotations) {
   // Set non-identity rotations for the joints

@@ -42,6 +42,8 @@ struct PoseShape {
 
   /// Computes the deformed shape vertices for the given skeleton pose.
   ///
+  /// Joint-map entries outside the skeleton state contribute no deformation.
+  ///
   /// @return Flattened 3D vertex positions, length `baseShape.size() / 3`.
   /// @throws If `baseShape.size() != shapeVectors.rows()`.
   [[nodiscard]] std::vector<Vector3f> compute(const SkeletonState& state) const;
