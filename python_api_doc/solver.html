@@ -276,7 +276,22 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.solver.SolverOptions.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self:</span> <span class="pre">pymomentum.solver.SolverOptions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">linear_solver:</span> <span class="pre">pymomentum.solver.LinearSolverType</span> <span class="pre">=</span> <span class="pre">&lt;LinearSolverType.QR:</span> <span class="pre">1&gt;</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">levmar_lambda:</span> <span class="pre">float</span> <span class="pre">=</span> <span class="pre">0.009999999776482582</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_iter:</span> <span class="pre">int</span> <span class="pre">=</span> <span class="pre">4</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_iter:</span> <span class="pre">int</span> <span class="pre">=</span> <span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold:</span> <span class="pre">float</span> <span class="pre">=</span> <span class="pre">10.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">line_search:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sequence_smoothing_weight:</span> <span class="pre">float</span> <span class="pre">=</span> <span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verbose:</span> <span class="pre">bool</span> <span class="pre">=</span> <span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.solver.SolverOptions.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates solver options.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>linear_solver</strong> – The <a class="reference internal" href="#pymomentum.solver.LinearSolverType" title="pymomentum.solver.LinearSolverType"><code class="xref py py-class docutils literal notranslate"><span class="pre">LinearSolverType</span></code></a> used in each Levenberg-Marquardt step.</p></li>
+<li><p><strong>levmar_lambda</strong> – Levenberg-Marquardt regularization.</p></li>
+<li><p><strong>min_iter</strong> – Minimum number of nonlinear iterations.</p></li>
+<li><p><strong>max_iter</strong> – Maximum number of nonlinear iterations.</p></li>
+<li><p><strong>threshold</strong> – Convergence threshold, as a multiple of float epsilon.</p></li>
+<li><p><strong>line_search</strong> – Whether to use a line search (QR solver only).</p></li>
+<li><p><strong>sequence_smoothing_weight</strong> – Weight of a term penalizing frame-to-frame changes in model parameters in <a class="reference internal" href="#pymomentum.solver.solve_sequence_ik" title="pymomentum.solver.solve_sequence_ik"><code class="xref py py-func docutils literal notranslate"><span class="pre">solve_sequence_ik()</span></code></a>; 0 disables it.</p></li>
+<li><p><strong>verbose</strong> – Whether to print solver progress.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.solver.SolverOptions.levmar_lambda">

@@ -407,8 +407,20 @@ observations detected in that camera’s image stream.</p>
 <dd><p>Overloaded function.</p>
 <ol class="arabic simple">
 <li><p>__init__(self: pymomentum.marker_tracking.CameraKeypointData) -&gt; None</p></li>
+</ol>
+<p>Creates empty camera keypoint data.</p>
+<ol class="arabic simple" start="2">
 <li><p>__init__(self: pymomentum.marker_tracking.CameraKeypointData, camera: pymomentum.camera.Camera, frame_data: list[list[pymomentum.marker_tracking.KeypointObservation]]) -&gt; None</p></li>
 </ol>
+<p>Creates keypoint data for one camera.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>camera</strong> – The <a class="reference internal" href="camera.html#pymomentum.camera.Camera" title="pymomentum.camera.Camera"><code class="xref py py-class docutils literal notranslate"><span class="pre">pymomentum.camera.Camera</span></code></a>, with world-space extrinsics.</p></li>
+<li><p><strong>frame_data</strong> – For each frame, the list of <a class="reference internal" href="#pymomentum.marker_tracking.KeypointObservation" title="pymomentum.marker_tracking.KeypointObservation"><code class="xref py py-class docutils literal notranslate"><span class="pre">KeypointObservation</span></code></a> detected in this camera.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py property">
@@ -433,7 +445,8 @@ observations detected in that camera’s image stream.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.marker_tracking.GapFillConfig.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.marker_tracking.GapFillConfig" title="pymomentum.marker_tracking.GapFillConfig"><span class="pre">pymomentum.marker_tracking.GapFillConfig</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.marker_tracking.GapFillConfig.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates a gap fill config with default values.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.marker_tracking.GapFillConfig.blend_off_frames">
@@ -490,7 +503,8 @@ bones to.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.marker_tracking.GloveConfig.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.marker_tracking.GloveConfig" title="pymomentum.marker_tracking.GloveConfig"><span class="pre">pymomentum.marker_tracking.GloveConfig</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.marker_tracking.GloveConfig.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates a glove config with default values.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.marker_tracking.GloveConfig.orientation_weight">
@@ -579,8 +593,21 @@ character skeleton. The confidence score is used as a weight multiplier.</p>
 <dd><p>Overloaded function.</p>
 <ol class="arabic simple">
 <li><p>__init__(self: pymomentum.marker_tracking.KeypointObservation) -&gt; None</p></li>
+</ol>
+<p>Creates an observation with default values.</p>
+<ol class="arabic simple" start="2">
 <li><p>__init__(self: pymomentum.marker_tracking.KeypointObservation, locator_index: int, target: numpy.ndarray[numpy.float32[2, 1]], confidence: float = 1.0) -&gt; None</p></li>
 </ol>
+<p>Creates a keypoint observation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>locator_index</strong> – Index into the character’s locator list.</p></li>
+<li><p><strong>target</strong> – Target 2D pixel coordinates.</p></li>
+<li><p><strong>confidence</strong> – Detection confidence, used as a weight multiplier.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py property">
@@ -963,7 +990,25 @@ across all frames, max_error is the single largest marker error found.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="pymomentum.marker_tracking.process_marker_file">
 <span class="sig-prename descclassname"><span class="pre">pymomentum.marker_tracking.</span></span><span class="sig-name descname"><span class="pre">process_marker_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_marker_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tracking_config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.marker_tracking.TrackingConfig" title="pymomentum.marker_tracking.TrackingConfig"><span class="pre">pymomentum.marker_tracking.TrackingConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibration_config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.marker_tracking.CalibrationConfig" title="pymomentum.marker_tracking.CalibrationConfig"><span class="pre">pymomentum.marker_tracking.CalibrationConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">model_options</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.marker_tracking.ModelOptions" title="pymomentum.marker_tracking.ModelOptions"><span class="pre">pymomentum.marker_tracking.ModelOptions</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">calibrate</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">first_frame</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_frames</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.marker_tracking.process_marker_file" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Runs marker tracking on a marker file and writes the resulting motion to a file.</p>
+<p>This is the file-based counterpart of <a class="reference internal" href="#pymomentum.marker_tracking.process_markers" title="pymomentum.marker_tracking.process_markers"><code class="xref py py-func docutils literal notranslate"><span class="pre">process_markers()</span></code></a>: it loads the character described
+by <code class="docutils literal notranslate"><span class="pre">model_options</span></code>, reads the markers from <code class="docutils literal notranslate"><span class="pre">input_marker_file</span></code> (e.g. a .c3d file), optionally
+calibrates the character, tracks every frame and saves the character, motion and markers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>input_marker_file</strong> – Path to the input marker file, e.g. a .c3d file.</p></li>
+<li><p><strong>output_file</strong> – Path of the output file (.glb, .gltf or .fbx).</p></li>
+<li><p><strong>tracking_config</strong> – Config for per-frame tracking.</p></li>
+<li><p><strong>calibration_config</strong> – Config for calibration.</p></li>
+<li><p><strong>model_options</strong> – Paths to the character model, parameter definition and locators.</p></li>
+<li><p><strong>calibrate</strong> – Whether to calibrate the character’s scale and locators before tracking.</p></li>
+<li><p><strong>first_frame</strong> – First frame to process.</p></li>
+<li><p><strong>max_frames</strong> – Maximum number of frames to process; 0 processes all frames.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pymomentum.marker_tracking.process_markers">
@@ -1001,12 +1046,46 @@ wrist joint names. Must be provided if glove data is non-empty.</p></li>
 <dl class="py function">
 <dt class="sig sig-object py" id="pymomentum.marker_tracking.refine_motion">
 <span class="sig-prename descclassname"><span class="pre">pymomentum.marker_tracking.</span></span><span class="sig-name descname"><span class="pre">refine_motion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">pymomentum.geometry.Character</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">identity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="pre">m</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">motion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="pre">m</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">n</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">marker_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="geometry.html#pymomentum.geometry.Marker" title="pymomentum.geometry.Marker"><span class="pre">pymomentum.geometry.Marker</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">refine_config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.marker_tracking.RefineConfig" title="pymomentum.marker_tracking.RefineConfig"><span class="pre">pymomentum.marker_tracking.RefineConfig</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="pre">m</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">n</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pymomentum.marker_tracking.refine_motion" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Refines an already tracked motion, e.g. adding temporal smoothing or solving for extra degrees of freedom.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>character</strong> – The character used for tracking.</p></li>
+<li><p><strong>identity</strong> – Identity model parameters.  If non-empty, their scaling parameters are added to
+those of <code class="docutils literal notranslate"><span class="pre">motion</span></code>, which is assumed not to contain the identity (e.g. a motion read from a
+.glb file).  If empty, <code class="docutils literal notranslate"><span class="pre">motion</span></code> must already contain the identity.</p></li>
+<li><p><strong>motion</strong> – Model parameters for each frame, as an (n_frames x n_params) array.</p></li>
+<li><p><strong>marker_data</strong> – Marker observations for each frame.</p></li>
+<li><p><strong>refine_config</strong> – Config controlling the refinement.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The refined motion, as an (n_frames x n_params) array.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pymomentum.marker_tracking.save_motion">
 <span class="sig-prename descclassname"><span class="pre">pymomentum.marker_tracking.</span></span><span class="sig-name descname"><span class="pre">save_motion</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">out_file</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">pymomentum.geometry.Character</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">identity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="pre">m</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">motion</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="pre">m</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">n</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">marker_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="geometry.html#pymomentum.geometry.Marker" title="pymomentum.geometry.Marker"><span class="pre">pymomentum.geometry.Marker</span></a><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">save_marker_mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.marker_tracking.save_motion" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Saves a character and its motion to a .glb, .gltf or .fbx file, chosen from the extension.</p>
+<p>Marker data is only saved to .glb and .gltf files.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>out_file</strong> – Path of the output file.</p></li>
+<li><p><strong>character</strong> – The character to save.</p></li>
+<li><p><strong>identity</strong> – Identity model parameters; only the scaling parameters are used.  They are saved
+as the character’s identity and subtracted from the scaling parameters of <code class="docutils literal notranslate"><span class="pre">motion</span></code>.  Pass an
+empty array for a zero identity.</p></li>
+<li><p><strong>motion</strong> – Model parameters for each frame, including the identity, as an (n_frames x n_params) array.</p></li>
+<li><p><strong>marker_data</strong> – Marker observations for each frame.</p></li>
+<li><p><strong>fps</strong> – Frame rate of the motion.</p></li>
+<li><p><strong>save_marker_mesh</strong> – Whether to save a visible cube mesh for each marker.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 

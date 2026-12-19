@@ -161,12 +161,48 @@ the current thread / async context.</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="pymomentum.backend.selection.resolve_backend">
 <span class="sig-prename descclassname"><span class="pre">pymomentum.backend.selection.</span></span><span class="sig-name descname"><span class="pre">resolve_backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tensor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_double_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pymomentum.backend.selection.resolve_backend" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Choose the compute backend for an operation.</p>
+<p>Returns <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> under TorchScript, tracing and <code class="docutils literal notranslate"><span class="pre">torch.compile</span></code>/<code class="docutils literal notranslate"><span class="pre">torch.export</span></code>, since
+Triton kernels cannot be captured; otherwise the backend set by <a class="reference internal" href="#pymomentum.backend.selection.force_backend" title="pymomentum.backend.selection.force_backend"><code class="xref py py-func docutils literal notranslate"><span class="pre">force_backend()</span></code></a>, if any.
+<code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code> resolves to <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code> for float32 CUDA tensors when Triton is installed and
+double precision is not requested, and to <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> otherwise.  Any other value is returned
+unchanged.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>backend</strong> – The requested backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>.</p></li>
+<li><p><strong>tensor</strong> – A representative input tensor, used to check the device and dtype.</p></li>
+<li><p><strong>use_double_precision</strong> – Whether the caller wants to compute in float64.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The backend to use.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pymomentum.backend.selection.resolve_fk_backend">
 <span class="sig-prename descclassname"><span class="pre">pymomentum.backend.selection.</span></span><span class="sig-name descname"><span class="pre">resolve_fk_backend</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tensor</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_double_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pymomentum.backend.selection.resolve_fk_backend" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Choose the compute backend for forward kinematics.</p>
+<p>Like <a class="reference internal" href="#pymomentum.backend.selection.resolve_backend" title="pymomentum.backend.selection.resolve_backend"><code class="xref py py-func docutils literal notranslate"><span class="pre">resolve_backend()</span></code></a>, but raises if the Triton backend is selected together with
+double precision, which the Triton forward kinematics kernels do not support.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>backend</strong> – The requested backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code>, <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>.</p></li>
+<li><p><strong>tensor</strong> – A representative input tensor, used to check the device and dtype.</p></li>
+<li><p><strong>use_double_precision</strong> – Whether the caller wants to compute in float64.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The backend to use.</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – If the Triton backend is selected with <code class="docutils literal notranslate"><span class="pre">use_double_precision=True</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </section>
 <section id="module-pymomentum.backend.skel_state_backend">
@@ -208,35 +244,36 @@ available in pure JIT-compiled functions.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.backward">
 <em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">backward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad_global_skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.backward" title="Link to this definition"></a></dt>
-<dd><p>Define a formula for differentiating the operation with backward mode automatic differentiation.</p>
-<p>This function is to be overridden by all subclasses.
-(Defining this function is equivalent to defining the <code class="docutils literal notranslate"><span class="pre">vjp</span></code> function.)</p>
-<p>It must accept a context <code class="xref py py-attr docutils literal notranslate"><span class="pre">ctx</span></code> as the first argument, followed by
-as many outputs as the <a class="reference internal" href="#pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.forward" title="pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> returned (None will be passed in
-for non tensor outputs of the forward function),
-and it should return as many tensors, as there were inputs to
-<a class="reference internal" href="#pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.forward" title="pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a>. Each argument is the gradient w.r.t the given output,
-and each returned value should be the gradient w.r.t. the
-corresponding input. If an input is not a Tensor or is a Tensor not
-requiring grads, you can just pass None as a gradient for that input.</p>
-<p>The context can be used to retrieve tensors saved during the forward
-pass. It also has an attribute <code class="xref py py-attr docutils literal notranslate"><span class="pre">ctx.needs_input_grad</span></code> as a tuple
-of booleans representing whether each input needs gradient. E.g.,
-<a class="reference internal" href="#pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.backward" title="pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">backward()</span></code></a> will have <code class="docutils literal notranslate"><span class="pre">ctx.needs_input_grad[0]</span> <span class="pre">=</span> <span class="pre">True</span></code> if the
-first input to <a class="reference internal" href="#pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.forward" title="pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> needs gradient computed w.r.t. the
-output.</p>
+<dd><p>Backward pass: propagate gradients from global to local skeleton states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> – Autograd context holding the forward pass results.</p></li>
+<li><p><strong>grad_global_skel_state</strong> – Gradient with respect to the global skeleton states.</p></li>
+<li><p><strong>_0</strong> – Unused gradient with respect to the intermediate results.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The gradient with respect to the local skeleton states, followed by <code class="docutils literal notranslate"><span class="pre">None</span></code> for the
+non-differentiable inputs.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.forward">
 <em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix_mul_indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tensor</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_double_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tensor</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.forward" title="Link to this definition"></a></dt>
 <dd><p>Compute forward pass for differentiable forward kinematics.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>local_skel_state: Local joint transformations, shape (batch_size, num_joints, 8)
-prefix_mul_indices: List of [child_index, parent_index] tensor pairs
-use_double_precision: If True, compute in float64 for numerical stability.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_skel_state</strong> – Local joint transformations, shape (batch_size, num_joints, 8)</p></li>
+<li><p><strong>prefix_mul_indices</strong> – List of [child_index, parent_index] tensor pairs</p></li>
+<li><p><strong>use_double_precision</strong> – If True, compute in float64 for numerical stability.</p></li>
+</ul>
 </dd>
-<dt>Returns:</dt><dd><p>Tuple of (global_skel_state, intermediate_results)</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Tuple of (global_skel_state, intermediate_results)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -245,10 +282,13 @@ use_double_precision: If True, compute in float64 for numerical stability.</p>
 <dt class="sig sig-object py" id="pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.setup_context">
 <em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">setup_context</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outputs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.backend.skel_state_backend.GlobalSkelStateFromLocalSkelStateJIT.setup_context" title="Link to this definition"></a></dt>
 <dd><p>Save context for backward pass.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>ctx: Context object for saving tensors and data
-inputs: Tuple of (local_skel_state, prefix_mul_indices, use_double_precision)
-outputs: Tuple of (global_skel_state, intermediate_results)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> – Context object for saving tensors and data</p></li>
+<li><p><strong>inputs</strong> – Tuple of (local_skel_state, prefix_mul_indices, use_double_precision)</p></li>
+<li><p><strong>outputs</strong> – Tuple of (global_skel_state, intermediate_results)</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
@@ -261,30 +301,36 @@ outputs: Tuple of (global_skel_state, intermediate_results)</p>
 <dd><p>Compute global skeleton state from local joint transformations (user-facing wrapper).</p>
 <p>This is the main entry point for forward kinematics using skeleton states. It automatically
 selects between JIT-compiled and autograd-enabled implementations based on the execution context.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>local_skel_state: Local joint transformations, shape (batch_size, num_joints, 8).</dt><dd><p>Each joint contains [tx, ty, tz, qx, qy, qz, qw, s] parameters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_skel_state</strong> – Local joint transformations, shape (batch_size, num_joints, 8).
+Each joint contains [tx, ty, tz, qx, qy, qz, qw, s] parameters.</p></li>
+<li><p><strong>prefix_mul_indices</strong> – List of [child_index, parent_index] tensor pairs defining
+the kinematic hierarchy traversal order.</p></li>
+<li><p><strong>use_double_precision</strong> – If True (default), performs computations in float64 for improved
+numerical stability. Set to False for better GPU performance when
+float32 accuracy is sufficient.</p></li>
+</ul>
 </dd>
-<dt>prefix_mul_indices: List of [child_index, parent_index] tensor pairs defining</dt><dd><p>the kinematic hierarchy traversal order.</p>
-</dd>
-<dt>use_double_precision: If True (default), performs computations in float64 for improved</dt><dd><p>numerical stability. Set to False for better GPU performance when
-float32 accuracy is sufficient.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Global joint transformations, shape (batch_size, num_joints, 8).
+Each joint contains the composed transformation from root to that joint.</p>
 </dd>
 </dl>
-</dd>
-<dt>Returns:</dt><dd><dl class="simple">
-<dt>global_skel_state: Global joint transformations, shape (batch_size, num_joints, 8).</dt><dd><p>Each joint contains the composed transformation from root to that joint.</p>
-</dd>
-</dl>
-</dd>
-<dt>Note:</dt><dd><p>When called within torch.jit.script or torch.jit.trace context, uses the JIT-compiled
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When called within torch.jit.script or torch.jit.trace context, uses the JIT-compiled
 implementation for maximum performance. Otherwise, uses the autograd-enabled version
 for gradient computation.</p>
-</dd>
-<dt>See Also:</dt><dd><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state_impl()</span></code></a>: JIT implementation
-<a class="reference internal" href="#pymomentum.backend.skel_state_backend.local_skel_state_from_joint_params" title="pymomentum.backend.skel_state_backend.local_skel_state_from_joint_params"><code class="xref py py-func docutils literal notranslate"><span class="pre">local_skel_state_from_joint_params()</span></code></a>: Convert joint parameters to local states</p>
-</dd>
-</dl>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state_impl()</span></code></a>: JIT implementation</p></li>
+<li><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.local_skel_state_from_joint_params" title="pymomentum.backend.skel_state_backend.local_skel_state_from_joint_params"><code class="xref py py-func docutils literal notranslate"><span class="pre">local_skel_state_from_joint_params()</span></code></a>: Convert joint parameters to local states</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -302,31 +348,37 @@ For each joint j with parent p, the backward pass computes:
 ∂L/∂local_j = ∂L/∂global_j * ∂global_j/∂local_j</p>
 <p>Where the Jacobian ∂global_j/∂local_j depends on the parent’s global state
 and is computed using the chain rule through similarity transformation composition.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>global_skel_state: Global joint states from forward pass, shape (batch_size, num_joints, 8).</dt><dd><p>These states are modified in-place during backpropagation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>global_skel_state</strong> – Global joint states from forward pass, shape (batch_size, num_joints, 8).
+These states are modified in-place during backpropagation.</p></li>
+<li><p><strong>grad_global_skel_state</strong> – Gradients w.r.t. global joint states, shape (batch_size, num_joints, 8).
+Input gradients from downstream computations (e.g., skinning loss).</p></li>
+<li><p><strong>prefix_mul_indices</strong> – List of [child_index, parent_index] tensor pairs that defined
+the forward pass traversal order. Backprop processes these in reverse.</p></li>
+<li><p><strong>intermediate_results</strong> – List of intermediate joint states saved during forward pass.
+Required to compute accurate gradients without numerical drift.</p></li>
+<li><p><strong>use_double_precision</strong> – If True, performs computations in float64 for numerical stability.
+Recommended for deep kinematic chains and precise gradient computation.</p></li>
+</ul>
 </dd>
-<dt>grad_global_skel_state: Gradients w.r.t. global joint states, shape (batch_size, num_joints, 8).</dt><dd><p>Input gradients from downstream computations (e.g., skinning loss).</p>
-</dd>
-<dt>prefix_mul_indices: List of [child_index, parent_index] tensor pairs that defined</dt><dd><p>the forward pass traversal order. Backprop processes these in reverse.</p>
-</dd>
-<dt>intermediate_results: List of intermediate joint states saved during forward pass.</dt><dd><p>Required to compute accurate gradients without numerical drift.</p>
-</dd>
-<dt>use_double_precision: If True, performs computations in float64 for numerical stability.</dt><dd><p>Recommended for deep kinematic chains and precise gradient computation.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Gradients w.r.t. local joint states, shape (batch_size, num_joints, 8).
+These gradients can be used to update joint parameters via optimization.</p>
 </dd>
 </dl>
-</dd>
-<dt>Returns:</dt><dd><dl class="simple">
-<dt>grad_local_skel_state: Gradients w.r.t. local joint states, shape (batch_size, num_joints, 8).</dt><dd><p>These gradients can be used to update joint parameters via optimization.</p>
-</dd>
-</dl>
-</dd>
-<dt>Note:</dt><dd><p>This function processes the kinematic chain in reverse order of the forward pass,
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This function processes the kinematic chain in reverse order of the forward pass,
 accumulating gradients from children to parents while reconstructing intermediate states.</p>
-</dd>
-<dt>See Also:</dt><dd><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state_impl()</span></code></a>: Forward pass implementation</p>
-</dd>
-</dl>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state_impl()</span></code></a>: Forward pass implementation</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -349,36 +401,46 @@ For each joint j with parent p in the kinematic hierarchy:</p>
 - t_global = t_parent + s_parent * rotate_by_quaternion(q_parent, t_local)
 - q_global = quaternion_multiply(q_parent, q_local)
 - s_global = s_parent * s_local</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>local_skel_state: Local joint transformations, shape (batch_size, num_joints, 8).</dt><dd><p>Each joint state contains [tx, ty, tz, qx, qy, qz, qw, s] parameters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_skel_state</strong> – Local joint transformations, shape (batch_size, num_joints, 8).
+Each joint state contains [tx, ty, tz, qx, qy, qz, qw, s] parameters.</p></li>
+<li><p><strong>prefix_mul_indices</strong> – List of [child_index, parent_index] tensor pairs that define
+the traversal order for the kinematic tree. This ordering enables efficient
+parallel computation while respecting parent-child dependencies.</p></li>
+<li><p><strong>save_intermediate_results</strong> – If True, saves intermediate joint states during the
+forward pass for use in backpropagation. Set to False for inference-only
+computations to reduce memory usage.</p></li>
+<li><p><strong>use_double_precision</strong> – If True, performs computations in float64 for improved
+numerical stability. Recommended for deep kinematic chains to minimize
+accumulated floating-point errors.</p></li>
+</ul>
 </dd>
-<dt>prefix_mul_indices: List of [child_index, parent_index] tensor pairs that define</dt><dd><p>the traversal order for the kinematic tree. This ordering enables efficient
-parallel computation while respecting parent-child dependencies.</p>
-</dd>
-<dt>save_intermediate_results: If True, saves intermediate joint states during the</dt><dd><p>forward pass for use in backpropagation. Set to False for inference-only
-computations to reduce memory usage.</p>
-</dd>
-<dt>use_double_precision: If True, performs computations in float64 for improved</dt><dd><p>numerical stability. Recommended for deep kinematic chains to minimize
-accumulated floating-point errors.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>A tuple <code class="docutils literal notranslate"><span class="pre">(global_skel_state,</span> <span class="pre">intermediate_results)</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">global_skel_state</span></code>: Global joint transformations, shape (batch_size, num_joints, 8).
+Each joint contains the composed transformation from root to that joint.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intermediate_results</span></code>: List of intermediate joint states from the forward pass.
+Required for efficient gradient computation during backpropagation.
+Empty if save_intermediate_results=False.</p></li>
+</ul>
+</p>
 </dd>
 </dl>
-</dd>
-<dt>Returns:</dt><dd><dl class="simple">
-<dt>global_skel_state: Global joint transformations, shape (batch_size, num_joints, 8).</dt><dd><p>Each joint contains the composed transformation from root to that joint.</p>
-</dd>
-<dt>intermediate_results: List of intermediate joint states from the forward pass.</dt><dd><p>Required for efficient gradient computation during backpropagation.
-Empty if save_intermediate_results=False.</p>
-</dd>
-</dl>
-</dd>
-<dt>Note:</dt><dd><p>The prefix multiplication approach allows vectorized batch computation while
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The prefix multiplication approach allows vectorized batch computation while
 maintaining kinematic chain dependencies.</p>
-</dd>
-<dt>See Also:</dt><dd><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state()</span></code></a>: User-facing wrapper function
-<a class="reference internal" href="#pymomentum.backend.skel_state_backend.local_skel_state_from_joint_params" title="pymomentum.backend.skel_state_backend.local_skel_state_from_joint_params"><code class="xref py py-func docutils literal notranslate"><span class="pre">local_skel_state_from_joint_params()</span></code></a>: Convert joint parameters to local states</p>
-</dd>
-</dl>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state()</span></code></a>: User-facing wrapper function</p></li>
+<li><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.local_skel_state_from_joint_params" title="pymomentum.backend.skel_state_backend.local_skel_state_from_joint_params"><code class="xref py py-func docutils literal notranslate"><span class="pre">local_skel_state_from_joint_params()</span></code></a>: Convert joint parameters to local states</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -388,18 +450,30 @@ maintaining kinematic chain dependencies.</p>
 <p>This is a convenience wrapper around global_skel_state_from_local_skel_state_impl
 that explicitly disables gradient computation using torch.no_grad(). Useful for
 inference-only forward passes to reduce memory usage.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>local_skel_state: Local joint transformations, shape (batch_size, num_joints, 8)
-prefix_mul_indices: List of [child_index, parent_index] tensor pairs
-save_intermediate_results: Whether to save intermediate states for backprop
-use_double_precision: Whether to use float64 for numerical stability</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_skel_state</strong> – Local joint transformations, shape (batch_size, num_joints, 8)</p></li>
+<li><p><strong>prefix_mul_indices</strong> – List of [child_index, parent_index] tensor pairs</p></li>
+<li><p><strong>save_intermediate_results</strong> – Whether to save intermediate states for backprop</p></li>
+<li><p><strong>use_double_precision</strong> – Whether to use float64 for numerical stability</p></li>
+</ul>
 </dd>
-<dt>Returns:</dt><dd><p>global_skel_state: Global joint transformations, shape (batch_size, num_joints, 8)
-intermediate_results: List of intermediate joint states from forward pass</p>
-</dd>
-<dt>See Also:</dt><dd><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state_impl()</span></code></a>: Implementation function</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>A tuple <code class="docutils literal notranslate"><span class="pre">(global_skel_state,</span> <span class="pre">intermediate_results)</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">global_skel_state</span></code>: Global joint transformations, shape (batch_size, num_joints, 8)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intermediate_results</span></code>: List of intermediate joint states from forward pass</p></li>
+</ul>
+</p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state_impl()</span></code></a>: Implementation function</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -413,25 +487,27 @@ representation uses quaternions for rotation and linear scale factors.</p>
 - Translation: joint_params[:,:,:3] + joint_offset -&gt; direct translation
 - Rotation: euler_xyz angles -&gt; quaternion, composed with joint pre-rotation
 - Scale: log2(scale) -&gt; linear scale via exp2() transformation</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>joint_params: Joint parameters, shape (batch_size, num_joints, 7).</dt><dd><p>Each joint has [tx, ty, tz, euler_x, euler_y, euler_z, log2_scale] parameters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>joint_params</strong> – Joint parameters, shape (batch_size, num_joints, 7).
+Each joint has [tx, ty, tz, euler_x, euler_y, euler_z, log2_scale] parameters.</p></li>
+<li><p><strong>joint_offset</strong> – Per-joint translation offset, shape (num_joints, 3).
+Static offset applied to each joint’s local translation.</p></li>
+<li><p><strong>joint_quat_rotation</strong> – Per-joint rotation offset as quaternions, shape (num_joints, 4).
+Static rotation [qx, qy, qz, qw] applied to each joint’s local rotation.</p></li>
+</ul>
 </dd>
-<dt>joint_offset: Per-joint translation offset, shape (num_joints, 3).</dt><dd><p>Static offset applied to each joint’s local translation.</p>
-</dd>
-<dt>joint_quat_rotation: Per-joint rotation offset as quaternions, shape (num_joints, 4).</dt><dd><p>Static rotation [qx, qy, qz, qw] applied to each joint’s local rotation.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Local skeleton state, shape (batch_size, num_joints, 8).
+Each joint contains [tx, ty, tz, qx, qy, qz, qw, s] parameters.</p>
 </dd>
 </dl>
-</dd>
-<dt>Returns:</dt><dd><dl class="simple">
-<dt>local_skel_state: Local skeleton state, shape (batch_size, num_joints, 8).</dt><dd><p>Each joint contains [tx, ty, tz, qx, qy, qz, qw, s] parameters.</p>
-</dd>
-</dl>
-</dd>
-<dt>Note:</dt><dd><p>The quaternion format follows [qx, qy, qz, qw] convention (vector-first).
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The quaternion format follows [qx, qy, qz, qw] convention (vector-first).
 Scale values are exponentiated from log2 space to linear space.</p>
-</dd>
-</dl>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -444,39 +520,49 @@ position and orientation blended according to skinning weights.</p>
 <p>For orientations, rotation matrices are linearly interpolated (LERP) and then converted
 back to quaternions. This is different from spherical linear interpolation (SLERP) but
 provides smoother blending for skinning applications.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>means: Point positions, shape (batch_size, num_points, 3).</dt><dd><p>Center positions of the oriented points (e.g., Gaussian means).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>means</strong> – Point positions, shape (batch_size, num_points, 3).
+Center positions of the oriented points (e.g., Gaussian means).</p></li>
+<li><p><strong>quaternions</strong> – Point orientations, shape (batch_size, num_points, 4).
+Orientations as quaternions in [qx, qy, qz, qw] format.</p></li>
+<li><p><strong>global_skel_state</strong> – Global joint transformations, shape (batch_size, num_joints, 8).
+Each joint contains [tx, ty, tz, qx, qy, qz, qw, s] parameters.</p></li>
+<li><p><strong>binded_skel_state_inv</strong> – Inverse bind pose transformations, shape (num_joints, 8).
+Static transformations representing the joint configuration during binding.</p></li>
+<li><p><strong>skin_indices_flattened</strong> – Joint indices for skinning, shape (num_influences,).
+Flattened list of joint indices that influence points.</p></li>
+<li><p><strong>skin_weights_flattened</strong> – Skinning weights, shape (num_influences,).
+Corresponding weights for each joint influence (normalized per point).</p></li>
+<li><p><strong>vert_indices_flattened</strong> – Point indices for skinning, shape (num_influences,).
+Flattened list of point indices corresponding to joint influences.</p></li>
+</ul>
 </dd>
-<dt>quaternions: Point orientations, shape (batch_size, num_points, 4).</dt><dd><p>Orientations as quaternions in [qx, qy, qz, qw] format.</p>
-</dd>
-<dt>global_skel_state: Global joint transformations, shape (batch_size, num_joints, 8).</dt><dd><p>Each joint contains [tx, ty, tz, qx, qy, qz, qw, s] parameters.</p>
-</dd>
-<dt>binded_skel_state_inv: Inverse bind pose transformations, shape (num_joints, 8).</dt><dd><p>Static transformations representing the joint configuration during binding.</p>
-</dd>
-<dt>skin_indices_flattened: Joint indices for skinning, shape (num_influences,).</dt><dd><p>Flattened list of joint indices that influence points.</p>
-</dd>
-<dt>skin_weights_flattened: Skinning weights, shape (num_influences,).</dt><dd><p>Corresponding weights for each joint influence (normalized per point).</p>
-</dd>
-<dt>vert_indices_flattened: Point indices for skinning, shape (num_influences,).</dt><dd><p>Flattened list of point indices corresponding to joint influences.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>A tuple <code class="docutils literal notranslate"><span class="pre">(skinned_means,</span> <span class="pre">skinned_quaternions)</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">skinned_means</span></code>: Deformed point positions, shape (batch_size, num_points, 3).
+Transformed positions according to current joint poses and skinning weights.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">skinned_quaternions</span></code>: Blended point orientations, shape (batch_size, num_points, 4).
+Orientations blended using rotation matrix interpolation and converted back to quaternions.</p></li>
+</ul>
+</p>
 </dd>
 </dl>
-</dd>
-<dt>Returns:</dt><dd><dl class="simple">
-<dt>skinned_means: Deformed point positions, shape (batch_size, num_points, 3).</dt><dd><p>Transformed positions according to current joint poses and skinning weights.</p>
-</dd>
-<dt>skinned_quaternions: Blended point orientations, shape (batch_size, num_points, 4).</dt><dd><p>Orientations blended using rotation matrix interpolation and converted back to quaternions.</p>
-</dd>
-</dl>
-</dd>
-<dt>Note:</dt><dd><p>This function is commonly used for Gaussian splatting applications where each
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This function is commonly used for Gaussian splatting applications where each
 Gaussian has both a mean position and orientation that need to be skinned.
 The rotation blending uses linear interpolation in matrix space for stability.</p>
-</dd>
-<dt>See Also:</dt><dd><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.skin_points_from_skel_state" title="pymomentum.backend.skel_state_backend.skin_points_from_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">skin_points_from_skel_state()</span></code></a>: Standard LBS for points without orientation
-<a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state()</span></code></a>: Forward kinematics for joint states</p>
-</dd>
-</dl>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.skin_points_from_skel_state" title="pymomentum.backend.skel_state_backend.skin_points_from_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">skin_points_from_skel_state()</span></code></a>: Standard LBS for points without orientation</p></li>
+<li><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state()</span></code></a>: Forward kinematics for joint states</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -498,54 +584,81 @@ For each vertex v_i with position p_i in template:</p>
 <p>The bind pose represents the joint configuration when skinning weights were defined.
 The inverse bind pose transformation removes the original joint influence before
 applying the current joint transformation.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>template: Template vertex positions, shape (batch_size, num_vertices, 3).</dt><dd><p>These are the rest pose positions before deformation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>template</strong> – Template vertex positions, shape (batch_size, num_vertices, 3).
+These are the rest pose positions before deformation.</p></li>
+<li><p><strong>global_skel_state</strong> – Global joint transformations, shape (batch_size, num_joints, 8).
+Each joint contains [tx, ty, tz, qx, qy, qz, qw, s] parameters.</p></li>
+<li><p><strong>binded_skel_state_inv</strong> – Inverse bind pose transformations, shape (num_joints, 8).
+Static transformations that represent the joint configuration during binding.</p></li>
+<li><p><strong>skin_indices_flattened</strong> – Joint indices for skinning, shape (num_influences,).
+Flattened list of joint indices that influence vertices.</p></li>
+<li><p><strong>skin_weights_flattened</strong> – Skinning weights, shape (num_influences,).
+Corresponding weights for each joint influence (normalized per vertex).</p></li>
+<li><p><strong>vert_indices_flattened</strong> – Vertex indices for skinning, shape (num_influences,).
+Flattened list of vertex indices corresponding to joint influences.</p></li>
+</ul>
 </dd>
-<dt>global_skel_state: Global joint transformations, shape (batch_size, num_joints, 8).</dt><dd><p>Each joint contains [tx, ty, tz, qx, qy, qz, qw, s] parameters.</p>
-</dd>
-<dt>binded_skel_state_inv: Inverse bind pose transformations, shape (num_joints, 8).</dt><dd><p>Static transformations that represent the joint configuration during binding.</p>
-</dd>
-<dt>skin_indices_flattened: Joint indices for skinning, shape (num_influences,).</dt><dd><p>Flattened list of joint indices that influence vertices.</p>
-</dd>
-<dt>skin_weights_flattened: Skinning weights, shape (num_influences,).</dt><dd><p>Corresponding weights for each joint influence (normalized per vertex).</p>
-</dd>
-<dt>vert_indices_flattened: Vertex indices for skinning, shape (num_influences,).</dt><dd><p>Flattened list of vertex indices corresponding to joint influences.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Deformed vertex positions, shape (batch_size, num_vertices, 3).
+Points transformed according to current joint poses and skinning weights.</p>
 </dd>
 </dl>
-</dd>
-<dt>Returns:</dt><dd><dl class="simple">
-<dt>skinned_points: Deformed vertex positions, shape (batch_size, num_vertices, 3).</dt><dd><p>Points transformed according to current joint poses and skinning weights.</p>
-</dd>
-</dl>
-</dd>
-<dt>Note:</dt><dd><p>The flattened indices allow efficient vectorized computation of skinning
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The flattened indices allow efficient vectorized computation of skinning
 influences across all vertices.</p>
-</dd>
-<dt>See Also:</dt><dd><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.skin_oriented_points_from_skel_state" title="pymomentum.backend.skel_state_backend.skin_oriented_points_from_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">skin_oriented_points_from_skel_state()</span></code></a>: Skinning for oriented points (gaussians)
-<a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state()</span></code></a>: Forward kinematics for joint states</p>
-</dd>
-</dl>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.skin_oriented_points_from_skel_state" title="pymomentum.backend.skel_state_backend.skin_oriented_points_from_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">skin_oriented_points_from_skel_state()</span></code></a>: Skinning for oriented points (gaussians)</p></li>
+<li><p><a class="reference internal" href="#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state" title="pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_skel_state_from_local_skel_state()</span></code></a>: Forward kinematics for joint states</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pymomentum.backend.skel_state_backend.skin_points_from_skel_state_assume_normalized">
 <span class="sig-prename descclassname"><span class="pre">pymomentum.backend.skel_state_backend.</span></span><span class="sig-name descname"><span class="pre">skin_points_from_skel_state_assume_normalized</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">global_skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">binded_skel_state_inv</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_indices_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_weights_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vert_indices_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.backend.skel_state_backend.skin_points_from_skel_state_assume_normalized" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Apply linear blend skinning, assuming the skeleton state quaternions are already normalized.</p>
+<p>Same as <a class="reference internal" href="#pymomentum.backend.skel_state_backend.skin_points_from_skel_state" title="pymomentum.backend.skel_state_backend.skin_points_from_skel_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">skin_points_from_skel_state()</span></code></a> but skips quaternion normalization, which saves
+work when the caller has already normalized the skeleton states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>template</strong> – Rest-pose points, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">num_vertices,</span> <span class="pre">3)</span></code>.</p></li>
+<li><p><strong>global_skel_state</strong> – Global joint states with normalized quaternions, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">num_joints,</span> <span class="pre">8)</span></code>.</p></li>
+<li><p><strong>binded_skel_state_inv</strong> – Inverse bind pose joint states, shape <code class="docutils literal notranslate"><span class="pre">(num_joints,</span> <span class="pre">8)</span></code>.</p></li>
+<li><p><strong>skin_indices_flattened</strong> – Flattened joint index of each skinning influence.</p></li>
+<li><p><strong>skin_weights_flattened</strong> – Flattened weight of each skinning influence.</p></li>
+<li><p><strong>vert_indices_flattened</strong> – Flattened vertex index of each skinning influence.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Skinned points, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">num_vertices,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pymomentum.backend.skel_state_backend.unpose_from_momentum_global_joint_state">
 <span class="sig-prename descclassname"><span class="pre">pymomentum.backend.skel_state_backend.</span></span><span class="sig-name descname"><span class="pre">unpose_from_momentum_global_joint_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verts</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">global_joint_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">binded_joint_state_inv</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_indices_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_weights_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vert_indices_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">with_high_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.backend.skel_state_backend.unpose_from_momentum_global_joint_state" title="Link to this definition"></a></dt>
 <dd><p>The inverse function of skinning().
 WARNING: the precision is low…</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>verts: [batch_size, num_verts, 3]
-global_joint_state (th.Tensor): (B, J, 8)
-binded_joint_state (th.Tensor): (J, 8)
-skin_indices_flattened: (N, ) LBS skinning nbr joint indices
-skin_weights_flattened: (N, ) LBS skinning nbr joint weights
-vert_indices_flattened: (N, ) LBS skinning nbr corresponding vertex indices
-with_high_precision: if True, use high precision solver (LDLT), but requires a cuda device sync</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>verts</strong> – [batch_size, num_verts, 3]</p></li>
+<li><p><strong>global_joint_state</strong> – (B, J, 8)</p></li>
+<li><p><strong>binded_joint_state_inv</strong> – (J, 8) Inverse bind pose joint states</p></li>
+<li><p><strong>skin_indices_flattened</strong> – (N, ) LBS skinning nbr joint indices</p></li>
+<li><p><strong>skin_weights_flattened</strong> – (N, ) LBS skinning nbr joint weights</p></li>
+<li><p><strong>vert_indices_flattened</strong> – (N, ) LBS skinning nbr corresponding vertex indices</p></li>
+<li><p><strong>with_high_precision</strong> – if True, use high precision solver (LDLT), but requires a cuda device sync</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
@@ -576,39 +689,46 @@ it provides excellent performance for PyTorch-based applications.</p>
 <dt class="sig sig-object py" id="pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.backend.trs_backend.</span></span><span class="sig-name descname"><span class="pre">ForwardKinematicsFromLocalTransformationJIT</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Function</span></code></p>
+<p>PyTorch autograd function for differentiable forward kinematics on TRS states.</p>
+<p>The forward pass composes local TRS transforms down the hierarchy and saves intermediate
+results; the backward pass uses them to propagate gradients back to the local transforms.
+Used internally by <a class="reference internal" href="#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state" title="pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_trs_state_from_local_trs_state()</span></code></a>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.backward">
 <em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">backward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad_joint_state_t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad_joint_state_r</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grad_joint_state_s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">_0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.backward" title="Link to this definition"></a></dt>
-<dd><p>Define a formula for differentiating the operation with backward mode automatic differentiation.</p>
-<p>This function is to be overridden by all subclasses.
-(Defining this function is equivalent to defining the <code class="docutils literal notranslate"><span class="pre">vjp</span></code> function.)</p>
-<p>It must accept a context <code class="xref py py-attr docutils literal notranslate"><span class="pre">ctx</span></code> as the first argument, followed by
-as many outputs as the <a class="reference internal" href="#pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.forward" title="pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> returned (None will be passed in
-for non tensor outputs of the forward function),
-and it should return as many tensors, as there were inputs to
-<a class="reference internal" href="#pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.forward" title="pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a>. Each argument is the gradient w.r.t the given output,
-and each returned value should be the gradient w.r.t. the
-corresponding input. If an input is not a Tensor or is a Tensor not
-requiring grads, you can just pass None as a gradient for that input.</p>
-<p>The context can be used to retrieve tensors saved during the forward
-pass. It also has an attribute <code class="xref py py-attr docutils literal notranslate"><span class="pre">ctx.needs_input_grad</span></code> as a tuple
-of booleans representing whether each input needs gradient. E.g.,
-<a class="reference internal" href="#pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.backward" title="pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.backward"><code class="xref py py-func docutils literal notranslate"><span class="pre">backward()</span></code></a> will have <code class="docutils literal notranslate"><span class="pre">ctx.needs_input_grad[0]</span> <span class="pre">=</span> <span class="pre">True</span></code> if the
-first input to <a class="reference internal" href="#pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.forward" title="pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.forward"><code class="xref py py-func docutils literal notranslate"><span class="pre">forward()</span></code></a> needs gradient computed w.r.t. the
-output.</p>
+<dd><p>Backward pass: propagate gradients from global to local TRS states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> – Autograd context holding the forward pass results.</p></li>
+<li><p><strong>grad_joint_state_t</strong> – Gradient with respect to the global translations.</p></li>
+<li><p><strong>grad_joint_state_r</strong> – Gradient with respect to the global rotation matrices.</p></li>
+<li><p><strong>grad_joint_state_s</strong> – Gradient with respect to the global scales.</p></li>
+<li><p><strong>_0</strong> – Unused gradient with respect to the intermediate results.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The gradients with respect to the local translations, rotations and scales, followed by
+<code class="docutils literal notranslate"><span class="pre">None</span></code> for the non-differentiable input.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.forward">
 <em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_state_t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_state_r</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_state_s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefix_mul_indices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tensor</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.forward" title="Link to this definition"></a></dt>
 <dd><p>Compute forward pass for differentiable forward kinematics using TRS representation.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>local_state_t: Local joint translations, shape (batch_size, num_joints, 3)
-local_state_r: Local joint rotations, shape (batch_size, num_joints, 3, 3)
-local_state_s: Local joint scales, shape (batch_size, num_joints, 1)
-prefix_mul_indices: List of [child_index, parent_index] tensor pairs</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_state_t</strong> – Local joint translations, shape (batch_size, num_joints, 3)</p></li>
+<li><p><strong>local_state_r</strong> – Local joint rotations, shape (batch_size, num_joints, 3, 3)</p></li>
+<li><p><strong>local_state_s</strong> – Local joint scales, shape (batch_size, num_joints, 1)</p></li>
+<li><p><strong>prefix_mul_indices</strong> – List of [child_index, parent_index] tensor pairs</p></li>
+</ul>
 </dd>
-<dt>Returns:</dt><dd><p>Tuple of (global_state_t, global_state_r, global_state_s, intermediate_results)</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Tuple of (global_state_t, global_state_r, global_state_s, intermediate_results)</p>
 </dd>
 </dl>
 </dd></dl>
@@ -617,10 +737,13 @@ prefix_mul_indices: List of [child_index, parent_index] tensor pairs</p>
 <dt class="sig sig-object py" id="pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.setup_context">
 <em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">setup_context</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ctx</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outputs</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.backend.trs_backend.ForwardKinematicsFromLocalTransformationJIT.setup_context" title="Link to this definition"></a></dt>
 <dd><p>Save context for backward pass.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>ctx: Context object for saving tensors and data
-inputs: Tuple of (local_state_t, local_state_r, local_state_s, prefix_mul_indices)
-outputs: Tuple of (joint_state_t, joint_state_r, joint_state_s, intermediate_results)</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ctx</strong> – Context object for saving tensors and data</p></li>
+<li><p><strong>inputs</strong> – Tuple of (local_state_t, local_state_r, local_state_s, prefix_mul_indices)</p></li>
+<li><p><strong>outputs</strong> – Tuple of (joint_state_t, joint_state_r, joint_state_s, intermediate_results)</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>
@@ -631,20 +754,28 @@ outputs: Tuple of (joint_state_t, joint_state_r, joint_state_s, intermediate_res
 <dt class="sig sig-object py" id="pymomentum.backend.trs_backend.get_local_state_from_joint_params">
 <span class="sig-prename descclassname"><span class="pre">pymomentum.backend.trs_backend.</span></span><span class="sig-name descname"><span class="pre">get_local_state_from_joint_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">joint_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">joint_offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">joint_rotation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">joint_parents</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">allow_inverse_kinematic_chain</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pymomentum.backend.trs_backend.get_local_state_from_joint_params" title="Link to this definition"></a></dt>
 <dd><p>calculate local joint state from joint parameters.</p>
-<dl>
-<dt>Args:</dt><dd><p>joint_params: [batch_size, num_joints, 7] or [batch_size, num_joints * 7]
-joint_offset: [num_joints, 3]
-joint_rotation: [num_joints, 3, 3]</p>
-<dl class="simple">
-<dt>allow_inverse_kinematic_chain: if set to True, this hints that the kinematic</dt><dd><p>chain might be reversed (e.g. from wrist to root). This leads to a few
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>joint_params</strong> – [batch_size, num_joints, 7] or [batch_size, num_joints * 7]</p></li>
+<li><p><strong>joint_offset</strong> – [num_joints, 3]</p></li>
+<li><p><strong>joint_rotation</strong> – [num_joints, 3, 3]</p></li>
+<li><p><strong>joint_parents</strong> – [num_joints] parent index of each joint, -1 for the root; required
+when <code class="docutils literal notranslate"><span class="pre">allow_inverse_kinematic_chain</span></code> is True</p></li>
+<li><p><strong>allow_inverse_kinematic_chain</strong> – if set to True, this hints that the kinematic
+chain might be reversed (e.g. from wrist to root). This leads to a few
 changes in assumption. One of the major difference is that the root joint
-always has identity [0, I, 1] transformation.</p>
+always has identity [0, I, 1] transformation.</p></li>
+</ul>
 </dd>
-</dl>
-</dd>
-<dt>Returns:</dt><dd><p>local_state_t: [batch_size, num_joints, 3]
-local_state_r: [batch_size, num_joints, 3, 3]
-local_state_s: [batch_size, num_joints, 1]</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>A tuple <code class="docutils literal notranslate"><span class="pre">(local_state_t,</span> <span class="pre">local_state_r,</span> <span class="pre">local_state_s)</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">local_state_t</span></code>: [batch_size, num_joints, 3]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">local_state_r</span></code>: [batch_size, num_joints, 3, 3]</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">local_state_s</span></code>: [batch_size, num_joints, 1]</p></li>
+</ul>
+</p>
 </dd>
 </dl>
 </dd></dl>
@@ -655,24 +786,38 @@ local_state_s: [batch_size, num_joints, 1]</p>
 <dd><p>Compute global TRS state from local joint transformations (user-facing wrapper).</p>
 <p>This is the main entry point for forward kinematics using TRS states. It automatically
 selects between JIT-compiled and autograd-enabled implementations based on the execution context.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>local_state_t: Local joint translations, shape (batch_size, num_joints, 3).
-local_state_r: Local joint rotations, shape (batch_size, num_joints, 3, 3).
-local_state_s: Local joint scales, shape (batch_size, num_joints, 1).
-prefix_mul_indices: List of [child_index, parent_index] tensor pairs defining the kinematic hierarchy traversal order.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_state_t</strong> – Local joint translations, shape (batch_size, num_joints, 3).</p></li>
+<li><p><strong>local_state_r</strong> – Local joint rotations, shape (batch_size, num_joints, 3, 3).</p></li>
+<li><p><strong>local_state_s</strong> – Local joint scales, shape (batch_size, num_joints, 1).</p></li>
+<li><p><strong>prefix_mul_indices</strong> – List of [child_index, parent_index] tensor pairs defining the kinematic hierarchy traversal order.</p></li>
+</ul>
 </dd>
-<dt>Returns:</dt><dd><p>global_state_t: Global joint translations, shape (batch_size, num_joints, 3).
-global_state_r: Global joint rotations, shape (batch_size, num_joints, 3, 3).
-global_state_s: Global joint scales, shape (batch_size, num_joints, 1).</p>
-</dd>
-<dt>Note:</dt><dd><p>When called within torch.jit.script or torch.jit.trace context, uses the JIT-compiled
-implementation for maximum performance. Otherwise, uses the autograd-enabled version
-for gradient computation.</p>
-</dd>
-<dt>See Also:</dt><dd><p><a class="reference internal" href="#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_impl" title="pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_trs_state_from_local_trs_state_impl()</span></code></a>: JIT implementation
-<code class="xref py py-func docutils literal notranslate"><span class="pre">local_trs_state_from_joint_params()</span></code>: Convert joint parameters to local states</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>A tuple <code class="docutils literal notranslate"><span class="pre">(global_state_t,</span> <span class="pre">global_state_r,</span> <span class="pre">global_state_s)</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_t</span></code>: Global joint translations, shape (batch_size, num_joints, 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_r</span></code>: Global joint rotations, shape (batch_size, num_joints, 3, 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_s</span></code>: Global joint scales, shape (batch_size, num_joints, 1).</p></li>
+</ul>
+</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>When called within torch.jit.script or torch.jit.trace context, uses the JIT-compiled
+implementation for maximum performance. Otherwise, uses the autograd-enabled version
+for gradient computation.</p>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_impl" title="pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_trs_state_from_local_trs_state_impl()</span></code></a>: JIT implementation</p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">local_trs_state_from_joint_params()</span></code>: Convert joint parameters to local states</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -716,19 +861,31 @@ now the chain is [0, 01, 012, 0123]</p>
 <dd><p>Compute global TRS state from local joint transformations (forward-only wrapper).</p>
 <p>This is a forward-only version that bypasses autograd completely, used when
 gradients are not needed and maximum performance is required.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>local_state_t: Local joint translations, shape (batch_size, num_joints, 3).
-local_state_r: Local joint rotations, shape (batch_size, num_joints, 3, 3).
-local_state_s: Local joint scales, shape (batch_size, num_joints, 1).
-prefix_mul_indices: List of [child_index, parent_index] tensor pairs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_state_t</strong> – Local joint translations, shape (batch_size, num_joints, 3).</p></li>
+<li><p><strong>local_state_r</strong> – Local joint rotations, shape (batch_size, num_joints, 3, 3).</p></li>
+<li><p><strong>local_state_s</strong> – Local joint scales, shape (batch_size, num_joints, 1).</p></li>
+<li><p><strong>prefix_mul_indices</strong> – List of [child_index, parent_index] tensor pairs.</p></li>
+</ul>
 </dd>
-<dt>Returns:</dt><dd><p>global_state_t: Global joint translations, shape (batch_size, num_joints, 3).
-global_state_r: Global joint rotations, shape (batch_size, num_joints, 3, 3).
-global_state_s: Global joint scales, shape (batch_size, num_joints, 1).</p>
-</dd>
-<dt>See Also:</dt><dd><p><a class="reference internal" href="#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state" title="pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_trs_state_from_local_trs_state()</span></code></a>: Main user-facing function with autograd</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>A tuple <code class="docutils literal notranslate"><span class="pre">(global_state_t,</span> <span class="pre">global_state_r,</span> <span class="pre">global_state_s)</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_t</span></code>: Global joint translations, shape (batch_size, num_joints, 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_r</span></code>: Global joint rotations, shape (batch_size, num_joints, 3, 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_s</span></code>: Global joint scales, shape (batch_size, num_joints, 1).</p></li>
+</ul>
+</p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state" title="pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_trs_state_from_local_trs_state()</span></code></a>: Main user-facing function with autograd</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -750,39 +907,49 @@ For each joint j with parent p in the kinematic hierarchy:</p>
 </pre></div>
 </div>
 <p>This corresponds to the similarity transformation: y = s * R * x + t</p>
-<dl>
-<dt>Args:</dt><dd><p>local_state_t: Local joint translations, shape (batch_size, num_joints, 3).
-local_state_r: Local joint rotations, shape (batch_size, num_joints, 3, 3).
-local_state_s: Local joint scales, shape (batch_size, num_joints, 1).</p>
-<dl class="simple">
-<dt>prefix_mul_indices: List of [child_index, parent_index] tensor pairs that define</dt><dd><p>the traversal order for the kinematic tree. This ordering enables efficient
-parallel computation while respecting parent-child dependencies.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_state_t</strong> – Local joint translations, shape (batch_size, num_joints, 3).</p></li>
+<li><p><strong>local_state_r</strong> – Local joint rotations, shape (batch_size, num_joints, 3, 3).</p></li>
+<li><p><strong>local_state_s</strong> – Local joint scales, shape (batch_size, num_joints, 1).</p></li>
+<li><p><strong>prefix_mul_indices</strong> – List of [child_index, parent_index] tensor pairs that define
+the traversal order for the kinematic tree. This ordering enables efficient
+parallel computation while respecting parent-child dependencies.</p></li>
+<li><p><strong>save_intermediate_results</strong> – If True, saves intermediate joint states during the
+forward pass for use in backpropagation. Set to False for inference-only
+computations to reduce memory usage.</p></li>
+<li><p><strong>use_double_precision</strong> – If True, performs computations in float64 for improved
+numerical stability. Recommended for deep kinematic chains to minimize
+accumulated floating-point errors.</p></li>
+</ul>
 </dd>
-<dt>save_intermediate_results: If True, saves intermediate joint states during the</dt><dd><p>forward pass for use in backpropagation. Set to False for inference-only
-computations to reduce memory usage.</p>
-</dd>
-<dt>use_double_precision: If True, performs computations in float64 for improved</dt><dd><p>numerical stability. Recommended for deep kinematic chains to minimize
-accumulated floating-point errors.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>A tuple <code class="docutils literal notranslate"><span class="pre">(global_state_t,</span> <span class="pre">global_state_r,</span> <span class="pre">global_state_s,</span> <span class="pre">intermediate_results)</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_t</span></code>: Global joint translations, shape (batch_size, num_joints, 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_r</span></code>: Global joint rotations, shape (batch_size, num_joints, 3, 3).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_s</span></code>: Global joint scales, shape (batch_size, num_joints, 1).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intermediate_results</span></code>: List of (t, r, s) tuples from the forward pass.
+Required for efficient gradient computation during backpropagation.
+Empty if save_intermediate_results=False.</p></li>
+</ul>
+</p>
 </dd>
 </dl>
-</dd>
-<dt>Returns:</dt><dd><p>global_state_t: Global joint translations, shape (batch_size, num_joints, 3).
-global_state_r: Global joint rotations, shape (batch_size, num_joints, 3, 3).
-global_state_s: Global joint scales, shape (batch_size, num_joints, 1).</p>
-<dl class="simple">
-<dt>intermediate_results: List of (t, r, s) tuples from the forward pass.</dt><dd><p>Required for efficient gradient computation during backpropagation.
-Empty if save_intermediate_results=False.</p>
-</dd>
-</dl>
-</dd>
-<dt>Note:</dt><dd><p>The prefix multiplication approach allows vectorized batch computation while
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The prefix multiplication approach allows vectorized batch computation while
 maintaining kinematic chain dependencies.
 The function is not differentiable by itself - use the wrapper function for gradients.</p>
-</dd>
-<dt>See Also:</dt><dd><p><a class="reference internal" href="#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state" title="pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_trs_state_from_local_trs_state()</span></code></a>: User-facing wrapper with autodiff
-<code class="xref py py-func docutils literal notranslate"><span class="pre">local_trs_state_from_joint_params()</span></code>: Convert joint parameters to local states</p>
-</dd>
-</dl>
+</div>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state" title="pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_trs_state_from_local_trs_state()</span></code></a>: User-facing wrapper with autodiff</p></li>
+<li><p><code class="xref py py-func docutils literal notranslate"><span class="pre">local_trs_state_from_joint_params()</span></code>: Convert joint parameters to local states</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <dl class="py function">
@@ -792,29 +959,40 @@ The function is not differentiable by itself - use the wrapper function for grad
 <p>This is a convenience wrapper around global_trs_state_from_local_trs_state_impl
 that explicitly disables gradient computation using torch.no_grad(). Useful for
 inference-only forward passes to reduce memory usage.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>local_state_t: Local joint translations, shape (batch_size, num_joints, 3)
-local_state_r: Local joint rotations, shape (batch_size, num_joints, 3, 3)
-local_state_s: Local joint scales, shape (batch_size, num_joints, 1)
-prefix_mul_indices: List of [child_index, parent_index] tensor pairs
-save_intermediate_results: Whether to save intermediate states for backprop
-use_double_precision: Whether to use float64 for numerical stability</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_state_t</strong> – Local joint translations, shape (batch_size, num_joints, 3)</p></li>
+<li><p><strong>local_state_r</strong> – Local joint rotations, shape (batch_size, num_joints, 3, 3)</p></li>
+<li><p><strong>local_state_s</strong> – Local joint scales, shape (batch_size, num_joints, 1)</p></li>
+<li><p><strong>prefix_mul_indices</strong> – List of [child_index, parent_index] tensor pairs</p></li>
+<li><p><strong>save_intermediate_results</strong> – Whether to save intermediate states for backprop</p></li>
+<li><p><strong>use_double_precision</strong> – Whether to use float64 for numerical stability</p></li>
+</ul>
 </dd>
-<dt>Returns:</dt><dd><p>global_state_t: Global joint translations, shape (batch_size, num_joints, 3)
-global_state_r: Global joint rotations, shape (batch_size, num_joints, 3, 3)
-global_state_s: Global joint scales, shape (batch_size, num_joints, 1)
-intermediate_results: List of (t, r, s) tuples from forward pass</p>
-</dd>
-<dt>See Also:</dt><dd><p><a class="reference internal" href="#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_impl" title="pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_trs_state_from_local_trs_state_impl()</span></code></a>: Implementation function</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>A tuple <code class="docutils literal notranslate"><span class="pre">(global_state_t,</span> <span class="pre">global_state_r,</span> <span class="pre">global_state_s,</span> <span class="pre">intermediate_results)</span></code>:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_t</span></code>: Global joint translations, shape (batch_size, num_joints, 3)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_r</span></code>: Global joint rotations, shape (batch_size, num_joints, 3, 3)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">global_state_s</span></code>: Global joint scales, shape (batch_size, num_joints, 1)</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">intermediate_results</span></code>: List of (t, r, s) tuples from forward pass</p></li>
+</ul>
+</p>
 </dd>
 </dl>
+<div class="admonition seealso">
+<p class="admonition-title">See also</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_impl" title="pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_impl"><code class="xref py py-func docutils literal notranslate"><span class="pre">global_trs_state_from_local_trs_state_impl()</span></code></a>: Implementation function</p></li>
+</ul>
+</div>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="pymomentum.backend.trs_backend.multi_topology_skinning">
 <span class="sig-prename descclassname"><span class="pre">pymomentum.backend.trs_backend.</span></span><span class="sig-name descname"><span class="pre">multi_topology_skinning</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_indices_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_weights_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vert_indices_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.backend.trs_backend.multi_topology_skinning" title="Link to this definition"></a></dt>
-<dd><p>LBS skinning formula as is in lbs_pytorch:
-<a class="reference external" href="https://ghe.oculus-rep.com/ydong142857/lbs_pytorch">https://ghe.oculus-rep.com/ydong142857/lbs_pytorch</a></p>
+<dd><p>Linear blend skinning with TRS joint transforms.</p>
 <p>The difference here is that we assume that the flattened indices are for multiple
 topologies. So vert_indices_flattened needs to flattened with the batch dimension.</p>
 <p>TODO: we might want to change skinning to double precision
@@ -823,19 +1001,22 @@ with current float32 formulation the numerical error is bigger than 1e-3 level
 <p>Basically,
 y_i = sum_j w_ij (s_j * r_j * (r0_j * x_i + t0_j) + t_j)
 where sum_j w_ij = 1, forall i</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>template: (B, V, 3) LBS template
-t: (B, J, 3) Translation of the joints
-r: (B, J, 3, 3) Rotation of the joints
-s: (B, J, 1) Scale of the joints
-t0: (J, 3) Translation of inverse bind pose
-r0: (J, 3, 3) Rotation of inverse bind pose
-(for our setting, s0 == 1)
-skin_indices_flattened: (N, ) LBS skinning nbr joint indices
-skin_weights_flattened: (N, ) LBS skinning nbr joint weights
-vert_indices_flattened: (N, ) LBS skinning nbr corresponding vertex indices</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>template</strong> – (B, V, 3) LBS template</p></li>
+<li><p><strong>t</strong> – (B, J, 3) Translation of the joints</p></li>
+<li><p><strong>r</strong> – (B, J, 3, 3) Rotation of the joints</p></li>
+<li><p><strong>s</strong> – (B, J, 1) Scale of the joints</p></li>
+<li><p><strong>t0</strong> – (J, 3) Translation of inverse bind pose</p></li>
+<li><p><strong>r0</strong> – (J, 3, 3) Rotation of inverse bind pose (its scale is assumed to be 1)</p></li>
+<li><p><strong>skin_indices_flattened</strong> – (N, ) LBS skinning nbr joint indices</p></li>
+<li><p><strong>skin_weights_flattened</strong> – (N, ) LBS skinning nbr joint weights</p></li>
+<li><p><strong>vert_indices_flattened</strong> – (N, ) LBS skinning nbr corresponding vertex indices</p></li>
+</ul>
 </dd>
-<dt>Returns:</dt><dd><p>skinned: (B, V, 3) Skinned mesh</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>(B, V, 3) Skinned mesh</p>
 </dd>
 </dl>
 </dd></dl>
@@ -843,27 +1024,29 @@ vert_indices_flattened: (N, ) LBS skinning nbr corresponding vertex indices</p>
 <dl class="py function">
 <dt class="sig sig-object py" id="pymomentum.backend.trs_backend.skinning">
 <span class="sig-prename descclassname"><span class="pre">pymomentum.backend.trs_backend.</span></span><span class="sig-name descname"><span class="pre">skinning</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_indices_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_weights_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vert_indices_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.backend.trs_backend.skinning" title="Link to this definition"></a></dt>
-<dd><p>LBS skinning formula as is in lbs_pytorch:
-<a class="reference external" href="https://ghe.oculus-rep.com/ydong142857/lbs_pytorch">https://ghe.oculus-rep.com/ydong142857/lbs_pytorch</a></p>
+<dd><p>Linear blend skinning with TRS joint transforms.</p>
 <p>TODO: we might want to change skinning to double precision
 with current float32 formulation the numerical error is bigger than 1e-3 level
 (but smaller than 1e-2 level)</p>
 <p>Basically,
 y_i = sum_j w_ij (s_j * r_j * (r0_j * x_i + t0_j) + t_j)
 where sum_j w_ij = 1, forall i</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>template: (B, V, 3) LBS template
-t: (B, J, 3) Translation of the joints
-r: (B, J, 3, 3) Rotation of the joints
-s: (B, J, 1) Scale of the joints
-t0: (J, 3) Translation of inverse bind pose
-r0: (J, 3, 3) Rotation of inverse bind pose
-(for our setting, s0 == 1)
-skin_indices_flattened: (N, ) LBS skinning nbr joint indices
-skin_weights_flattened: (N, ) LBS skinning nbr joint weights
-vert_indices_flattened: (N, ) LBS skinning nbr corresponding vertex indices</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>template</strong> – (B, V, 3) LBS template</p></li>
+<li><p><strong>t</strong> – (B, J, 3) Translation of the joints</p></li>
+<li><p><strong>r</strong> – (B, J, 3, 3) Rotation of the joints</p></li>
+<li><p><strong>s</strong> – (B, J, 1) Scale of the joints</p></li>
+<li><p><strong>t0</strong> – (J, 3) Translation of inverse bind pose</p></li>
+<li><p><strong>r0</strong> – (J, 3, 3) Rotation of inverse bind pose (its scale is assumed to be 1)</p></li>
+<li><p><strong>skin_indices_flattened</strong> – (N, ) LBS skinning nbr joint indices</p></li>
+<li><p><strong>skin_weights_flattened</strong> – (N, ) LBS skinning nbr joint weights</p></li>
+<li><p><strong>vert_indices_flattened</strong> – (N, ) LBS skinning nbr corresponding vertex indices</p></li>
+</ul>
 </dd>
-<dt>Returns:</dt><dd><p>skinned: (B, V, 3) Skinned mesh</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>(B, V, 3) Skinned mesh</p>
 </dd>
 </dl>
 </dd></dl>
@@ -873,17 +1056,20 @@ vert_indices_flattened: (N, ) LBS skinning nbr corresponding vertex indices</p>
 <span class="sig-prename descclassname"><span class="pre">pymomentum.backend.trs_backend.</span></span><span class="sig-name descname"><span class="pre">unpose_from_global_joint_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">verts</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">r0</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_indices_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_weights_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vert_indices_flattened</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">with_high_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.backend.trs_backend.unpose_from_global_joint_state" title="Link to this definition"></a></dt>
 <dd><p>The inverse function of skinning().
 WARNING: the precision is low…</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>verts: [batch_size, num_verts, 3]
-t: (B, J, 3) Translation of the joints
-r: (B, J, 3, 3) Rotation of the joints
-s: (B, J, 1) Scale of the joints
-t0: (J, 3) Translation of inverse bind pose
-r0: (J, 3, 3) Rotation of inverse bind pose
-skin_indices_flattened: (N, ) LBS skinning nbr joint indices
-skin_weights_flattened: (N, ) LBS skinning nbr joint weights
-vert_indices_flattened: (N, ) LBS skinning nbr corresponding vertex indices
-with_high_precision: if True, use high precision solver (LDLT), but requires a cuda device sync</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>verts</strong> – [batch_size, num_verts, 3]</p></li>
+<li><p><strong>t</strong> – (B, J, 3) Translation of the joints</p></li>
+<li><p><strong>r</strong> – (B, J, 3, 3) Rotation of the joints</p></li>
+<li><p><strong>s</strong> – (B, J, 1) Scale of the joints</p></li>
+<li><p><strong>t0</strong> – (J, 3) Translation of inverse bind pose</p></li>
+<li><p><strong>r0</strong> – (J, 3, 3) Rotation of inverse bind pose</p></li>
+<li><p><strong>skin_indices_flattened</strong> – (N, ) LBS skinning nbr joint indices</p></li>
+<li><p><strong>skin_weights_flattened</strong> – (N, ) LBS skinning nbr joint weights</p></li>
+<li><p><strong>vert_indices_flattened</strong> – (N, ) LBS skinning nbr corresponding vertex indices</p></li>
+<li><p><strong>with_high_precision</strong> – if True, use high precision solver (LDLT), but requires a cuda device sync</p></li>
+</ul>
 </dd>
 </dl>
 </dd></dl>

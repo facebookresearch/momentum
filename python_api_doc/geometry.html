@@ -884,7 +884,19 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.Character.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">pymomentum.geometry.Character</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skeleton</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.Skeleton" title="pymomentum.geometry.Skeleton"><span class="pre">pymomentum.geometry.Skeleton</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">parameter_transform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.ParameterTransform" title="pymomentum.geometry.ParameterTransform"><span class="pre">pymomentum.geometry.ParameterTransform</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">locators</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#pymomentum.geometry.Locator" title="pymomentum.geometry.Locator"><span class="pre">pymomentum.geometry.Locator</span></a><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">[]</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.geometry.Character.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates a character without a mesh.</p>
+<p>Use <a class="reference internal" href="#pymomentum.geometry.Character.with_mesh_and_skin_weights" title="pymomentum.geometry.Character.with_mesh_and_skin_weights"><code class="xref py py-meth docutils literal notranslate"><span class="pre">with_mesh_and_skin_weights()</span></code></a> to add a skinned mesh.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the character.</p></li>
+<li><p><strong>skeleton</strong> – The character’s <a class="reference internal" href="#pymomentum.geometry.Skeleton" title="pymomentum.geometry.Skeleton"><code class="xref py py-class docutils literal notranslate"><span class="pre">Skeleton</span></code></a>.</p></li>
+<li><p><strong>parameter_transform</strong> – The <a class="reference internal" href="#pymomentum.geometry.ParameterTransform" title="pymomentum.geometry.ParameterTransform"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParameterTransform</span></code></a> mapping model parameters to joint parameters.</p></li>
+<li><p><strong>locators</strong> – Locators attached to the skeleton’s joints.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.Character.add_rigid_transform_node">
@@ -998,7 +1010,8 @@ limits are passed through unchanged.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.Character.has_mesh">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">has_mesh</span></span><a class="headerlink" href="#pymomentum.geometry.Character.has_mesh" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>True if the character has both a mesh and skin weights.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.Character.inverse_bind_pose">
@@ -2556,7 +2569,17 @@ suffix is appended if the resulting name is already in use.</p></li>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.FbxCoordSystemInfo.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.FbxCoordSystemInfo" title="pymomentum.geometry.FbxCoordSystemInfo"><span class="pre">pymomentum.geometry.FbxCoordSystemInfo</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">up_vector</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.FbxUpVector" title="pymomentum.geometry.FbxUpVector"><span class="pre">pymomentum.geometry.FbxUpVector</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">front_vector</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.FbxFrontVector" title="pymomentum.geometry.FbxFrontVector"><span class="pre">pymomentum.geometry.FbxFrontVector</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">coord_system</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.FbxCoordSystem" title="pymomentum.geometry.FbxCoordSystem"><span class="pre">pymomentum.geometry.FbxCoordSystem</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.geometry.FbxCoordSystemInfo.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates FBX coordinate system information.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>up_vector</strong> – The axis that points up.</p></li>
+<li><p><strong>front_vector</strong> – The axis that points to the front, relative to the up vector.</p></li>
+<li><p><strong>coord_system</strong> – The handedness of the coordinate system.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.FbxCoordSystemInfo.coord_system">
@@ -3065,7 +3088,18 @@ Output shape: […, numModelParams]</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.Joint.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.Joint" title="pymomentum.geometry.Joint"><span class="pre">pymomentum.geometry.Joint</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pre_rotation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">4</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">translation_offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.geometry.Joint.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates a joint.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the joint.</p></li>
+<li><p><strong>parent</strong> – Index of the parent joint, or -1 for a root joint.</p></li>
+<li><p><strong>pre_rotation</strong> – Rotation applied before the joint’s own rotation, as a quaternion <code class="docutils literal notranslate"><span class="pre">[x,</span> <span class="pre">y,</span> <span class="pre">z,</span> <span class="pre">w]</span></code>.</p></li>
+<li><p><strong>translation_offset</strong> – Offset of the joint from its parent in the parent’s frame, in the default pose.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.Joint.name">
@@ -3088,7 +3122,8 @@ Output shape: […, numModelParams]</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.Joint.pre_rotation_matrix">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">pre_rotation_matrix</span></span><a class="headerlink" href="#pymomentum.geometry.Joint.pre_rotation_matrix" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Returns the pre-rotation for this joint as a 3x3 rotation matrix.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.Joint.translation_offset">
@@ -3106,7 +3141,8 @@ Output shape: […, numModelParams]</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.JointPhysicalProperties.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.JointPhysicalProperties" title="pymomentum.geometry.JointPhysicalProperties"><span class="pre">pymomentum.geometry.JointPhysicalProperties</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.geometry.JointPhysicalProperties.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates physical properties with zero mass and inertia, not yet assigned to a joint.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.JointPhysicalProperties.center_of_mass_offset">
@@ -3207,27 +3243,32 @@ Output shape: […, numModelParams]</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitEllipsoid.ellipsoid">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ellipsoid</span></span><a class="headerlink" href="#pymomentum.geometry.LimitEllipsoid.ellipsoid" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>4x4 affine transform mapping the unit sphere to the constraint ellipsoid, in the frame of <a class="reference internal" href="#pymomentum.geometry.LimitEllipsoid.ellipsoid_parent" title="pymomentum.geometry.LimitEllipsoid.ellipsoid_parent"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ellipsoid_parent</span></code></a>.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitEllipsoid.ellipsoid_inv">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ellipsoid_inv</span></span><a class="headerlink" href="#pymomentum.geometry.LimitEllipsoid.ellipsoid_inv" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Inverse of <a class="reference internal" href="#pymomentum.geometry.LimitEllipsoid.ellipsoid" title="pymomentum.geometry.LimitEllipsoid.ellipsoid"><code class="xref py py-attr docutils literal notranslate"><span class="pre">ellipsoid</span></code></a>.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitEllipsoid.ellipsoid_parent">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">ellipsoid_parent</span></span><a class="headerlink" href="#pymomentum.geometry.LimitEllipsoid.ellipsoid_parent" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Index of the joint whose frame the ellipsoid is defined in.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitEllipsoid.offset">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">offset</span></span><a class="headerlink" href="#pymomentum.geometry.LimitEllipsoid.offset" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Offset of the constrained point in the local frame of <a class="reference internal" href="#pymomentum.geometry.LimitEllipsoid.parent" title="pymomentum.geometry.LimitEllipsoid.parent"><code class="xref py py-attr docutils literal notranslate"><span class="pre">parent</span></code></a>.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitEllipsoid.parent">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">parent</span></span><a class="headerlink" href="#pymomentum.geometry.LimitEllipsoid.parent" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Index of the joint whose frame the constrained point is defined in.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -3244,22 +3285,26 @@ Output shape: […, numModelParams]</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitHalfPlane.normal">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">normal</span></span><a class="headerlink" href="#pymomentum.geometry.LimitHalfPlane.normal" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>2D normal in the constraint (p1, p2) . normal - offset &gt;= 0.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitHalfPlane.offset">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">offset</span></span><a class="headerlink" href="#pymomentum.geometry.LimitHalfPlane.offset" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Offset in the constraint (p1, p2) . normal - offset &gt;= 0.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitHalfPlane.param1_index">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">param1_index</span></span><a class="headerlink" href="#pymomentum.geometry.LimitHalfPlane.param1_index" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Index of the first parameter p1 in the constraint (p1, p2) . normal - offset &gt;= 0.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitHalfPlane.param2_index">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">param2_index</span></span><a class="headerlink" href="#pymomentum.geometry.LimitHalfPlane.param2_index" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Index of the second parameter p2 in the constraint (p1, p2) . normal - offset &gt;= 0.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -3282,12 +3327,14 @@ Output shape: […, numModelParams]</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitLinear.range_max">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">range_max</span></span><a class="headerlink" href="#pymomentum.geometry.LimitLinear.range_max" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Exclusive upper end of the range of target parameter values over which the limit applies, or None if unbounded.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitLinear.range_min">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">range_min</span></span><a class="headerlink" href="#pymomentum.geometry.LimitLinear.range_min" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Inclusive lower end of the range of target parameter values over which the limit applies, or None if unbounded.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitLinear.reference_model_parameter_index">
@@ -3328,12 +3375,14 @@ Output shape: […, numModelParams]</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitLinearJoint.range_max">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">range_max</span></span><a class="headerlink" href="#pymomentum.geometry.LimitLinearJoint.range_max" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Exclusive upper end of the range of target parameter values over which the limit applies, or None if unbounded.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitLinearJoint.range_min">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">range_min</span></span><a class="headerlink" href="#pymomentum.geometry.LimitLinearJoint.range_min" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Inclusive lower end of the range of target parameter values over which the limit applies, or None if unbounded.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.LimitLinearJoint.reference_joint_index">
@@ -3508,7 +3557,23 @@ Output shape: […, numModelParams]</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.Locator.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.Locator" title="pymomentum.geometry.Locator"><span class="pre">pymomentum.geometry.Locator</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'uninitialized'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">18446744073709551615</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">array([0.,</span> <span class="pre">0.,</span> <span class="pre">0.],</span> <span class="pre">dtype=float32)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">locked</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.int32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">array([0,</span> <span class="pre">0,</span> <span class="pre">0],</span> <span class="pre">dtype=int32)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit_origin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">array([0.,</span> <span class="pre">0.,</span> <span class="pre">0.],</span> <span class="pre">dtype=float32)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit_weight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">array([0.,</span> <span class="pre">0.,</span> <span class="pre">0.],</span> <span class="pre">dtype=float32)</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">attached_to_skin</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.geometry.Locator.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates a locator attached to a single joint.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the locator.</p></li>
+<li><p><strong>parent</strong> – Index of the parent joint.</p></li>
+<li><p><strong>offset</strong> – Offset of the locator from the parent joint, in the parent’s frame.</p></li>
+<li><p><strong>locked</strong> – Per-axis flags; a nonzero entry prevents that axis of the offset from being optimized.</p></li>
+<li><p><strong>weight</strong> – Weight of the locator when used as an IK constraint.</p></li>
+<li><p><strong>limit_origin</strong> – Reference position for the limit term; see <a class="reference internal" href="#pymomentum.geometry.Locator.limit_origin" title="pymomentum.geometry.Locator.limit_origin"><code class="xref py py-attr docutils literal notranslate"><span class="pre">limit_origin</span></code></a>.</p></li>
+<li><p><strong>limit_weight</strong> – Per-axis weight for keeping the locator near <a class="reference internal" href="#pymomentum.geometry.Locator.limit_origin" title="pymomentum.geometry.Locator.limit_origin"><code class="xref py py-attr docutils literal notranslate"><span class="pre">limit_origin</span></code></a>; zero means free.</p></li>
+<li><p><strong>attached_to_skin</strong> – Whether the locator is attached to the skin (e.g. a mocap marker).</p></li>
+<li><p><strong>skin_offset</strong> – Offset from the skin surface, used when solving for body shape.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.Locator.attached_to_skin">
@@ -3764,7 +3829,8 @@ Output shape: […, numModelParams]</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.MarkerSequence.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.MarkerSequence" title="pymomentum.geometry.MarkerSequence"><span class="pre">pymomentum.geometry.MarkerSequence</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.geometry.MarkerSequence.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates an empty marker sequence.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.MarkerSequence.fps">
@@ -3941,7 +4007,12 @@ Output shape: […, numModelParams]</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.Mesh.with_updated_normals">
 <span class="sig-name descname"><span class="pre">with_updated_normals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.Mesh" title="pymomentum.geometry.Mesh"><span class="pre">pymomentum.geometry.Mesh</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pymomentum.geometry.Mesh" title="pymomentum.geometry.Mesh"><span class="pre">pymomentum.geometry.Mesh</span></a></span></span><a class="headerlink" href="#pymomentum.geometry.Mesh.with_updated_normals" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A copy of the mesh with vertex normals recomputed from the current vertex positions and faces.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </dd></dl>
 
@@ -3977,7 +4048,17 @@ Currently contains a mixture of probabilistic PCA models.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.Mppca.get_mixture">
 <span class="sig-name descname"><span class="pre">get_mixture</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.Mppca" title="pymomentum.geometry.Mppca"><span class="pre">pymomentum.geometry.Mppca</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">i_model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="pre">m</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="pre">m</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">n</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pymomentum.geometry.Mppca.get_mixture" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Return the parameters of a single PPCA model in the mixture.</p>
+<p>The covariance of the returned Gaussian is <code class="docutils literal notranslate"><span class="pre">sigma2</span> <span class="pre">*</span> <span class="pre">I</span> <span class="pre">+</span> <span class="pre">W</span> <span class="pre">&#64;</span> <span class="pre">W.T</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>i_model</strong> – Index of the mixture component, in <code class="docutils literal notranslate"><span class="pre">[0,</span> <span class="pre">n_mixtures)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A tuple <code class="docutils literal notranslate"><span class="pre">(pi,</span> <span class="pre">mu,</span> <span class="pre">W,</span> <span class="pre">sigma2)</span></code>: the mixture weight, the (dimension) mean, the (dimension x q) PCA basis and the <em>squared</em> uniform variance.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.Mppca.load">
@@ -4093,7 +4174,7 @@ where q is the dimensionality of the PCA subspace.</p>
 <li><p><strong>offset</strong> – Offset to use in equation p_0 = scale * p_1 - offset.</p></li>
 <li><p><strong>weight</strong> – Weight of the parameter limit.  Defaults to 1.</p></li>
 <li><p><strong>range_min</strong> – Minimum of the range that the linear limit applies over.  Defaults to -infinity.</p></li>
-<li><p><strong>range_max</strong> – Minimum of the range that the linear limit applies over.  Defaults to +infinity.</p></li>
+<li><p><strong>range_max</strong> – Maximum of the range that the linear limit applies over.  Defaults to +infinity.</p></li>
 </ul>
 </dd>
 </dl>
@@ -4114,7 +4195,7 @@ where q is the dimensionality of the PCA subspace.</p>
 <li><p><strong>offset</strong> – Offset to use in equation p_0 = scale * p_1 - offset.</p></li>
 <li><p><strong>weight</strong> – Weight of the parameter limit.  Defaults to 1.</p></li>
 <li><p><strong>range_min</strong> – Minimum of the range that the linear limit applies over.  Defaults to -infinity.</p></li>
-<li><p><strong>range_max</strong> – Minimum of the range that the linear limit applies over.  Defaults to +infinity.</p></li>
+<li><p><strong>range_max</strong> – Maximum of the range that the linear limit applies over.  Defaults to +infinity.</p></li>
 </ul>
 </dd>
 </dl>
@@ -4457,7 +4538,13 @@ of potentially large SDF volumes.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.Skeleton.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.Skeleton" title="pymomentum.geometry.Skeleton"><span class="pre">pymomentum.geometry.Skeleton</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">joint_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#pymomentum.geometry.Joint" title="pymomentum.geometry.Joint"><span class="pre">pymomentum.geometry.Joint</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.geometry.Skeleton.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates a skeleton from a list of joints.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>joint_list</strong> – The joints, ordered so that every joint’s parent appears before it.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.Skeleton.get_child_joints">
@@ -4529,7 +4616,8 @@ isAncestor(id, id) returns true.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.Skeleton.joints">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">joints</span></span><a class="headerlink" href="#pymomentum.geometry.Skeleton.joints" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>The list of <a class="reference internal" href="#pymomentum.geometry.Joint" title="pymomentum.geometry.Joint"><code class="xref py py-class docutils literal notranslate"><span class="pre">Joint</span></code></a> objects in the skeleton.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.Skeleton.offsets">
@@ -4671,10 +4759,24 @@ don’t influence a given vertex.</p>
 <dt class="sig sig-object py" id="pymomentum.geometry.SkinnedLocator">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.geometry.</span></span><span class="sig-name descname"><span class="pre">SkinnedLocator</span></span><a class="headerlink" href="#pymomentum.geometry.SkinnedLocator" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<p>A locator whose position is skinned by a blend of several joints, like a mesh vertex. Unlike a <a class="reference internal" href="#pymomentum.geometry.Locator" title="pymomentum.geometry.Locator"><code class="xref py py-class docutils literal notranslate"><span class="pre">Locator</span></code></a>, which is rigidly attached to a single joint, a skinned locator is defined in the character’s rest pose and models e.g. a motion capture marker attached to the skin, where blending several joint transforms is more accurate.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.geometry.SkinnedLocator.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.geometry.SkinnedLocator" title="pymomentum.geometry.SkinnedLocator"><span class="pre">pymomentum.geometry.SkinnedLocator</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parents</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.int32</span><span class="p"><span class="pre">[</span></span><span class="pre">m</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_weights</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="pre">m</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">position</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skin_offset</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.0</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.geometry.SkinnedLocator.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates a skinned locator.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>name</strong> – Name of the locator.</p></li>
+<li><p><strong>parents</strong> – Indices of the joints that skin the locator (at most 8).</p></li>
+<li><p><strong>skin_weights</strong> – Non-negative skinning weight for each entry of <code class="docutils literal notranslate"><span class="pre">parents</span></code>; typically sums to 1.</p></li>
+<li><p><strong>position</strong> – Position of the locator in the character’s rest pose.  Defaults to the origin.</p></li>
+<li><p><strong>weight</strong> – Weight of the locator when used as a constraint.</p></li>
+<li><p><strong>skin_offset</strong> – Offset from the skin surface in centimeters (e.g. half the marker diameter), used when solving for body shape.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.SkinnedLocator.name">
@@ -4738,7 +4840,8 @@ don’t influence a given vertex.</p>
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.TaperedCapsule.length">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">length</span></span><a class="headerlink" href="#pymomentum.geometry.TaperedCapsule.length" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Length of the capsule along the x-axis of its local transformation.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.geometry.TaperedCapsule.parent">

@@ -180,6 +180,7 @@
 <dt class="sig sig-object py" id="pymomentum.axel.BoundingBox">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.axel.</span></span><span class="sig-name descname"><span class="pre">BoundingBox</span></span><a class="headerlink" href="#pymomentum.axel.BoundingBox" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<p>An axis-aligned 3D bounding box with an optional integer id.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.axel.BoundingBox.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.axel.BoundingBox.__init__" title="Link to this definition"></a></dt>
@@ -314,6 +315,7 @@
 <dt class="sig sig-object py" id="pymomentum.axel.MeshToSdfConfig">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.axel.</span></span><span class="sig-name descname"><span class="pre">MeshToSdfConfig</span></span><a class="headerlink" href="#pymomentum.axel.MeshToSdfConfig" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<p>Configuration for converting a triangle mesh to a signed distance field with <a class="reference internal" href="#pymomentum.axel.mesh_to_sdf" title="pymomentum.axel.mesh_to_sdf"><code class="xref py py-func docutils literal notranslate"><span class="pre">mesh_to_sdf()</span></code></a>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.axel.MeshToSdfConfig.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.axel.MeshToSdfConfig" title="pymomentum.axel.MeshToSdfConfig"><span class="pre">pymomentum.axel.MeshToSdfConfig</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.axel.MeshToSdfConfig.__init__" title="Link to this definition"></a></dt>
@@ -450,6 +452,10 @@ ensuring adequate padding even for very thin mesh regions.</p>
 <dt class="sig sig-object py" id="pymomentum.axel.SignedDistanceField">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.axel.</span></span><span class="sig-name descname"><span class="pre">SignedDistanceField</span></span><a class="headerlink" href="#pymomentum.axel.SignedDistanceField" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<p>A signed distance field (SDF) sampled on a regular 3D grid.</p>
+<p>Values are negative inside the surface and positive outside.  The SDF supports the Python
+buffer protocol, so <code class="docutils literal notranslate"><span class="pre">numpy.asarray(sdf)</span></code> returns an <code class="docutils literal notranslate"><span class="pre">(nx,</span> <span class="pre">ny,</span> <span class="pre">nz)</span></code> view of the grid values
+indexed as <code class="docutils literal notranslate"><span class="pre">[i,</span> <span class="pre">j,</span> <span class="pre">k]</span></code>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.axel.SignedDistanceField.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.axel.SignedDistanceField.__init__" title="Link to this definition"></a></dt>
@@ -656,14 +662,17 @@ Negative delta shrinks the inside region (shifts zero-crossing inward).</p>
 <dt class="sig sig-object py" id="pymomentum.axel.TriBvh">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.axel.</span></span><span class="sig-name descname"><span class="pre">TriBvh</span></span><a class="headerlink" href="#pymomentum.axel.TriBvh" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">pybind11_object</span></code></p>
+<p>A bounding volume hierarchy over a triangle mesh, for fast ray casting, closest-point and bounding box queries.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.axel.TriBvh.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.axel.TriBvh" title="pymomentum.axel.TriBvh"><span class="pre">pymomentum.axel.TriBvh</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">vertices</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">triangles</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.int32</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounding_box_thickness</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.axel.TriBvh.__init__" title="Link to this definition"></a></dt>
 <dd><p>Create a BVH (Bounding Volume Hierarchy) for triangle mesh ray and proximity queries.</p>
-<p>The TriBvh accelerates spatial queries on triangle meshes including:
-- Ray casting (closest hit, all hits, any hit)
-- Closest point queries
-- Bounding box overlap tests</p>
+<p>The TriBvh accelerates spatial queries on triangle meshes including:</p>
+<ul class="simple">
+<li><p>Ray casting (closest hit, all hits, any hit)</p></li>
+<li><p>Closest point queries</p></li>
+<li><p>Bounding box overlap tests</p></li>
+</ul>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

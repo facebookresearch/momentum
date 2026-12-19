@@ -232,32 +232,59 @@
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.renderer.Light.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">self</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.renderer.Light" title="pymomentum.renderer.Light"><span class="pre">pymomentum.renderer.Light</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.renderer.Light.__init__" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates a white point light at the origin.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.renderer.Light.color">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">color</span></span><a class="headerlink" href="#pymomentum.renderer.Light.color" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>RGB color intensity of the light.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.renderer.Light.create_ambient_light">
 <em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">create_ambient_light</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pymomentum.renderer.Light" title="pymomentum.renderer.Light"><span class="pre">pymomentum.renderer.Light</span></a></span></span><a class="headerlink" href="#pymomentum.renderer.Light.create_ambient_light" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates an ambient light that illuminates all surfaces uniformly.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>color</strong> – RGB color intensity of the light.  Defaults to white.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.renderer.Light.create_directional_light">
 <em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">create_directional_light</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">direction</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pymomentum.renderer.Light" title="pymomentum.renderer.Light"><span class="pre">pymomentum.renderer.Light</span></a></span></span><a class="headerlink" href="#pymomentum.renderer.Light.create_directional_light" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates a directional light, e.g. to simulate sunlight.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>direction</strong> – Direction of the light; normalized internally.</p></li>
+<li><p><strong>color</strong> – RGB color intensity of the light.  Defaults to white.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.renderer.Light.create_point_light">
 <em class="property"><span class="k"><span class="pre">static</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">create_point_light</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">position</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">color</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.float32</span><span class="p"><span class="pre">[</span></span><span class="m"><span class="pre">3</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="m"><span class="pre">1</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#pymomentum.renderer.Light" title="pymomentum.renderer.Light"><span class="pre">pymomentum.renderer.Light</span></a></span></span><a class="headerlink" href="#pymomentum.renderer.Light.create_point_light" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Creates a point light.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>position</strong> – Position of the light.</p></li>
+<li><p><strong>color</strong> – RGB color intensity of the light.  Defaults to white.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.renderer.Light.position">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">position</span></span><a class="headerlink" href="#pymomentum.renderer.Light.position" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Position of a point light, or direction of a directional light.  Unused for ambient lights.</p>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.renderer.Light.transform">
@@ -268,7 +295,8 @@
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.renderer.Light.type">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">type</span></span><a class="headerlink" href="#pymomentum.renderer.Light.type" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>The <a class="reference internal" href="#pymomentum.renderer.LightType" title="pymomentum.renderer.LightType"><code class="xref py py-class docutils literal notranslate"><span class="pre">LightType</span></code></a> of the light.</p>
+</dd></dl>
 
 </dd></dl>
 
@@ -356,12 +384,14 @@
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.renderer.PhongMaterial.diffuse_color">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">diffuse_color</span></span><a class="headerlink" href="#pymomentum.renderer.PhongMaterial.diffuse_color" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>RGB diffuse (base) color.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.renderer.PhongMaterial.emissive_color">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">emissive_color</span></span><a class="headerlink" href="#pymomentum.renderer.PhongMaterial.emissive_color" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>RGB emissive (self-illumination) color.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.renderer.PhongMaterial.has_texture_map">
@@ -372,12 +402,14 @@
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.renderer.PhongMaterial.specular_color">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">specular_color</span></span><a class="headerlink" href="#pymomentum.renderer.PhongMaterial.specular_color" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>RGB color of specular highlights.</p>
+</dd></dl>
 
 <dl class="py property">
 <dt class="sig sig-object py" id="pymomentum.renderer.PhongMaterial.specular_exponent">
 <em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">specular_exponent</span></span><a class="headerlink" href="#pymomentum.renderer.PhongMaterial.specular_exponent" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Specular exponent; higher values give sharper highlights.</p>
+</dd></dl>
 
 </dd></dl>
 

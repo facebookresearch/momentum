@@ -207,18 +207,46 @@ SVD and use that to compute the inverse parameter transform.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.AdvancedInverseParameterTransform.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameter_transform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.torch.character.ParameterTransform" title="pymomentum.torch.character.ParameterTransform"><span class="pre">ParameterTransform</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">rcond</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-05</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.character.AdvancedInverseParameterTransform.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the inverse of a parameter transform.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>parameter_transform</strong> – The parameter transform to invert.</p></li>
+<li><p><strong>rcond</strong> – Singular values below this threshold are treated as zero.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.AdvancedInverseParameterTransform.check_if_pose_scale_are_mutually_exclusive">
 <span class="sig-name descname"><span class="pre">check_if_pose_scale_are_mutually_exclusive</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">bool</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Tensor</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pymomentum.torch.character.AdvancedInverseParameterTransform.check_if_pose_scale_are_mutually_exclusive" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Check whether any joint parameter is affected by both pose and scaling parameters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A tuple <code class="docutils literal notranslate"><span class="pre">(mutually_exclusive,</span> <span class="pre">affected_by_pose_mask)</span></code>: whether no joint parameter is
+affected by both, and a boolean mask of the joint parameters affected by pose parameters.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.AdvancedInverseParameterTransform.joint_parameters_to_model_parameters_with_known_scales">
 <span class="sig-name descname"><span class="pre">joint_parameters_to_model_parameters_with_known_scales</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">joint_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scale_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.AdvancedInverseParameterTransform.joint_parameters_to_model_parameters_with_known_scales" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Solve for the pose parameters given joint parameters and known scaling parameters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>joint_parameters</strong> – Flattened joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p></li>
+<li><p><strong>scale_parameters</strong> – Values of the scaling parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_scaling_params)</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_model_params)</span></code>, with the scaling parameters set to
+<code class="docutils literal notranslate"><span class="pre">scale_parameters</span></code> and the pose parameters solved for in a least-squares sense.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </dd></dl>
 
@@ -226,24 +254,33 @@ SVD and use that to compute the inverse parameter transform.</p>
 <dt class="sig sig-object py" id="pymomentum.torch.character.BlendShape">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.torch.character.</span></span><span class="sig-name descname"><span class="pre">BlendShape</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.torch.character.BlendShape" title="Link to this definition"></a></dt>
 <dd><p>Bases: <a class="reference internal" href="#pymomentum.torch.character.BlendShapeBase" title="pymomentum.torch.character.BlendShapeBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">BlendShapeBase</span></code></a></p>
+<p>A character’s identity blend shapes: a base shape plus a linear blend shape basis.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.BlendShape.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.character.BlendShape.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the module from a character’s identity blend shapes.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>character</strong> – The character; must have a blend shape (<code class="docutils literal notranslate"><span class="pre">character.blend_shape</span></code>).</p></li>
+<li><p><strong>dtype</strong> – Floating point dtype of the stored buffers.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.BlendShape.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coeffs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.BlendShape.forward" title="Link to this definition"></a></dt>
-<dd><p>Define the computation performed at every call.</p>
-<p>Should be overridden by all subclasses.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Although the recipe for forward pass needs to be defined within
-this function, one should call the <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code> instance afterwards
-instead of this since the former takes care of running the
-registered hooks while the latter silently ignores them.</p>
-</div>
+<dd><p>Compute vertex positions for the given blend shape coefficients.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>coeffs</strong> – Blend shape coefficients, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_shapes)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Vertex positions, <code class="docutils literal notranslate"><span class="pre">base_shape</span></code> plus the weighted shape vectors, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -252,24 +289,35 @@ registered hooks while the latter silently ignores them.</p>
 <dt class="sig sig-object py" id="pymomentum.torch.character.BlendShapeBase">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.torch.character.</span></span><span class="sig-name descname"><span class="pre">BlendShapeBase</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape_vectors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.torch.character.BlendShapeBase" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>A linear blend shape basis, e.g. for facial expressions.</p>
+<p>Calling the module returns the linear combination of the shape vectors; it does not include a
+base shape.  See <a class="reference internal" href="#pymomentum.torch.character.BlendShape" title="pymomentum.torch.character.BlendShape"><code class="xref py py-class docutils literal notranslate"><span class="pre">BlendShape</span></code></a> for a basis with a base shape.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.BlendShapeBase.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">shape_vectors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.character.BlendShapeBase.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the module from a set of shape vectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>shape_vectors</strong> – Shape vectors, shape <code class="docutils literal notranslate"><span class="pre">(n_shapes,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.</p></li>
+<li><p><strong>dtype</strong> – Floating point dtype of the stored buffer.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.BlendShapeBase.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">coeffs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.BlendShapeBase.forward" title="Link to this definition"></a></dt>
-<dd><p>Define the computation performed at every call.</p>
-<p>Should be overridden by all subclasses.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Although the recipe for forward pass needs to be defined within
-this function, one should call the <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code> instance afterwards
-instead of this since the former takes care of running the
-registered hooks while the latter silently ignores them.</p>
-</div>
+<dd><p>Compute the vertex offsets for the given blend shape coefficients.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>coeffs</strong> – Blend shape coefficients, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_shapes)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Vertex offsets, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -278,31 +326,95 @@ registered hooks while the latter silently ignores them.</p>
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.torch.character.</span></span><span class="sig-name descname"><span class="pre">Character</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_parameter_transform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_skeleton</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_rest_mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_skinning</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_limits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.torch.character.Character" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>A differentiable PyTorch version of <a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><code class="xref py py-class docutils literal notranslate"><span class="pre">pymomentum.geometry.Character</span></code></a>.</p>
+<p>Bundles the character’s <a class="reference internal" href="#pymomentum.torch.character.Skeleton" title="pymomentum.torch.character.Skeleton"><code class="xref py py-class docutils literal notranslate"><span class="pre">Skeleton</span></code></a>, <a class="reference internal" href="#pymomentum.torch.character.Mesh" title="pymomentum.torch.character.Mesh"><code class="xref py py-class docutils literal notranslate"><span class="pre">Mesh</span></code></a>, <a class="reference internal" href="#pymomentum.torch.character.ParameterTransform" title="pymomentum.torch.character.ParameterTransform"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParameterTransform</span></code></a>,
+<a class="reference internal" href="#pymomentum.torch.character.LinearBlendSkinning" title="pymomentum.torch.character.LinearBlendSkinning"><code class="xref py py-class docutils literal notranslate"><span class="pre">LinearBlendSkinning</span></code></a>, <a class="reference internal" href="#pymomentum.torch.parameter_limits.ParameterLimits" title="pymomentum.torch.parameter_limits.ParameterLimits"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParameterLimits</span></code></a> and
+blend shapes as submodules, so a full model-parameters-to-mesh pipeline can be run, batched and
+differentiated on any device.  Each component is optional; methods that need a missing
+component raise a <code class="docutils literal notranslate"><span class="pre">RuntimeError</span></code>.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_parameter_transform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_skeleton</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_rest_mesh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_skinning</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">has_limits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the module from a character.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>character</strong> – The character to convert.</p></li>
+<li><p><strong>has_parameter_transform</strong> – Whether to include the parameter transform.</p></li>
+<li><p><strong>has_skeleton</strong> – Whether to include the skeleton.</p></li>
+<li><p><strong>has_rest_mesh</strong> – Whether to include the rest mesh and blend shapes.</p></li>
+<li><p><strong>has_skinning</strong> – Whether to include the skin weights.</p></li>
+<li><p><strong>has_limits</strong> – Whether to include the parameter limits.</p></li>
+<li><p><strong>dtype</strong> – Floating point dtype of the stored buffers.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.bind_pose">
 <span class="sig-name descname"><span class="pre">bind_pose</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.bind_pose" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Compute the global skeleton states of the bind pose (all joint parameters zero).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(1,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.joint_parameters_to_local_skeleton_state">
 <span class="sig-name descname"><span class="pre">joint_parameters_to_local_skeleton_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">joint_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'torch'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.joint_parameters_to_local_skeleton_state" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Convert joint parameters to local skeleton states; see <a class="reference internal" href="#pymomentum.torch.character.Skeleton.joint_parameters_to_local_skeleton_state" title="pymomentum.torch.character.Skeleton.joint_parameters_to_local_skeleton_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Skeleton.joint_parameters_to_local_skeleton_state()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>joint_parameters</strong> – Joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">7)</span></code> or <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p></li>
+<li><p><strong>backend</strong> – Compute backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>
+(Triton for float32 CUDA tensors when available, otherwise torch).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Local skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.joint_parameters_to_skeleton_state">
 <span class="sig-name descname"><span class="pre">joint_parameters_to_skeleton_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">joint_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_double_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'torch'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.joint_parameters_to_skeleton_state" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Run forward kinematics: convert joint parameters to global skeleton states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>joint_parameters</strong> – Joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">7)</span></code> or <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p></li>
+<li><p><strong>use_double_precision</strong> – Whether to accumulate the transforms in float64.</p></li>
+<li><p><strong>backend</strong> – Compute backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>
+(Triton for float32 CUDA tensors when available, otherwise torch).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.local_skeleton_state_to_skeleton_state">
 <span class="sig-name descname"><span class="pre">local_skeleton_state_to_skeleton_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_double_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.local_skeleton_state_to_skeleton_state" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Convert local skeleton states to global skeleton states; see <a class="reference internal" href="#pymomentum.torch.character.Skeleton.local_skeleton_state_to_skeleton_state" title="pymomentum.torch.character.Skeleton.local_skeleton_state_to_skeleton_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Skeleton.local_skeleton_state_to_skeleton_state()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_skel_state</strong> – Local skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p></li>
+<li><p><strong>use_double_precision</strong> – Whether to accumulate the transforms in float64.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.model_parameters_to_blendshape_coefficients">
@@ -312,10 +424,12 @@ registered hooks while the latter silently ignores them.</p>
 <a class="reference internal" href="geometry.html#pymomentum.geometry.model_parameters_to_blend_shape_coefficients" title="pymomentum.geometry.model_parameters_to_blend_shape_coefficients"><code class="xref py py-func docutils literal notranslate"><span class="pre">pymomentum.geometry.model_parameters_to_blend_shape_coefficients()</span></code></a>: the
 coefficients are returned in blend shape order, ready to pass to <code class="xref py py-attr docutils literal notranslate"><span class="pre">blend_shape</span></code>, and
 blend shapes not driven by any model parameter get a coefficient of zero.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>model_parameters: Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_model_params)</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_parameters</strong> – Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_model_params)</span></code>.</p>
 </dd>
-<dt>Returns:</dt><dd><p>Blend shape coefficients, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_blend_shapes)</span></code>.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Blend shape coefficients, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_blend_shapes)</span></code>.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -323,27 +437,91 @@ blend shapes not driven by any model parameter get a coefficient of zero.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.model_parameters_to_joint_parameters">
 <span class="sig-name descname"><span class="pre">model_parameters_to_joint_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.model_parameters_to_joint_parameters" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Map model parameters to joint parameters with the parameter transform.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_parameters</strong> – Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_model_params)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Flattened joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.model_parameters_to_local_skeleton_state">
 <span class="sig-name descname"><span class="pre">model_parameters_to_local_skeleton_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'torch'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.model_parameters_to_local_skeleton_state" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Convert model parameters to local skeleton states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model_parameters</strong> – Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_model_params)</span></code>.</p></li>
+<li><p><strong>backend</strong> – Compute backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>
+(Triton for float32 CUDA tensors when available, otherwise torch).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Local skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.model_parameters_to_skeleton_state">
 <span class="sig-name descname"><span class="pre">model_parameters_to_skeleton_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_double_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'torch'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.model_parameters_to_skeleton_state" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Convert model parameters to global skeleton states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model_parameters</strong> – Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_model_params)</span></code>.</p></li>
+<li><p><strong>use_double_precision</strong> – Whether to accumulate the transforms in float64.</p></li>
+<li><p><strong>backend</strong> – Compute backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>
+(Triton for float32 CUDA tensors when available, otherwise torch).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.skin_points">
 <span class="sig-name descname"><span class="pre">skin_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rest_vertex_positions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'torch'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.skin_points" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Skin vertex positions with global skeleton states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>skel_state</strong> – Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p></li>
+<li><p><strong>rest_vertex_positions</strong> – Rest-pose vertex positions, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.
+Defaults to the character’s rest mesh.</p></li>
+<li><p><strong>backend</strong> – Compute backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>
+(Triton for float32 CUDA tensors when available, otherwise torch).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Skinned vertex positions, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.unpose">
 <span class="sig-name descname"><span class="pre">unpose</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">vertex_positions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.unpose" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Invert skinning: recover rest-pose vertex positions from posed positions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>skel_state</strong> – Global skeleton states that produced the posed vertices, shape
+<code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p></li>
+<li><p><strong>vertex_positions</strong> – Posed vertex positions, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Rest-pose vertex positions, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </dd></dl>
 
@@ -351,16 +529,36 @@ blend shapes not driven by any model parameter get a coefficient of zero.</p>
 <dt class="sig sig-object py" id="pymomentum.torch.character.InverseParameterTransform">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.torch.character.</span></span><span class="sig-name descname"><span class="pre">InverseParameterTransform</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameter_transform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.torch.character.ParameterTransform" title="pymomentum.torch.character.ParameterTransform"><span class="pre">ParameterTransform</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">rcond</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-05</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.torch.character.InverseParameterTransform" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>The least-squares inverse of a <a class="reference internal" href="#pymomentum.torch.character.ParameterTransform" title="pymomentum.torch.character.ParameterTransform"><code class="xref py py-class docutils literal notranslate"><span class="pre">ParameterTransform</span></code></a>.</p>
+<p>Uses a precomputed truncated SVD (pseudoinverse) of the transform matrix, so it works on the
+GPU and for parameter transforms that are not injective.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.InverseParameterTransform.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameter_transform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#pymomentum.torch.character.ParameterTransform" title="pymomentum.torch.character.ParameterTransform"><span class="pre">ParameterTransform</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">rcond</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">1e-05</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.character.InverseParameterTransform.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the inverse of a parameter transform.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>parameter_transform</strong> – The parameter transform to invert.</p></li>
+<li><p><strong>rcond</strong> – Singular values below this threshold are treated as zero.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.InverseParameterTransform.joint_parameters_to_model_parameters">
 <span class="sig-name descname"><span class="pre">joint_parameters_to_model_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">joint_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.InverseParameterTransform.joint_parameters_to_model_parameters" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Compute the model parameters that best reproduce the given joint parameters, in a least-squares sense.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>joint_parameters</strong> – Flattened joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_model_params)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </dd></dl>
 
@@ -368,24 +566,42 @@ blend shapes not driven by any model parameter get a coefficient of zero.</p>
 <dt class="sig sig-object py" id="pymomentum.torch.character.LinearBlendSkinning">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.torch.character.</span></span><span class="sig-name descname"><span class="pre">LinearBlendSkinning</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.torch.character.LinearBlendSkinning" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>Differentiable linear blend skinning for a character’s mesh.</p>
+<p>Stores the character’s skin weights and inverse bind pose as buffers.  Calling the module
+skins rest-pose vertex positions with a set of global skeleton states.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.LinearBlendSkinning.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.character.LinearBlendSkinning.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the module from a character.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>character</strong> – The character whose skin weights and inverse bind pose to use.  Must have
+skin weights.</p></li>
+<li><p><strong>dtype</strong> – Floating point dtype of the stored buffers.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.LinearBlendSkinning.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rest_vertex_positions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'torch'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.LinearBlendSkinning.forward" title="Link to this definition"></a></dt>
-<dd><p>Define the computation performed at every call.</p>
-<p>Should be overridden by all subclasses.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Although the recipe for forward pass needs to be defined within
-this function, one should call the <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code> instance afterwards
-instead of this since the former takes care of running the
-registered hooks while the latter silently ignores them.</p>
-</div>
+<dd><p>Skin rest-pose vertex positions with global skeleton states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>skel_state</strong> – Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p></li>
+<li><p><strong>rest_vertex_positions</strong> – Rest-pose vertex positions, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.
+Broadcast against the batch dimensions of <code class="docutils literal notranslate"><span class="pre">skel_state</span></code>.</p></li>
+<li><p><strong>backend</strong> – Compute backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>
+(Triton for float32 CUDA tensors when available, otherwise torch).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Skinned vertex positions, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -395,18 +611,24 @@ registered hooks while the latter silently ignores them.</p>
 <p>This method provides backward compatibility for code that passes individual
 tensors instead of the TRS tuple format. Internally, it creates a tuple
 and delegates to skin_with_trs().</p>
-<dl class="simple">
-<dt>Args:</dt><dd><p>global_state_t: Global joint translations, shape (batch_size, num_joints, 3)
-global_state_r: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
-global_state_s: Global joint scales, shape (batch_size, num_joints, 1)
-rest_vertex_positions: Rest vertex positions, shape (batch_size, num_vertices, 3) or (num_vertices, 3) which will be expanded to batch size</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>global_state_t</strong> – Global joint translations, shape (batch_size, num_joints, 3)</p></li>
+<li><p><strong>global_state_r</strong> – Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)</p></li>
+<li><p><strong>global_state_s</strong> – Global joint scales, shape (batch_size, num_joints, 1)</p></li>
+<li><p><strong>rest_vertex_positions</strong> – Rest vertex positions, shape (batch_size, num_vertices, 3) or (num_vertices, 3) which will be expanded to batch size</p></li>
+</ul>
 </dd>
-<dt>Returns:</dt><dd><p>skinned_vertices: Skinned vertex positions, shape (batch_size, num_vertices, 3)</p>
-</dd>
-<dt>Note:</dt><dd><p>This method is provided for backward compatibility. New code should use
-skin_with_trs() with the TRS tuple interface.</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Skinned vertex positions, shape (batch_size, num_vertices, 3)</p>
 </dd>
 </dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This method is provided for backward compatibility. New code should use
+skin_with_trs() with the TRS tuple interface.</p>
+</div>
 </dd></dl>
 
 <dl class="py method">
@@ -416,29 +638,47 @@ skin_with_trs() with the TRS tuple interface.</p>
 <p>This method takes global TRS state as a tuple and applies linear blend skinning
 using the TRS backend. This is useful when working directly with TRS representations
 or when you want to avoid conversions to skeleton state format.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>global_trs: Global TRS transform tuple (translation, rotation_matrix, scale) where:</dt><dd><ul class="simple">
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>global_trs</strong> – <p>Global TRS transform tuple (translation, rotation_matrix, scale) where:</p>
+<ul>
 <li><p>translation: Global joint translations, shape (batch_size, num_joints, 3)</p></li>
 <li><p>rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)</p></li>
 <li><p>scale: Global joint scales, shape (batch_size, num_joints, 1)</p></li>
 </ul>
+</p></li>
+<li><p><strong>rest_vertex_positions</strong> – Rest vertex positions, shape (batch_size, num_vertices, 3)
+or (num_vertices, 3) which will be expanded to batch size</p></li>
+</ul>
 </dd>
-<dt>rest_vertex_positions: Rest vertex positions, shape (batch_size, num_vertices, 3)</dt><dd><p>or (num_vertices, 3) which will be expanded to batch size</p>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Skinned vertex positions, shape (batch_size, num_vertices, 3)</p>
 </dd>
 </dl>
-</dd>
-<dt>Returns:</dt><dd><p>skinned_vertices: Skinned vertex positions, shape (batch_size, num_vertices, 3)</p>
-</dd>
-<dt>Note:</dt><dd><p>This method uses the TRS backend skinning function for efficient computation.</p>
-</dd>
-</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This method uses the TRS backend skinning function for efficient computation.</p>
+</div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.LinearBlendSkinning.unpose">
 <span class="sig-name descname"><span class="pre">unpose</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">global_joint_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">verts</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.LinearBlendSkinning.unpose" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Invert linear blend skinning: recover rest-pose vertex positions from posed positions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>global_joint_state</strong> – Global skeleton states that produced the posed vertices, shape
+<code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p></li>
+<li><p><strong>verts</strong> – Posed vertex positions, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Rest-pose vertex positions, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_vertices,</span> <span class="pre">3)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </dd></dl>
 
@@ -446,10 +686,29 @@ or when you want to avoid conversions to skeleton state format.</p>
 <dt class="sig sig-object py" id="pymomentum.torch.character.Mesh">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.torch.character.</span></span><span class="sig-name descname"><span class="pre">Mesh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.torch.character.Mesh" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>The character’s rest mesh, stored as buffers.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rest_vertices</strong> – Rest-pose vertex positions, shape <code class="docutils literal notranslate"><span class="pre">(n_vertices,</span> <span class="pre">3)</span></code>.</p></li>
+<li><p><strong>faces</strong> – Triangle vertex indices, shape <code class="docutils literal notranslate"><span class="pre">(n_faces,</span> <span class="pre">3)</span></code>.</p></li>
+<li><p><strong>texcoords</strong> – Texture coordinates, shape <code class="docutils literal notranslate"><span class="pre">(n_texcoords,</span> <span class="pre">2)</span></code>.</p></li>
+<li><p><strong>texcoord_faces</strong> – Texture coordinate indices for each triangle, shape <code class="docutils literal notranslate"><span class="pre">(n_faces,</span> <span class="pre">3)</span></code>.</p></li>
+</ul>
+</dd>
+</dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Mesh.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Mesh.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the module from a character.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>character</strong> – The character whose mesh to use.  Must have a mesh.</p></li>
+<li><p><strong>dtype</strong> – Floating point dtype of the vertex and texture coordinate buffers.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -458,24 +717,48 @@ or when you want to avoid conversions to skeleton state format.</p>
 <dt class="sig sig-object py" id="pymomentum.torch.character.ParameterTransform">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.torch.character.</span></span><span class="sig-name descname"><span class="pre">ParameterTransform</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.torch.character.ParameterTransform" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>The character’s parameter transform: a linear map from model parameters to joint parameters.</p>
+<p>Calling the module maps model parameters to joint parameters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Variables<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>parameter_transform</strong> – The <code class="docutils literal notranslate"><span class="pre">(n_joints</span> <span class="pre">*</span> <span class="pre">7,</span> <span class="pre">n_model_params)</span></code> transform matrix.</p></li>
+<li><p><strong>pose_parameters</strong> – Boolean mask of the pose parameters.</p></li>
+<li><p><strong>rigid_parameters</strong> – Boolean mask of the rigid (root) parameters.</p></li>
+<li><p><strong>scaling_parameters</strong> – Boolean mask of the scaling parameters.</p></li>
+<li><p><strong>active_joints</strong> – Boolean mask of the joints affected by any model parameter.</p></li>
+<li><p><strong>blend_shape_parameter_indices</strong> – Index of the model parameter that drives each blend
+shape, or -1 if a blend shape is not driven by any parameter.</p></li>
+<li><p><strong>parameter_names</strong> – Names of the model parameters.</p></li>
+</ul>
+</dd>
+</dl>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.ParameterTransform.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.character.ParameterTransform.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the module from a character.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>character</strong> – The character whose parameter transform to use.</p></li>
+<li><p><strong>dtype</strong> – Floating point dtype of the transform matrix.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.ParameterTransform.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.ParameterTransform.forward" title="Link to this definition"></a></dt>
-<dd><p>Define the computation performed at every call.</p>
-<p>Should be overridden by all subclasses.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Although the recipe for forward pass needs to be defined within
-this function, one should call the <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code> instance afterwards
-instead of this since the former takes care of running the
-registered hooks while the latter silently ignores them.</p>
-</div>
+<dd><p>Map model parameters to joint parameters.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_parameters</strong> – Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_model_params)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Flattened joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -484,24 +767,44 @@ registered hooks while the latter silently ignores them.</p>
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton">
 <em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">pymomentum.torch.character.</span></span><span class="sig-name descname"><span class="pre">Skeleton</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pymomentum.torch.character.Skeleton" title="Link to this definition"></a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code></p>
+<p>Differentiable forward kinematics for a character’s skeleton.</p>
+<p>Stores the skeleton’s joint offsets, pre-rotations and hierarchy as buffers and converts
+between joint parameters, local skeleton states and global skeleton states.  Joint parameters
+have 7 values per joint (tx, ty, tz, rx, ry, rz, log2 scale) and can be passed either as
+<code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">7)</span></code> or flattened as <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.  Skeleton states have 8 values
+per joint (tx, ty, tz, qx, qy, qz, qw, s); see <a class="reference internal" href="skel_state.html#module-pymomentum.skel_state" title="pymomentum.skel_state"><code class="xref py py-mod docutils literal notranslate"><span class="pre">pymomentum.skel_state</span></code></a>.</p>
+<p>Calling the module is equivalent to <a class="reference internal" href="#pymomentum.torch.character.Skeleton.joint_parameters_to_skeleton_state" title="pymomentum.torch.character.Skeleton.joint_parameters_to_skeleton_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">joint_parameters_to_skeleton_state()</span></code></a> with the torch
+backend.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">character</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="geometry.html#pymomentum.geometry.Character" title="pymomentum.geometry.Character"><span class="pre">Character</span></a></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Skeleton.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the module from a character.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>character</strong> – The character whose skeleton to use.</p></li>
+<li><p><strong>dtype</strong> – Floating point dtype of the stored buffers.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">joint_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_double_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Skeleton.forward" title="Link to this definition"></a></dt>
-<dd><p>Define the computation performed at every call.</p>
-<p>Should be overridden by all subclasses.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Although the recipe for forward pass needs to be defined within
-this function, one should call the <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code> instance afterwards
-instead of this since the former takes care of running the
-registered hooks while the latter silently ignores them.</p>
-</div>
+<dd><p>Run forward kinematics with the torch backend.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>joint_parameters</strong> – Joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>,
+<code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">7)</span></code>, or unbatched <code class="docutils literal notranslate"><span class="pre">(n_joints</span> <span class="pre">*</span> <span class="pre">7,)</span></code>.</p></li>
+<li><p><strong>use_double_precision</strong> – Whether to accumulate the transforms in float64.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
@@ -513,35 +816,50 @@ by multiplying each joint’s global transform by the inverse of its parent’s 
 transform. This is the TRS equivalent of skeleton_state_to_local_skeleton_state().</p>
 <p>The computation is fully vectorized and parallel across all joints, making it
 efficient for GPU execution.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>global_trs: Global TRS transform tuple (translation, rotation_matrix, scale) where:</dt><dd><ul class="simple">
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>global_trs</strong> – <p>Global TRS transform tuple (translation, rotation_matrix, scale) where:</p>
+<ul class="simple">
 <li><p>translation: Global joint translations, shape (batch_size, num_joints, 3)</p></li>
 <li><p>rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)</p></li>
 <li><p>scale: Global joint scales, shape (batch_size, num_joints, 1)</p></li>
 </ul>
+</p>
 </dd>
-</dl>
-</dd>
-<dt>Returns:</dt><dd><dl class="simple">
-<dt>TRS transform tuple (translation, rotation_matrix, scale) where:</dt><dd><ul class="simple">
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>TRS transform tuple (translation, rotation_matrix, scale) where:</p>
+<ul class="simple">
 <li><p>translation: Local joint translations, shape (batch_size, num_joints, 3)</p></li>
 <li><p>rotation_matrix: Local joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)</p></li>
 <li><p>scale: Local joint scales, shape (batch_size, num_joints, 1)</p></li>
 </ul>
+</p>
 </dd>
 </dl>
-</dd>
-<dt>Note:</dt><dd><p>For root joints (parent index == -1), the global transform is returned as-is
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>For root joints (parent index == -1), the global transform is returned as-is
 since they have no parent. This is the inverse operation of local_trs_to_global_trs().</p>
-</dd>
-</dl>
+</div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.joint_parameters_to_local_skeleton_state">
 <span class="sig-name descname"><span class="pre">joint_parameters_to_local_skeleton_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">joint_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'torch'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Skeleton.joint_parameters_to_local_skeleton_state" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Convert joint parameters to local skeleton states, each relative to its parent joint.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>joint_parameters</strong> – Joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">7)</span></code> or <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p></li>
+<li><p><strong>backend</strong> – Compute backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>
+(Triton for float32 CUDA tensors when available, otherwise torch).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Local skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.joint_parameters_to_local_trs">
@@ -551,37 +869,57 @@ since they have no parent. This is the inverse operation of local_trs_to_global_
 as a tuple, consistent with the pymomentum.trs module interface.
 The TRS format is useful for applications that need explicit access to individual
 transformation components and can be more efficient than the skeleton state format.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>joint_parameters: Joint parameters tensor of shape (batch_size, num_joints * 7)</dt><dd><p>or (batch_size, num_joints, 7). Each joint has 7 parameters:
-- [0:3] translation offset
-- [3:6] euler xyz rotation angles
-- [6] log2 scale factor</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>joint_parameters</strong> – <p>Joint parameters tensor of shape (batch_size, num_joints * 7)
+or (batch_size, num_joints, 7). Each joint has 7 parameters:</p>
+<ul class="simple">
+<li><p>[0:3] translation offset</p></li>
+<li><p>[3:6] euler xyz rotation angles</p></li>
+<li><p>[6] log2 scale factor</p></li>
+</ul>
+</p>
 </dd>
-</dl>
-</dd>
-<dt>Returns:</dt><dd><dl class="simple">
-<dt>TRS transform tuple (translation, rotation_matrix, scale) where:</dt><dd><ul class="simple">
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>TRS transform tuple (translation, rotation_matrix, scale) where:</p>
+<ul class="simple">
 <li><p>translation: Local joint translations, shape (batch_size, num_joints, 3)</p></li>
 <li><p>rotation_matrix: Local joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)</p></li>
 <li><p>scale: Local joint scales, shape (batch_size, num_joints, 1)</p></li>
 </ul>
+</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – If the character has no skeleton</p>
 </dd>
 </dl>
-</dd>
-<dt>Raises:</dt><dd><p>RuntimeError: If the character has no skeleton</p>
-</dd>
-<dt>Note:</dt><dd><p>This function is equivalent to joint_parameters_to_local_skeleton_state() but
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This function is equivalent to joint_parameters_to_local_skeleton_state() but
 returns the TRS format instead of the 8-parameter skeleton state format.
 It uses the TRS backend for efficient computation.</p>
-</dd>
-</dl>
+</div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.joint_parameters_to_skeleton_state">
 <span class="sig-name descname"><span class="pre">joint_parameters_to_skeleton_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">joint_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_double_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'torch'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Skeleton.joint_parameters_to_skeleton_state" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Run forward kinematics: convert joint parameters to global skeleton states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>joint_parameters</strong> – Joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">7)</span></code> or <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p></li>
+<li><p><strong>use_double_precision</strong> – Whether to accumulate the transforms in float64.  Not supported by
+the Triton backend.</p></li>
+<li><p><strong>backend</strong> – Compute backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>
+(Triton for float32 CUDA tensors when available, otherwise torch).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.joint_parameters_to_trs">
@@ -590,41 +928,70 @@ It uses the TRS backend for efficient computation.</p>
 <p>This function performs the full forward kinematics pipeline using the TRS backend,
 converting joint parameters to local TRS state and then to global TRS state in
 a single call. This is more efficient than calling the two-step process separately.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>joint_parameters: Joint parameters tensor of shape (batch_size, num_joints * 7)</dt><dd><p>or (batch_size, num_joints, 7). Each joint has 7 parameters:
-- [0:3] translation offset
-- [3:6] euler xyz rotation angles
-- [6] log2 scale factor</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>joint_parameters</strong> – <p>Joint parameters tensor of shape (batch_size, num_joints * 7)
+or (batch_size, num_joints, 7). Each joint has 7 parameters:</p>
+<ul class="simple">
+<li><p>[0:3] translation offset</p></li>
+<li><p>[3:6] euler xyz rotation angles</p></li>
+<li><p>[6] log2 scale factor</p></li>
+</ul>
+</p>
 </dd>
-</dl>
-</dd>
-<dt>Returns:</dt><dd><dl class="simple">
-<dt>TRS transform tuple (translation, rotation_matrix, scale) where:</dt><dd><ul class="simple">
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>TRS transform tuple (translation, rotation_matrix, scale) where:</p>
+<ul class="simple">
 <li><p>translation: Global joint translations, shape (batch_size, num_joints, 3)</p></li>
 <li><p>rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)</p></li>
 <li><p>scale: Global joint scales, shape (batch_size, num_joints, 1)</p></li>
 </ul>
+</p>
+</dd>
+<dt class="field-odd">Raises<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>RuntimeError</strong> – If the character has no skeleton</p>
 </dd>
 </dl>
-</dd>
-<dt>Raises:</dt><dd><p>RuntimeError: If the character has no skeleton</p>
-</dd>
-<dt>Note:</dt><dd><p>This is equivalent to calling joint_parameters_to_local_trs() followed by
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This is equivalent to calling joint_parameters_to_local_trs() followed by
 local_trs_to_global_trs(), but more efficient as it avoids intermediate steps.</p>
-</dd>
-</dl>
+</div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.local_skeleton_state_to_joint_parameters">
 <span class="sig-name descname"><span class="pre">local_skeleton_state_to_joint_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Skeleton.local_skeleton_state_to_joint_parameters" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Convert local skeleton states to joint parameters.</p>
+<p>This is the inverse of <a class="reference internal" href="#pymomentum.torch.character.Skeleton.joint_parameters_to_local_skeleton_state" title="pymomentum.torch.character.Skeleton.joint_parameters_to_local_skeleton_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">joint_parameters_to_local_skeleton_state()</span></code></a>.  Rotations are
+converted to XYZ Euler angles, so the result is only unique up to the usual Euler angle
+ambiguities.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>local_skel_state</strong> – Local skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Flattened joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.local_skeleton_state_to_skeleton_state">
 <span class="sig-name descname"><span class="pre">local_skeleton_state_to_skeleton_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">local_skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_double_precision</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Skeleton.local_skeleton_state_to_skeleton_state" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Compose local skeleton states down the hierarchy to get global skeleton states.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>local_skel_state</strong> – Local skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p></li>
+<li><p><strong>use_double_precision</strong> – Whether to accumulate the transforms in float64.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.local_trs_to_global_trs">
@@ -633,39 +1000,66 @@ local_trs_to_global_trs(), but more efficient as it avoids intermediate steps.</
 <p>This function performs forward kinematics on the local TRS transformations
 to compute the global joint transformations. This is useful when you have
 local TRS states from other sources and need to convert them to global states.</p>
-<dl class="simple">
-<dt>Args:</dt><dd><dl class="simple">
-<dt>local_trs: Local TRS transform tuple (translation, rotation_matrix, scale) where:</dt><dd><ul class="simple">
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>local_trs</strong> – <p>Local TRS transform tuple (translation, rotation_matrix, scale) where:</p>
+<ul class="simple">
 <li><p>translation: Local joint translations, shape (batch_size, num_joints, 3)</p></li>
 <li><p>rotation_matrix: Local joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)</p></li>
 <li><p>scale: Local joint scales, shape (batch_size, num_joints, 1)</p></li>
 </ul>
+</p>
 </dd>
-</dl>
-</dd>
-<dt>Returns:</dt><dd><dl class="simple">
-<dt>TRS transform tuple (translation, rotation_matrix, scale) where:</dt><dd><ul class="simple">
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><p>TRS transform tuple (translation, rotation_matrix, scale) where:</p>
+<ul class="simple">
 <li><p>translation: Global joint translations, shape (batch_size, num_joints, 3)</p></li>
 <li><p>rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)</p></li>
 <li><p>scale: Global joint scales, shape (batch_size, num_joints, 1)</p></li>
 </ul>
+</p>
 </dd>
 </dl>
-</dd>
-<dt>Note:</dt><dd><p>This function uses the TRS backend for efficient forward kinematics computation.</p>
-</dd>
-</dl>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This function uses the TRS backend for efficient forward kinematics computation.</p>
+</div>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.skeleton_state_to_joint_parameters">
 <span class="sig-name descname"><span class="pre">skeleton_state_to_joint_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backend</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'torch'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Skeleton.skeleton_state_to_joint_parameters" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Convert global skeleton states to joint parameters.</p>
+<p>This is the inverse of <a class="reference internal" href="#pymomentum.torch.character.Skeleton.joint_parameters_to_skeleton_state" title="pymomentum.torch.character.Skeleton.joint_parameters_to_skeleton_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">joint_parameters_to_skeleton_state()</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>skel_state</strong> – Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p></li>
+<li><p><strong>backend</strong> – Compute backend: <code class="docutils literal notranslate"><span class="pre">&quot;torch&quot;</span></code> (default), <code class="docutils literal notranslate"><span class="pre">&quot;triton&quot;</span></code>, or <code class="docutils literal notranslate"><span class="pre">&quot;auto&quot;</span></code>
+(Triton for float32 CUDA tensors when available, otherwise torch).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Flattened joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Skeleton.skeleton_state_to_local_skeleton_state">
 <span class="sig-name descname"><span class="pre">skeleton_state_to_local_skeleton_state</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Skeleton.skeleton_state_to_local_skeleton_state" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Convert global skeleton states to local skeleton states, each relative to its parent joint.</p>
+<p>This is the inverse of <a class="reference internal" href="#pymomentum.torch.character.Skeleton.local_skeleton_state_to_skeleton_state" title="pymomentum.torch.character.Skeleton.local_skeleton_state_to_skeleton_state"><code class="xref py py-meth docutils literal notranslate"><span class="pre">local_skeleton_state_to_skeleton_state()</span></code></a>.  Root joints keep
+their global state.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>skel_state</strong> – Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Local skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 </dd></dl>
 
@@ -681,51 +1075,126 @@ enforce parameter limits using a soft constraint.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.parameter_limits.ParameterLimits.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameter_limits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="geometry.html#pymomentum.geometry.ParameterLimit" title="pymomentum.geometry.ParameterLimit"><span class="pre">ParameterLimit</span></a><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dtype</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">torch.float32</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.parameter_limits.ParameterLimits.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the module from a list of parameter limits.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>parameter_limits</strong> – The limits, e.g. <code class="docutils literal notranslate"><span class="pre">character.parameter_limits</span></code>.</p></li>
+<li><p><strong>dtype</strong> – Floating point dtype of the stored buffers.</p></li>
+</ul>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.parameter_limits.ParameterLimits.evaluate_ellipsoid_error">
 <span class="sig-name descname"><span class="pre">evaluate_ellipsoid_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.parameter_limits.ParameterLimits.evaluate_ellipsoid_error" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Evaluate the residuals of the ellipsoid limits.</p>
+<p>Each limit projects a point attached to one joint onto the surface of an ellipsoid attached to
+another joint and penalizes the offset between the point and its projection.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>skel_state</strong> – Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Weighted 3D residuals, flattened to shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">3</span> <span class="pre">*</span> <span class="pre">n_limits)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.parameter_limits.ParameterLimits.evaluate_halfplane_error">
 <span class="sig-name descname"><span class="pre">evaluate_halfplane_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.parameter_limits.ParameterLimits.evaluate_halfplane_error" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Evaluate the residuals of the half-plane limits <code class="docutils literal notranslate"><span class="pre">(p1,</span> <span class="pre">p2)</span> <span class="pre">.</span> <span class="pre">normal</span> <span class="pre">-</span> <span class="pre">offset</span> <span class="pre">&gt;=</span> <span class="pre">0</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_params</strong> – Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_model_params)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Weighted residuals, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_limits)</span></code>: the (negative) constraint value where
+it is violated, or zero where it is satisfied.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.parameter_limits.ParameterLimits.evaluate_linear_error">
 <span class="sig-name descname"><span class="pre">evaluate_linear_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.parameter_limits.ParameterLimits.evaluate_linear_error" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Evaluate the residuals of the linear model parameter limits <code class="docutils literal notranslate"><span class="pre">p_0</span> <span class="pre">=</span> <span class="pre">scale</span> <span class="pre">*</span> <span class="pre">p_1</span> <span class="pre">-</span> <span class="pre">offset</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_params</strong> – Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_model_params)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Weighted residuals <code class="docutils literal notranslate"><span class="pre">scale</span> <span class="pre">*</span> <span class="pre">p_1</span> <span class="pre">-</span> <span class="pre">offset</span> <span class="pre">-</span> <span class="pre">p_0</span></code>, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_limits)</span></code>; zero
+where <code class="docutils literal notranslate"><span class="pre">p_1</span></code> is outside the limit’s <code class="docutils literal notranslate"><span class="pre">[range_min,</span> <span class="pre">range_max)</span></code> range.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.parameter_limits.ParameterLimits.evaluate_linear_joint_error">
 <span class="sig-name descname"><span class="pre">evaluate_linear_joint_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">joint_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.parameter_limits.ParameterLimits.evaluate_linear_joint_error" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Evaluate the residuals of the linear joint parameter limits <code class="docutils literal notranslate"><span class="pre">p_0</span> <span class="pre">=</span> <span class="pre">scale</span> <span class="pre">*</span> <span class="pre">p_1</span> <span class="pre">-</span> <span class="pre">offset</span></code>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>joint_params</strong> – Flattened joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Weighted residuals <code class="docutils literal notranslate"><span class="pre">scale</span> <span class="pre">*</span> <span class="pre">p_1</span> <span class="pre">-</span> <span class="pre">offset</span> <span class="pre">-</span> <span class="pre">p_0</span></code>, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_limits)</span></code>; zero
+where <code class="docutils literal notranslate"><span class="pre">p_1</span></code> is outside the limit’s <code class="docutils literal notranslate"><span class="pre">[range_min,</span> <span class="pre">range_max)</span></code> range.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.parameter_limits.ParameterLimits.evaluate_minmax_error">
 <span class="sig-name descname"><span class="pre">evaluate_minmax_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.parameter_limits.ParameterLimits.evaluate_minmax_error" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Evaluate the residuals of the min/max model parameter limits.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>model_params</strong> – Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_model_params)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Weighted residuals, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_limits)</span></code>: the distance by which each
+parameter lies outside its <code class="docutils literal notranslate"><span class="pre">[min,</span> <span class="pre">max]</span></code> range, or zero inside it.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.parameter_limits.ParameterLimits.evaluate_minmaxjoint_error">
 <span class="sig-name descname"><span class="pre">evaluate_minmaxjoint_error</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">joint_params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.parameter_limits.ParameterLimits.evaluate_minmaxjoint_error" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Evaluate the residuals of the min/max joint parameter limits.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>joint_params</strong> – Joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">7)</span></code> or <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Weighted residuals, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_limits)</span></code>: the distance by which each joint
+parameter lies outside its <code class="docutils literal notranslate"><span class="pre">[min,</span> <span class="pre">max]</span></code> range, or zero inside it.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.parameter_limits.ParameterLimits.forward">
 <span class="sig-name descname"><span class="pre">forward</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">joint_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">skel_state</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.parameter_limits.ParameterLimits.forward" title="Link to this definition"></a></dt>
-<dd><p>Define the computation performed at every call.</p>
-<p>Should be overridden by all subclasses.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Although the recipe for forward pass needs to be defined within
-this function, one should call the <code class="xref py py-class docutils literal notranslate"><span class="pre">Module</span></code> instance afterwards
-instead of this since the former takes care of running the
-registered hooks while the latter silently ignores them.</p>
-</div>
+<dd><p>Evaluate the residuals of all parameter limits.</p>
+<p>The squared norm of the result equals the error of momentum’s <code class="docutils literal notranslate"><span class="pre">LimitErrorFunction</span></code> with unit
+weight and the default L2 loss.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>model_parameters</strong> – Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_model_params)</span></code>.</p></li>
+<li><p><strong>joint_parameters</strong> – Flattened joint parameters, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints</span> <span class="pre">*</span> <span class="pre">7)</span></code>.</p></li>
+<li><p><strong>skel_state</strong> – Global skeleton states, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_joints,</span> <span class="pre">8)</span></code>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The concatenated weighted residuals of all limit types, shape <code class="docutils literal notranslate"><span class="pre">(batch_size,</span> <span class="pre">n_residuals)</span></code>.</p>
+</dd>
+</dl>
 </dd></dl>
 
 </dd></dl>
@@ -775,7 +1244,7 @@ in pure PyTorch for full autograd differentiability.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.sdf_collision.SDFCollider.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sdf_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds_min</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">voxel_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_translation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_rotation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent_joint</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">-1</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.sdf_collision.SDFCollider.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the collider; see the class documentation for the parameters.</p>
 </dd></dl>
 
 <dl class="py method">
@@ -843,7 +1312,12 @@ transform to a rotation matrix.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.sdf_collision.SDFCollisionGeometry.__init__">
 <span class="sig-name descname"><span class="pre">__init__</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">colliders</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="#pymomentum.torch.sdf_collision.SDFCollider" title="pymomentum.torch.sdf_collision.SDFCollider"><span class="pre">SDFCollider</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pymomentum.torch.sdf_collision.SDFCollisionGeometry.__init__" title="Link to this definition"></a></dt>
-<dd><p>Initialize internal Module state, shared by both nn.Module and ScriptModule.</p>
+<dd><p>Create the collision geometry from a list of colliders.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>colliders</strong> – The <a class="reference internal" href="#pymomentum.torch.sdf_collision.SDFCollider" title="pymomentum.torch.sdf_collision.SDFCollider"><code class="xref py py-class docutils literal notranslate"><span class="pre">SDFCollider</span></code></a> modules.</p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
