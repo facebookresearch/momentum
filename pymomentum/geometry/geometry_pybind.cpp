@@ -217,7 +217,13 @@ PYBIND11_MODULE(geometry, m) {
       "A 3D point attached to a skeleton joint used for inverse kinematics constraints. "
       "Locators define target positions that the character should reach during pose optimization, "
       "with configurable weights and axis locks for fine-grained control.");
-  auto skinnedLocatorClass = py::class_<mm::SkinnedLocator>(m, "SkinnedLocator");
+  auto skinnedLocatorClass = py::class_<mm::SkinnedLocator>(
+      m,
+      "SkinnedLocator",
+      "A locator whose position is skinned by a blend of several joints, like a mesh vertex. "
+      "Unlike a :class:`Locator`, which is rigidly attached to a single joint, a skinned locator "
+      "is defined in the character's rest pose and models e.g. a motion capture marker attached "
+      "to the skin, where blending several joint transforms is more accurate.");
   auto blendShapeBaseClass = py::class_<mm::BlendShapeBase, std::shared_ptr<mm::BlendShapeBase>>(
       m,
       "BlendShapeBase",
@@ -467,7 +473,16 @@ The resulting arrays are as follows:
 :param parameter_transform: An optional parameter transform used to map the parameters; if not present, then the param_idx array will be empty.
 :return: a tuple (pi, mean, weights, sigma, param_idx) for the Probabilistic PCA model.)",
           py::arg("parameter_transform") = std::optional<const mm::ParameterTransform*>())
-      .def("get_mixture", &getMppcaModel, py::arg("i_model"))
+      .def(
+          "get_mixture",
+          &getMppcaModel,
+          R"(Return the parameters of a single PPCA model in the mixture.
+
+The covariance of the returned Gaussian is ``sigma2 * I + W @ W.T``.
+
+:param i_model: Index of the mixture component, in ``[0, n_mixtures)``.
+:return: A tuple ``(pi, mu, W, sigma2)``: the mixture weight, the (dimension) mean, the (dimension x q) PCA basis and the *squared* uniform variance.)",
+          py::arg("i_model"))
       .def_static(
           "load",
           &loadPosePriorFromFile,
@@ -533,7 +548,9 @@ The resulting arrays are as follows:
           },
           "Parent joint to which the capsule is attached.")
       .def_property_readonly(
-          "length", [](const mm::TaperedCapsule& capsule) -> float { return capsule.length; })
+          "length",
+          [](const mm::TaperedCapsule& capsule) -> float { return capsule.length; },
+          "Length of the capsule along the x-axis of its local transformation.")
       .def("__repr__", [](const mm::TaperedCapsule& tc) {
         return fmt::format(
             "TaperedCapsule(parent={}, length={}, radius=[{}, {}])",
@@ -546,7 +563,10 @@ The resulting arrays are as follows:
   characterMassScaleClass.value("PreserveMass", mm::CharacterMassScale::PreserveMass)
       .value("PreserveDensity", mm::CharacterMassScale::PreserveDensity);
 
-  jointPhysicalPropertiesClass.def(py::init<>())
+  jointPhysicalPropertiesClass
+      .def(
+          py::init<>(),
+          "Creates physical properties with zero mass and inertia, not yet assigned to a joint.")
       .def_readwrite(
           "joint_name",
           &mm::JointPhysicalProperties::jointName,
@@ -705,7 +725,7 @@ The resulting arrays are as follows:
   //    name
   //    frames
   //    fps
-  markerSequenceClass.def(py::init())
+  markerSequenceClass.def(py::init(), "Creates an empty marker sequence.")
       .def_readwrite("name", &mm::MarkerSequence::name, "Name of the subject")
       .def_readwrite("frames", &mm::MarkerSequence::frames, "Marker data in [nframes][nMarkers]")
       .def_readwrite("fps", &mm::MarkerSequence::fps, "Frame rate")
@@ -729,6 +749,11 @@ The resulting arrays are as follows:
                       const momentum::FbxCoordSystem coordSystem) {
             return momentum::FbxCoordSystemInfo{upVector, frontVector, coordSystem};
           }),
+          R"(Creates FBX coordinate system information.
+
+:param up_vector: The axis that points up.
+:param front_vector: The axis that points to the front, relative to the up vector.
+:param coord_system: The handedness of the coordinate system.)",
           py::arg("up_vector"),
           py::arg("front_vector"),
           py::arg("coord_system"))

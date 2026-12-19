@@ -290,7 +290,12 @@ void defFixedAxisError(py::module_& m, const char* name, const char* description
 
 void addAimAxisErrorFunctions(py::module_& m) {
   // Aim error functions
-  py::class_<mm::AimDataT<float>>(m, "AimData")
+  py::class_<mm::AimDataT<float>>(
+      m,
+      "AimData",
+      R"(A single aim constraint: a ray, defined in the parent joint's frame, that should point at a world-space target.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`AimDistErrorFunction` and :class:`AimDirErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::AimDataT<float>& self) {
@@ -330,7 +335,12 @@ world-space target point.  If the vector has near-zero length, the residual is s
 avoid divide-by-zero. )");
 
   // Fixed axis error functions
-  py::class_<mm::FixedAxisDataT<float>>(m, "FixedAxisData")
+  py::class_<mm::FixedAxisDataT<float>>(
+      m,
+      "FixedAxisData",
+      R"(A single fixed-axis constraint: an axis in the parent joint's frame that should align with a world-space axis.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`FixedAxisDiffErrorFunction`, :class:`FixedAxisCosErrorFunction` and :class:`FixedAxisAngleErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::FixedAxisDataT<float>& self) {

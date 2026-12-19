@@ -48,6 +48,17 @@ void registerLocatorBindings(
               const Eigen::Vector3f&,
               bool,
               float>(),
+          R"(Creates a locator attached to a single joint.
+
+:param name: Name of the locator.
+:param parent: Index of the parent joint.
+:param offset: Offset of the locator from the parent joint, in the parent's frame.
+:param locked: Per-axis flags; a nonzero entry prevents that axis of the offset from being optimized.
+:param weight: Weight of the locator when used as an IK constraint.
+:param limit_origin: Reference position for the limit term; see :attr:`limit_origin`.
+:param limit_weight: Per-axis weight for keeping the locator near :attr:`limit_origin`; zero means free.
+:param attached_to_skin: Whether the locator is attached to the skin (e.g. a mocap marker).
+:param skin_offset: Offset from the skin surface, used when solving for body shape.)",
           py::arg("name") = "uninitialized",
           py::arg("parent") = mm::kInvalidIndex,
           py::arg("offset") = Eigen::Vector3f::Zero(),
@@ -149,6 +160,14 @@ void registerLocatorBindings(
                 weight,
                 skinOffset);
           }),
+          R"(Creates a skinned locator.
+
+:param name: Name of the locator.
+:param parents: Indices of the joints that skin the locator (at most 8).
+:param skin_weights: Non-negative skinning weight for each entry of ``parents``; typically sums to 1.
+:param position: Position of the locator in the character's rest pose.  Defaults to the origin.
+:param weight: Weight of the locator when used as a constraint.
+:param skin_offset: Offset from the skin surface in centimeters (e.g. half the marker diameter), used when solving for body shape.)",
           py::arg("name"),
           py::arg("parents"),
           py::arg("skin_weights"),

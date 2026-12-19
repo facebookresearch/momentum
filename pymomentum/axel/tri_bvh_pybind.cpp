@@ -441,7 +441,10 @@ auto performBatchedClosestSurfacePointQuery(const BvhType& bvh, const py::array_
 
 void registerTriBvhBindings(py::module& m) {
   // Bind TriBvh
-  py::class_<axel::TriBvh<float>>(m, "TriBvh")
+  py::class_<axel::TriBvh<float>>(
+      m,
+      "TriBvh",
+      "A bounding volume hierarchy over a triangle mesh, for fast ray casting, closest-point and bounding box queries.")
       .def(
           py::init([](const py::array_t<float>& vertices,
                       const py::array_t<int>& triangles,
@@ -457,6 +460,7 @@ void registerTriBvhBindings(py::module& m) {
           R"(Create a BVH (Bounding Volume Hierarchy) for triangle mesh ray and proximity queries.
 
 The TriBvh accelerates spatial queries on triangle meshes including:
+
 - Ray casting (closest hit, all hits, any hit)
 - Closest point queries
 - Bounding box overlap tests

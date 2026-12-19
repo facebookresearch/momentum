@@ -23,6 +23,11 @@ class ParameterLimits(torch.nn.Module):
         parameter_limits: list[pym_geometry.ParameterLimit],
         dtype: torch.dtype = torch.float32,
     ) -> None:
+        """Create the module from a list of parameter limits.
+
+        :param parameter_limits: The limits, e.g. ``character.parameter_limits``.
+        :param dtype: Floating point dtype of the stored buffers.
+        """
         super().__init__()
         data = self._collect_limit_data(parameter_limits, dtype)
         self._register_buffers(data, dtype)
@@ -183,8 +188,10 @@ class ParameterLimits(torch.nn.Module):
         dtype: torch.dtype,
     ) -> None:
         """Register collected limit data as torch buffers."""
-        kLimitWeight: float = 10.0  # https://www.internalfb.com/code/fbsource/arvr/libraries/momentum/character_solver/limit_error_function.h?lines=48
-        kPositionWeight: float = 1e-4  # https://www.internalfb.com/code/fbsource/arvr/libraries/momentum/character_solver/limit_error_function.cpp?lines=21
+        kLimitWeight: float = 10.0  # LimitErrorFunction::kLimitWeight in momentum
+        kPositionWeight: float = (
+            1e-4  # kPositionWeight in momentum's limit_error_function.cpp
+        )
 
         if self.has_minmax:
             self.register_buffer(
@@ -364,6 +371,13 @@ class ParameterLimits(torch.nn.Module):
             )
 
     def evaluate_minmax_error(self, model_params: torch.Tensor) -> torch.Tensor:
+        """Evaluate the residuals of the min/max model parameter limits.
+
+        :param model_params: Model parameters, shape ``(batch_size, n_model_params)``.
+
+        :return: Weighted residuals, shape ``(batch_size, n_limits)``: the distance by which each
+            parameter lies outside its ``[min, max]`` range, or zero inside it.
+        """
         if not self.has_minmax:
             return torch.zeros(
                 (model_params.shape[0], 0),
@@ -387,6 +401,13 @@ class ParameterLimits(torch.nn.Module):
         )
 
     def evaluate_minmaxjoint_error(self, joint_params: torch.Tensor) -> torch.Tensor:
+        """Evaluate the residuals of the min/max joint parameter limits.
+
+        :param joint_params: Joint parameters, shape ``(batch_size, n_joints, 7)`` or ``(batch_size, n_joints * 7)``.
+
+        :return: Weighted residuals, shape ``(batch_size, n_limits)``: the distance by which each joint
+            parameter lies outside its ``[min, max]`` range, or zero inside it.
+        """
         if not self.has_minmaxjoint:
             return torch.zeros(
                 (joint_params.shape[0], 0),
@@ -412,6 +433,13 @@ class ParameterLimits(torch.nn.Module):
         )
 
     def evaluate_linear_error(self, model_params: torch.Tensor) -> torch.Tensor:
+        """Evaluate the residuals of the linear model parameter limits ``p_0 = scale * p_1 - offset``.
+
+        :param model_params: Model parameters, shape ``(batch_size, n_model_params)``.
+
+        :return: Weighted residuals ``scale * p_1 - offset - p_0``, shape ``(batch_size, n_limits)``; zero
+            where ``p_1`` is outside the limit's ``[range_min, range_max)`` range.
+        """
         if not self.has_linear:
             return torch.zeros(
                 (model_params.shape[0], 0),
@@ -434,6 +462,13 @@ class ParameterLimits(torch.nn.Module):
         return torch.where(is_in_range, linear_res, torch.zeros_like(linear_res))
 
     def evaluate_linear_joint_error(self, joint_params: torch.Tensor) -> torch.Tensor:
+        """Evaluate the residuals of the linear joint parameter limits ``p_0 = scale * p_1 - offset``.
+
+        :param joint_params: Flattened joint parameters, shape ``(batch_size, n_joints * 7)``.
+
+        :return: Weighted residuals ``scale * p_1 - offset - p_0``, shape ``(batch_size, n_limits)``; zero
+            where ``p_1`` is outside the limit's ``[range_min, range_max)`` range.
+        """
         if not self.has_linear_joint:
             return torch.zeros(
                 (joint_params.shape[0], 0),
@@ -458,6 +493,13 @@ class ParameterLimits(torch.nn.Module):
         return torch.where(is_in_range, linear_res, torch.zeros_like(linear_res))
 
     def evaluate_halfplane_error(self, model_params: torch.Tensor) -> torch.Tensor:
+        """Evaluate the residuals of the half-plane limits ``(p1, p2) . normal - offset >= 0``.
+
+        :param model_params: Model parameters, shape ``(batch_size, n_model_params)``.
+
+        :return: Weighted residuals, shape ``(batch_size, n_limits)``: the (negative) constraint value where
+            it is violated, or zero where it is satisfied.
+        """
         if not self.has_halfplane:
             return torch.zeros(
                 (model_params.shape[0], 0),
@@ -488,6 +530,15 @@ class ParameterLimits(torch.nn.Module):
         )
 
     def evaluate_ellipsoid_error(self, skel_state: torch.Tensor) -> torch.Tensor:
+        """Evaluate the residuals of the ellipsoid limits.
+
+        Each limit projects a point attached to one joint onto the surface of an ellipsoid attached to
+        another joint and penalizes the offset between the point and its projection.
+
+        :param skel_state: Global skeleton states, shape ``(batch_size, n_joints, 8)``.
+
+        :return: Weighted 3D residuals, flattened to shape ``(batch_size, 3 * n_limits)``.
+        """
         if not self.has_ellipsoid:
             return torch.zeros(
                 (skel_state.shape[0], 0),
@@ -500,7 +551,7 @@ class ParameterLimits(torch.nn.Module):
         n_batch = skel_state.shape[0]
         n_constraints = self.ellipsoid_parent.shape[0]
 
-        # Following the code here: https://www.internalfb.com/code/fbsource/arvr/libraries/momentum/character_solver/limit_error_function.cpp?lines=433
+        # Mirrors the ellipsoid limit in momentum/character_solver/limit_error_function.cpp.
 
         # get the constraint position in global space
         position: torch.Tensor = pym_skel_state.transform_points(
@@ -536,6 +587,17 @@ class ParameterLimits(torch.nn.Module):
         joint_parameters: torch.Tensor,
         skel_state: torch.Tensor,
     ) -> torch.Tensor:
+        """Evaluate the residuals of all parameter limits.
+
+        The squared norm of the result equals the error of momentum's ``LimitErrorFunction`` with unit
+        weight and the default L2 loss.
+
+        :param model_parameters: Model parameters, shape ``(batch_size, n_model_params)``.
+        :param joint_parameters: Flattened joint parameters, shape ``(batch_size, n_joints * 7)``.
+        :param skel_state: Global skeleton states, shape ``(batch_size, n_joints, 8)``.
+
+        :return: The concatenated weighted residuals of all limit types, shape ``(batch_size, n_residuals)``.
+        """
         minmax_error = self.evaluate_minmax_error(model_parameters)
         minmaxjoint_error = self.evaluate_minmaxjoint_error(joint_parameters)
         linear_error = self.evaluate_linear_error(model_parameters)

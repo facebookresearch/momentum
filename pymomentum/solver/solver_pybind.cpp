@@ -84,6 +84,16 @@ PYBIND11_MODULE(solver, m) {
                 sequenceSmoothingWeight,
                 verbose};
           }),
+          R"(Creates solver options.
+
+:param linear_solver: The :class:`LinearSolverType` used in each Levenberg-Marquardt step.
+:param levmar_lambda: Levenberg-Marquardt regularization.
+:param min_iter: Minimum number of nonlinear iterations.
+:param max_iter: Maximum number of nonlinear iterations.
+:param threshold: Convergence threshold, as a multiple of float epsilon.
+:param line_search: Whether to use a line search (QR solver only).
+:param sequence_smoothing_weight: Weight of a term penalizing frame-to-frame changes in model parameters in :func:`solve_sequence_ik`; 0 disables it.
+:param verbose: Whether to print solver progress.)",
           py::arg("linear_solver") = LinearSolverType::QR,
           py::arg("levmar_lambda") = 0.01f,
           py::arg("min_iter") = 4,

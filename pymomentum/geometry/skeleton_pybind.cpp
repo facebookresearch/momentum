@@ -46,6 +46,12 @@ void registerJointBindings(py::class_<mm::Joint>& jointClass) {
                 {preRotation[3], preRotation[0], preRotation[1], preRotation[2]},
                 translationOffset};
           }),
+          R"(Creates a joint.
+
+:param name: Name of the joint.
+:param parent: Index of the parent joint, or -1 for a root joint.
+:param pre_rotation: Rotation applied before the joint's own rotation, as a quaternion ``[x, y, z, w]``.
+:param translation_offset: Offset of the joint from its parent in the parent's frame, in the default pose.)",
           py::arg("name"),
           py::arg("parent"),
           py::arg("pre_rotation"),
@@ -76,7 +82,8 @@ void registerJointBindings(py::class_<mm::Joint>& jointClass) {
           "Returns the pre-rotation for this joint in default pose of the character. Quaternion format: (x, y, z, w)")
       .def_property_readonly(
           "pre_rotation_matrix",
-          [](const mm::Joint& joint) { return joint.preRotation.toRotationMatrix(); })
+          [](const mm::Joint& joint) { return joint.preRotation.toRotationMatrix(); },
+          "Returns the pre-rotation for this joint as a 3x3 rotation matrix.")
       .def_property_readonly(
           "translation_offset",
           [](const mm::Joint& joint) { return joint.translationOffset; },
@@ -109,6 +116,9 @@ void registerSkeletonBindings(py::class_<momentum::Skeleton>& skeletonClass) {
   skeletonClass
       .def(
           py::init([](const std::vector<mm::Joint>& jointList) { return mm::Skeleton(jointList); }),
+          R"(Creates a skeleton from a list of joints.
+
+:param joint_list: The joints, ordered so that every joint's parent appears before it.)",
           py::arg("joint_list"))
       .def_property_readonly(
           "size",
@@ -228,7 +238,8 @@ void registerSkeletonBindings(py::class_<momentum::Skeleton>& skeletonClass) {
             return pymomentum::asArray(preRotations);
           },
           "Returns skeleton joint offsets tensor for all joints shape: (num_joints, 4)")
-      .def_readonly("joints", &mm::Skeleton::joints)
+      .def_readonly(
+          "joints", &mm::Skeleton::joints, "The list of :class:`Joint` objects in the skeleton.")
       .def("__repr__", [](const mm::Skeleton& s) {
         return fmt::format("Skeleton(joints={})", s.joints.size());
       });

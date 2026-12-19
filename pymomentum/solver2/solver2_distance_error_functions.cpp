@@ -32,7 +32,12 @@ namespace pymomentum {
 namespace {
 
 void addNormalErrorFunction(py::module_& m) {
-  py::class_<mm::NormalDataT<float>>(m, "NormalData")
+  py::class_<mm::NormalDataT<float>>(
+      m,
+      "NormalData",
+      R"(A single normal (point-to-plane) constraint: a point and normal, defined in the parent joint's frame, and a world-space target point.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`NormalErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::NormalDataT<float>& self) {
@@ -207,7 +212,12 @@ plane defined by a local point and a local normal vector.)")
 
 void addDistanceErrorFunction(py::module_& m) {
   // Distance error function
-  py::class_<mm::DistanceConstraintDataT<float>>(m, "DistanceData")
+  py::class_<mm::DistanceConstraintDataT<float>>(
+      m,
+      "DistanceData",
+      R"(A single distance constraint: a point, defined by an offset from a parent joint, whose distance to a world-space origin should match a target distance.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`DistanceErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::DistanceConstraintDataT<float>& self) {
@@ -366,7 +376,12 @@ and a target distance. The constraint is defined as ||(p_joint - origin)^2 - tar
 
 void addPlaneErrorFunction(py::module_& m) {
   // Plane error function
-  py::class_<mm::PlaneDataT<float>>(m, "PlaneData")
+  py::class_<mm::PlaneDataT<float>>(
+      m,
+      "PlaneData",
+      R"(A single plane constraint: a point, defined by an offset from a parent joint, constrained to lie on, or above, the plane ``x . normal = d``.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`PlaneErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::PlaneDataT<float>& self) {
@@ -536,7 +551,12 @@ distance is greater than zero (ie. the point being above).)")
 
 void addVertexVertexDistanceErrorFunction(py::module_& m) {
   // Vertex-to-vertex distance error function
-  py::class_<mm::VertexVertexDistanceConstraintT<float>>(m, "VertexVertexDistanceConstraint")
+  py::class_<mm::VertexVertexDistanceConstraintT<float>>(
+      m,
+      "VertexVertexDistanceConstraint",
+      R"(A single constraint on the distance between two mesh vertices.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`VertexVertexDistanceErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::VertexVertexDistanceConstraintT<float>& self) {
@@ -680,7 +700,12 @@ or maintaining the width of body parts.)")
 
 void addJointToJointDistanceErrorFunction(py::module_& m) {
   // Joint-to-joint distance error function
-  py::class_<mm::JointToJointDistanceConstraintT<float>>(m, "JointToJointDistanceConstraint")
+  py::class_<mm::JointToJointDistanceConstraintT<float>>(
+      m,
+      "JointToJointDistanceConstraint",
+      R"(A single constraint on the distance between two points, each defined by an offset from a joint.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`JointToJointDistanceErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::JointToJointDistanceConstraintT<float>& self) {
@@ -855,7 +880,12 @@ such as maintaining a fixed distance between hands or ensuring two joints stay a
 
 void addJointToJointPositionErrorFunction(py::module_& m) {
   // Joint-to-joint position error function
-  py::class_<mm::JointToJointPositionDataT<float>>(m, "JointToJointPositionData")
+  py::class_<mm::JointToJointPositionDataT<float>>(
+      m,
+      "JointToJointPositionData",
+      R"(A single constraint on the position of a point on a source joint, expressed in the coordinate frame of a reference joint.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`JointToJointPositionErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::JointToJointPositionDataT<float>& self) {
@@ -1062,7 +1092,12 @@ source joints respectively.)")
 }
 
 void addJointToJointOrientationErrorFunction(py::module_& m) {
-  py::class_<mm::JointToJointOrientationDataT<float>>(m, "JointToJointOrientationData")
+  py::class_<mm::JointToJointOrientationDataT<float>>(
+      m,
+      "JointToJointOrientationData",
+      R"(A single constraint on the orientation of a source joint relative to a reference joint.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`JointToJointOrientationErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::JointToJointOrientationDataT<float>& self) {

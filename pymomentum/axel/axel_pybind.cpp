@@ -185,7 +185,8 @@ Available methods:
       .export_values();
 
   // Bind BoundingBox
-  py::class_<axel::BoundingBox<float>>(m, "BoundingBox")
+  py::class_<axel::BoundingBox<float>>(
+      m, "BoundingBox", "An axis-aligned 3D bounding box with an optional integer id.")
       .def(
           py::init<const Eigen::Vector3f&, const Eigen::Vector3f&, axel::Index>(),
           R"(Create a bounding box from minimum and maximum corners.
@@ -242,7 +243,14 @@ Available methods:
   // Bind SignedDistanceField with shared_ptr holder for proper lifetime management
   // when shared with SDFCollider and other types that store shared_ptr<SDF>
   py::class_<axel::SignedDistanceField<float>, std::shared_ptr<axel::SignedDistanceField<float>>>(
-      m, "SignedDistanceField", py::buffer_protocol())
+      m,
+      "SignedDistanceField",
+      R"(A signed distance field (SDF) sampled on a regular 3D grid.
+
+Values are negative inside the surface and positive outside.  The SDF supports the Python
+buffer protocol, so ``numpy.asarray(sdf)`` returns an ``(nx, ny, nz)`` view of the grid values
+indexed as ``[i, j, k]``.)",
+      py::buffer_protocol())
       .def(
           py::init<const axel::BoundingBox<float>&, const Eigen::Vector3<axel::Index>&, float>(),
           R"(Create a signed distance field with given bounds and resolution.
@@ -492,7 +500,10 @@ Available methods:
           "Winding number tolerant of either winding convention (abs(wn) > 0.5). Handles mesh soups, mixed orientations, and geometry from multiple sources.");
 
   // Bind MeshToSdfConfig
-  py::class_<axel::MeshToSdfConfig<float>>(m, "MeshToSdfConfig")
+  py::class_<axel::MeshToSdfConfig<float>>(
+      m,
+      "MeshToSdfConfig",
+      "Configuration for converting a triangle mesh to a signed distance field with :func:`mesh_to_sdf`.")
       .def(py::init<>(), "Create MeshToSdfConfig with default parameters.")
       .def_readwrite(
           "narrow_band_width",
