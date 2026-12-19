@@ -307,7 +307,18 @@ registered hooks while the latter silently ignores them.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.model_parameters_to_blendshape_coefficients">
 <span class="sig-name descname"><span class="pre">model_parameters_to_blendshape_coefficients</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model_parameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Tensor</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tensor</span></span></span><a class="headerlink" href="#pymomentum.torch.character.Character.model_parameters_to_blendshape_coefficients" title="Link to this definition"></a></dt>
-<dd></dd></dl>
+<dd><p>Extract the blend shape coefficients from model parameters.</p>
+<p>This is the PyTorch counterpart of
+<a class="reference internal" href="geometry.html#pymomentum.geometry.model_parameters_to_blend_shape_coefficients" title="pymomentum.geometry.model_parameters_to_blend_shape_coefficients"><code class="xref py py-func docutils literal notranslate"><span class="pre">pymomentum.geometry.model_parameters_to_blend_shape_coefficients()</span></code></a>: the
+coefficients are returned in blend shape order, ready to pass to <code class="xref py py-attr docutils literal notranslate"><span class="pre">blend_shape</span></code>, and
+blend shapes not driven by any model parameter get a coefficient of zero.</p>
+<dl class="simple">
+<dt>Args:</dt><dd><p>model_parameters: Model parameters, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_model_params)</span></code>.</p>
+</dd>
+<dt>Returns:</dt><dd><p>Blend shape coefficients, shape <code class="docutils literal notranslate"><span class="pre">(...,</span> <span class="pre">n_blend_shapes)</span></code>.</p>
+</dd>
+</dl>
+</dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="pymomentum.torch.character.Character.model_parameters_to_joint_parameters">

@@ -729,11 +729,13 @@
         <li><a href="trs.html#pymomentum.trs.blend">(in module pymomentum.trs)</a>
 </li>
       </ul></li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="marker_tracking.html#pymomentum.marker_tracking.GapFillConfig.blend_off_frames">blend_off_frames (pymomentum.marker_tracking.GapFillConfig property)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="geometry.html#pymomentum.geometry.Character.blend_shape">blend_shape (pymomentum.geometry.Character property)</a>
+</li>
+      <li><a href="geometry.html#pymomentum.geometry.ParameterTransform.blend_shape_parameter_indices">blend_shape_parameter_indices (pymomentum.geometry.ParameterTransform property)</a>
 </li>
       <li><a href="geometry.html#pymomentum.geometry.ParameterTransform.blend_shape_parameters">blend_shape_parameters (pymomentum.geometry.ParameterTransform property)</a>
 </li>
@@ -1455,6 +1457,8 @@
         <li><a href="solver2.html#pymomentum.solver2.SkeletonSolverFunction.get_jacobian">(pymomentum.solver2.SkeletonSolverFunction method)</a>
 </li>
       </ul></li>
+      <li><a href="backend.html#pymomentum.backend.trs_backend.get_local_state_from_joint_params">get_local_state_from_joint_params() (in module pymomentum.backend.trs_backend)</a>
+</li>
       <li><a href="marker_tracking.html#pymomentum.marker_tracking.get_locator_error">get_locator_error() (in module pymomentum.marker_tracking)</a>
 </li>
       <li><a href="geometry.html#pymomentum.geometry.get_log_level">get_log_level() (in module pymomentum.geometry)</a>
@@ -1463,12 +1467,12 @@
 </li>
       <li><a href="geometry.html#pymomentum.geometry.Skeleton.get_parent">get_parent() (pymomentum.geometry.Skeleton method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="solver2.html#pymomentum.solver2.SequenceSolverFunction.get_sequence_error_functions">get_sequence_error_functions() (pymomentum.solver2.SequenceSolverFunction method)</a>
 </li>
       <li><a href="solver.html#pymomentum.solver.get_solve_ik_statistics">get_solve_ik_statistics() (in module pymomentum.solver)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="geometry.html#pymomentum.geometry.LocatorSpace.Global">Global (pymomentum.geometry.LocatorSpace attribute)</a>
 </li>
       <li><a href="solver2.html#pymomentum.solver2.FixedAxisData.global_axis">global_axis (pymomentum.solver2.FixedAxisData property)</a>
@@ -1481,13 +1485,21 @@
 </li>
       <li><a href="backend.html#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_backprop">global_skel_state_from_local_skel_state_backprop() (in module pymomentum.backend.skel_state_backend)</a>
 </li>
+      <li><a href="backend.html#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_impl">global_skel_state_from_local_skel_state_impl() (in module pymomentum.backend.skel_state_backend)</a>
+</li>
       <li><a href="backend.html#pymomentum.backend.skel_state_backend.global_skel_state_from_local_skel_state_no_grad">global_skel_state_from_local_skel_state_no_grad() (in module pymomentum.backend.skel_state_backend)</a>
 </li>
       <li><a href="solver2.html#pymomentum.solver2.AimData.global_target">global_target (pymomentum.solver2.AimData property)</a>
 </li>
       <li><a href="backend.html#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state">global_trs_state_from_local_trs_state() (in module pymomentum.backend.trs_backend)</a>
 </li>
+      <li><a href="backend.html#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_backprop">global_trs_state_from_local_trs_state_backprop() (in module pymomentum.backend.trs_backend)</a>
+</li>
       <li><a href="backend.html#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_forward_only">global_trs_state_from_local_trs_state_forward_only() (in module pymomentum.backend.trs_backend)</a>
+</li>
+      <li><a href="backend.html#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_impl">global_trs_state_from_local_trs_state_impl() (in module pymomentum.backend.trs_backend)</a>
+</li>
+      <li><a href="backend.html#pymomentum.backend.trs_backend.global_trs_state_from_local_trs_state_no_grad">global_trs_state_from_local_trs_state_no_grad() (in module pymomentum.backend.trs_backend)</a>
 </li>
       <li><a href="torch.html#pymomentum.torch.character.Skeleton.global_trs_to_local_trs">global_trs_to_local_trs() (pymomentum.torch.character.Skeleton method)</a>
 </li>
@@ -1875,10 +1887,10 @@
 </li>
       <li><a href="geometry.html#pymomentum.geometry.Character.load_gltf_characters_with_skel_states_from_bytes">load_gltf_characters_with_skel_states_from_bytes() (pymomentum.geometry.Character static method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="geometry.html#pymomentum.geometry.Character.load_gltf_from_bytes">load_gltf_from_bytes() (pymomentum.geometry.Character static method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="geometry.html#pymomentum.geometry.Character.load_gltf_with_motion">load_gltf_with_motion() (pymomentum.geometry.Character static method)</a>
 </li>
       <li><a href="geometry.html#pymomentum.geometry.Character.load_gltf_with_motion_from_bytes">load_gltf_with_motion_from_bytes() (pymomentum.geometry.Character static method)</a>
@@ -1937,6 +1949,8 @@
         <li><a href="solver2.html#pymomentum.solver2.NormalData.local_point">(pymomentum.solver2.NormalData property)</a>
 </li>
       </ul></li>
+      <li><a href="backend.html#pymomentum.backend.skel_state_backend.local_skel_state_from_joint_params">local_skel_state_from_joint_params() (in module pymomentum.backend.skel_state_backend)</a>
+</li>
       <li><a href="diff_geometry.html#pymomentum.diff_geometry.local_skeleton_state_to_joint_parameters">local_skeleton_state_to_joint_parameters() (in module pymomentum.diff_geometry)</a>
 
       <ul>
@@ -2217,6 +2231,8 @@
       <li><a href="solver.html#pymomentum.solver.ErrorFunctionType.Motion">Motion (pymomentum.solver.ErrorFunctionType attribute)</a>
 </li>
       <li><a href="geometry.html#pymomentum.geometry.Mppca">Mppca (class in pymomentum.geometry)</a>
+</li>
+      <li><a href="backend.html#pymomentum.backend.trs_backend.multi_topology_skinning">multi_topology_skinning() (in module pymomentum.backend.trs_backend)</a>
 </li>
       <li><a href="quaternion.html#pymomentum.quaternion.multiply">multiply() (in module pymomentum.quaternion)</a>
 
@@ -3199,12 +3215,12 @@
 </li>
       <li><a href="geometry.html#pymomentum.geometry.Character.simplify">simplify() (pymomentum.geometry.Character method)</a>
 </li>
-  </ul></td>
-  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="geometry.html#pymomentum.geometry.Character.simplify_parameter_transform">simplify_parameter_transform() (pymomentum.geometry.Character method)</a>
 </li>
       <li><a href="geometry.html#pymomentum.geometry.Character.simplify_skeleton">simplify_skeleton() (pymomentum.geometry.Character method)</a>
 </li>
+  </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="geometry.html#pymomentum.geometry.ParameterTransform.size">size (pymomentum.geometry.ParameterTransform property)</a>
 
       <ul>
@@ -3241,6 +3257,8 @@
         <li><a href="geometry.html#pymomentum.geometry.SkinnedLocator.skin_offset">(pymomentum.geometry.SkinnedLocator property)</a>
 </li>
       </ul></li>
+      <li><a href="backend.html#pymomentum.backend.skel_state_backend.skin_oriented_points_from_skel_state">skin_oriented_points_from_skel_state() (in module pymomentum.backend.skel_state_backend)</a>
+</li>
       <li><a href="diff_geometry.html#pymomentum.diff_geometry.skin_points">skin_points() (in module pymomentum.diff_geometry)</a>
 
       <ul>
@@ -3249,6 +3267,10 @@
         <li><a href="torch.html#pymomentum.torch.character.Character.skin_points">(pymomentum.torch.character.Character method)</a>
 </li>
       </ul></li>
+      <li><a href="backend.html#pymomentum.backend.skel_state_backend.skin_points_from_skel_state">skin_points_from_skel_state() (in module pymomentum.backend.skel_state_backend)</a>
+</li>
+      <li><a href="backend.html#pymomentum.backend.skel_state_backend.skin_points_from_skel_state_assume_normalized">skin_points_from_skel_state_assume_normalized() (in module pymomentum.backend.skel_state_backend)</a>
+</li>
       <li><a href="diff_geometry.html#pymomentum.diff_geometry.skin_skinned_locators">skin_skinned_locators() (in module pymomentum.diff_geometry)</a>
 
       <ul>
@@ -3268,6 +3290,8 @@
       <li><a href="geometry.html#pymomentum.geometry.Character.skinned_locators">skinned_locators (pymomentum.geometry.Character property)</a>
 </li>
       <li><a href="geometry.html#pymomentum.geometry.SkinnedLocator">SkinnedLocator (class in pymomentum.geometry)</a>
+</li>
+      <li><a href="backend.html#pymomentum.backend.trs_backend.skinning">skinning() (in module pymomentum.backend.trs_backend)</a>
 </li>
       <li><a href="geometry.html#pymomentum.geometry.SkinWeights">SkinWeights (class in pymomentum.geometry)</a>
 </li>

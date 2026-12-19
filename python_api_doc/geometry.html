@@ -481,6 +481,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.geometry.ParameterTransform.add_parameter_set"><code class="docutils literal notranslate"><span class="pre">ParameterTransform.add_parameter_set()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.geometry.ParameterTransform.all_parameters"><code class="docutils literal notranslate"><span class="pre">ParameterTransform.all_parameters</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.geometry.ParameterTransform.apply"><code class="docutils literal notranslate"><span class="pre">ParameterTransform.apply()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="#pymomentum.geometry.ParameterTransform.blend_shape_parameter_indices"><code class="docutils literal notranslate"><span class="pre">ParameterTransform.blend_shape_parameter_indices</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.geometry.ParameterTransform.blend_shape_parameters"><code class="docutils literal notranslate"><span class="pre">ParameterTransform.blend_shape_parameters</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.geometry.ParameterTransform.face_expression_parameters"><code class="docutils literal notranslate"><span class="pre">ParameterTransform.face_expression_parameters</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="#pymomentum.geometry.ParameterTransform.find_parameters"><code class="docutils literal notranslate"><span class="pre">ParameterTransform.find_parameters()</span></code></a></li>
@@ -4252,6 +4253,13 @@ joint. Rotations are in Euler angles.</p>
 <dd class="field-even"><p>Numpy array containing joint parameters</p>
 </dd>
 </dl>
+</dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="pymomentum.geometry.ParameterTransform.blend_shape_parameter_indices">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">blend_shape_parameter_indices</span></span><a class="headerlink" href="#pymomentum.geometry.ParameterTransform.blend_shape_parameter_indices" title="Link to this definition"></a></dt>
+<dd><p>Integer numpy array with, for each blend shape, the index of the model parameter that drives it, or -1 if no parameter drives that blend shape.</p>
+<p>Unlike <a class="reference internal" href="#pymomentum.geometry.ParameterTransform.blend_shape_parameters" title="pymomentum.geometry.ParameterTransform.blend_shape_parameters"><code class="xref py py-attr docutils literal notranslate"><span class="pre">blend_shape_parameters</span></code></a>, this preserves the blend shape order used by <a class="reference internal" href="#pymomentum.geometry.BlendShapeBase.compute_shape" title="pymomentum.geometry.BlendShapeBase.compute_shape"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BlendShapeBase.compute_shape()</span></code></a>; see also <a class="reference internal" href="#pymomentum.geometry.model_parameters_to_blend_shape_coefficients" title="pymomentum.geometry.model_parameters_to_blend_shape_coefficients"><code class="xref py py-func docutils literal notranslate"><span class="pre">model_parameters_to_blend_shape_coefficients()</span></code></a>.</p>
 </dd></dl>
 
 <dl class="py property">

@@ -114,7 +114,7 @@ $(function(){initNavTree('pose__shape_8cpp_source.html','',''); });
 <div class="line"><a id="l00019" name="l00019"></a><span class="lineno">   19</span>      <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#acab59200a5ebaa8798d77a0deae6f5b6">baseShape</a>.size(),</div>
 <div class="line"><a id="l00020" name="l00020"></a><span class="lineno">   20</span>      <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#a786d3a95b52d7a2714994f1517f1f6b8">shapeVectors</a>.rows());</div>
 <div class="line"><a id="l00021" name="l00021"></a><span class="lineno">   21</span> </div>
-<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>  <a class="code hl_typedef" href="namespacemomentum.html#ad5d9243eb902f5c55daf0e687ffcfff7">VectorXf</a> coefficients(<a class="code hl_variable" href="structmomentum_1_1PoseShape.html#a786d3a95b52d7a2714994f1517f1f6b8">shapeVectors</a>.cols());</div>
+<div class="line"><a id="l00022" name="l00022"></a><span class="lineno">   22</span>  <a class="code hl_typedef" href="namespacemomentum.html#ad5d9243eb902f5c55daf0e687ffcfff7">VectorXf</a> coefficients = VectorXf::Zero(<a class="code hl_variable" href="structmomentum_1_1PoseShape.html#a786d3a95b52d7a2714994f1517f1f6b8">shapeVectors</a>.cols());</div>
 <div class="line"><a id="l00023" name="l00023"></a><span class="lineno">   23</span> </div>
 <div class="line"><a id="l00024" name="l00024"></a><span class="lineno">   24</span>  <span class="comment">// If baseJoint is out of range, fall back to baseRot directly (no relative rotation).</span></div>
 <div class="line"><a id="l00025" name="l00025"></a><span class="lineno">   25</span>  <span class="keyword">const</span> <a class="code hl_typedef" href="namespacemomentum.html#a1e7fdb17c780b2e8a7f3097a5a5b5db1">Quaternionf</a> base = (<a class="code hl_variable" href="structmomentum_1_1PoseShape.html#a4e9aa2702efe3263b5d4fa61d65a189d">baseJoint</a> &lt; state.<a class="code hl_variable" href="structmomentum_1_1SkeletonStateT.html#a946ea0259e7a1b272ef5afcac8ae5b37">jointState</a>.size())</div>
@@ -122,28 +122,27 @@ $(function(){initNavTree('pose__shape_8cpp_source.html','',''); });
 <div class="line"><a id="l00027" name="l00027"></a><span class="lineno">   27</span>      : <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#aee0f7e3c25aae653fff331532836b6bb">baseRot</a>;</div>
 <div class="line"><a id="l00028" name="l00028"></a><span class="lineno">   28</span> </div>
 <div class="line"><a id="l00029" name="l00029"></a><span class="lineno">   29</span>  <span class="comment">// Pack each driving joint&#39;s rotation (relative to base) as a 4-vector of quaternion</span></div>
-<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  <span class="comment">// coefficients (x, y, z, w). Out-of-range joints leave their segment uninitialized.</span></div>
-<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>  <span class="comment">// TODO: zero-initialize `coefficients` so out-of-range joint indices don&#39;t read garbage.</span></div>
-<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#ad77da1f82b96f09c530ef56e4a59a581">jointMap</a>.size(); i++) {</div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; jid = <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#ad77da1f82b96f09c530ef56e4a59a581">jointMap</a>[i];</div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>    <span class="keywordflow">if</span> (jid &lt; state.<a class="code hl_variable" href="structmomentum_1_1SkeletonStateT.html#a946ea0259e7a1b272ef5afcac8ae5b37">jointState</a>.size()) {</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>      coefficients.segment&lt;4&gt;(i * 4) = (base * state.<a class="code hl_variable" href="structmomentum_1_1SkeletonStateT.html#a946ea0259e7a1b272ef5afcac8ae5b37">jointState</a>.at(jid).rotation()).coeffs();</div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>    }</div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span>  }</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>  std::vector&lt;Vector3f&gt; output(<a class="code hl_variable" href="structmomentum_1_1PoseShape.html#acab59200a5ebaa8798d77a0deae6f5b6">baseShape</a>.size() / 3);</div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>  <span class="keywordflow">if</span> (output.empty()) {</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>    <span class="keywordflow">return</span> output;</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>  }</div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span>  <a class="code hl_typedef" href="namespacemomentum.html#aec5fc4024a7b181cf5afe3aa37e727f2">Map&lt;VectorXf&gt;</a> outputVec(&amp;output[0][0], output.size() * 3);</div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span> </div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span>  outputVec = <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#acab59200a5ebaa8798d77a0deae6f5b6">baseShape</a> + <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#a786d3a95b52d7a2714994f1517f1f6b8">shapeVectors</a> * coefficients;</div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span> </div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>  <span class="keywordflow">return</span> output;</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span>}</div>
+<div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span>  <span class="comment">// coefficients (x, y, z, w).</span></div>
+<div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#ad77da1f82b96f09c530ef56e4a59a581">jointMap</a>.size(); i++) {</div>
+<div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span>    <span class="keyword">const</span> <span class="keyword">auto</span>&amp; jid = <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#ad77da1f82b96f09c530ef56e4a59a581">jointMap</a>[i];</div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span>    <span class="keywordflow">if</span> (jid &lt; state.<a class="code hl_variable" href="structmomentum_1_1SkeletonStateT.html#a946ea0259e7a1b272ef5afcac8ae5b37">jointState</a>.size()) {</div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span>      coefficients.segment&lt;4&gt;(i * 4) = (base * state.<a class="code hl_variable" href="structmomentum_1_1SkeletonStateT.html#a946ea0259e7a1b272ef5afcac8ae5b37">jointState</a>.at(jid).rotation()).coeffs();</div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span>    }</div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span>  }</div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span> </div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span>  std::vector&lt;Vector3f&gt; output(<a class="code hl_variable" href="structmomentum_1_1PoseShape.html#acab59200a5ebaa8798d77a0deae6f5b6">baseShape</a>.size() / 3);</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span>  <span class="keywordflow">if</span> (output.empty()) {</div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>    <span class="keywordflow">return</span> output;</div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>  }</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span>  <a class="code hl_typedef" href="namespacemomentum.html#aec5fc4024a7b181cf5afe3aa37e727f2">Map&lt;VectorXf&gt;</a> outputVec(&amp;output[0][0], output.size() * 3);</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span> </div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span>  outputVec = <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#acab59200a5ebaa8798d77a0deae6f5b6">baseShape</a> + <a class="code hl_variable" href="structmomentum_1_1PoseShape.html#a786d3a95b52d7a2714994f1517f1f6b8">shapeVectors</a> * coefficients;</div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span> </div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span>  <span class="keywordflow">return</span> output;</div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>}</div>
 </div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span> </div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>} <span class="comment">// namespace momentum</span></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>} <span class="comment">// namespace momentum</span></div>
 <div class="ttc" id="achecks_8h_html"><div class="ttname"><a href="checks_8h.html">checks.h</a></div></div>
 <div class="ttc" id="achecks_8h_html_ad864080ec7d619a1d96851a0de141aab"><div class="ttname"><a href="checks_8h.html#ad864080ec7d619a1d96851a0de141aab">MT_CHECK</a></div><div class="ttdeci">#define MT_CHECK(condition,...)</div><div class="ttdoc">Runtime check macros with two interchangeable backends:</div><div class="ttdef"><b>Definition</b> <a href="checks_8h_source.html#l00036">checks.h:36</a></div></div>
 <div class="ttc" id="anamespacemomentum_html"><div class="ttname"><a href="namespacemomentum.html">momentum</a></div><div class="ttdef"><b>Definition</b> <a href="aligned_8h_source.html#l00015">aligned.h:15</a></div></div>
