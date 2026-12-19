@@ -336,6 +336,13 @@ def global_trs_state_from_local_trs_state_backprop(
 
 
 class ForwardKinematicsFromLocalTransformationJIT(th.autograd.Function):
+    """PyTorch autograd function for differentiable forward kinematics on TRS states.
+
+    The forward pass composes local TRS transforms down the hierarchy and saves intermediate
+    results; the backward pass uses them to propagate gradients back to the local transforms.
+    Used internally by :func:`global_trs_state_from_local_trs_state`.
+    """
+
     @staticmethod
     # pyre-ignore[14]
     def forward(
@@ -405,6 +412,17 @@ class ForwardKinematicsFromLocalTransformationJIT(th.autograd.Function):
         grad_joint_state_s: th.Tensor,
         _0,
     ) -> Tuple[th.Tensor, th.Tensor, th.Tensor, None]:
+        """Backward pass: propagate gradients from global to local TRS states.
+
+        :param ctx: Autograd context holding the forward pass results.
+        :param grad_joint_state_t: Gradient with respect to the global translations.
+        :param grad_joint_state_r: Gradient with respect to the global rotation matrices.
+        :param grad_joint_state_s: Gradient with respect to the global scales.
+        :param _0: Unused gradient with respect to the intermediate results.
+
+        :return: The gradients with respect to the local translations, rotations and scales, followed by
+            ``None`` for the non-differentiable input.
+        """
         (
             joint_state_t,
             joint_state_r,

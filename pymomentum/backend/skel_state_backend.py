@@ -363,6 +363,15 @@ class GlobalSkelStateFromLocalSkelStateJIT(th.autograd.Function):
         grad_global_skel_state: th.Tensor,
         _0,
     ) -> Tuple[th.Tensor, None]:
+        """Backward pass: propagate gradients from global to local skeleton states.
+
+        :param ctx: Autograd context holding the forward pass results.
+        :param grad_global_skel_state: Gradient with respect to the global skeleton states.
+        :param _0: Unused gradient with respect to the intermediate results.
+
+        :return: The gradient with respect to the local skeleton states, followed by ``None`` for the
+            non-differentiable inputs.
+        """
         (global_skel_state,) = ctx.saved_tensors
 
         intermediate_results = ctx.intermediate_results
@@ -517,6 +526,20 @@ def skin_points_from_skel_state_assume_normalized(
     skin_weights_flattened: th.Tensor,
     vert_indices_flattened: th.Tensor,
 ) -> th.Tensor:
+    """Apply linear blend skinning, assuming the skeleton state quaternions are already normalized.
+
+    Same as :func:`skin_points_from_skel_state` but skips quaternion normalization, which saves
+    work when the caller has already normalized the skeleton states.
+
+    :param template: Rest-pose points, shape ``(..., num_vertices, 3)``.
+    :param global_skel_state: Global joint states with normalized quaternions, shape ``(..., num_joints, 8)``.
+    :param binded_skel_state_inv: Inverse bind pose joint states, shape ``(num_joints, 8)``.
+    :param skin_indices_flattened: Flattened joint index of each skinning influence.
+    :param skin_weights_flattened: Flattened weight of each skinning influence.
+    :param vert_indices_flattened: Flattened vertex index of each skinning influence.
+
+    :return: Skinned points, shape ``(..., num_vertices, 3)``.
+    """
     assert template.shape[-1] == 3
     while template.ndim < global_skel_state.ndim:
         template = template.unsqueeze(0)

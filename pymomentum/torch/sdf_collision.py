@@ -168,6 +168,7 @@ class SDFCollider(torch.nn.Module):
         local_rotation: torch.Tensor,
         parent_joint: int = -1,
     ) -> None:
+        """Create the collider; see the class documentation for the parameters."""
         super().__init__()
         self.register_buffer("sdf_data", sdf_data)
         self.register_buffer("bounds_min", bounds_min)
@@ -287,6 +288,10 @@ class SDFCollisionGeometry(torch.nn.Module):
     """
 
     def __init__(self, colliders: list[SDFCollider]) -> None:
+        """Create the collision geometry from a list of colliders.
+
+        :param colliders: The :class:`SDFCollider` modules.
+        """
         super().__init__()
         self.colliders: torch.nn.ModuleList = torch.nn.ModuleList(colliders)
 

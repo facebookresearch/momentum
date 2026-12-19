@@ -53,6 +53,19 @@ def resolve_backend(
     tensor: torch.Tensor,
     use_double_precision: bool = False,
 ) -> str:
+    """Choose the compute backend for an operation.
+
+    Returns ``"torch"`` under TorchScript, tracing and ``torch.compile``/``torch.export``, since
+    Triton kernels cannot be captured; otherwise the backend set by :func:`force_backend`, if any.
+    ``"auto"`` resolves to ``"triton"`` for float32 CUDA tensors when Triton is installed and
+    double precision is not requested, and to ``"torch"`` otherwise.  Any other value is returned
+    unchanged.
+
+    :param backend: The requested backend: ``"torch"``, ``"triton"`` or ``"auto"``.
+    :param tensor: A representative input tensor, used to check the device and dtype.
+    :param use_double_precision: Whether the caller wants to compute in float64.
+    :return: The backend to use.
+    """
     # Triton kernels are not traceable/scriptable, so fall back to pure torch
     # under TorchScript/trace so the graph captures cleanly. Keep is_scripting()
     # as a standalone early-return: the scripting compiler treats it as
@@ -92,6 +105,17 @@ def resolve_fk_backend(
     tensor: torch.Tensor,
     use_double_precision: bool = False,
 ) -> str:
+    """Choose the compute backend for forward kinematics.
+
+    Like :func:`resolve_backend`, but raises if the Triton backend is selected together with
+    double precision, which the Triton forward kinematics kernels do not support.
+
+    :param backend: The requested backend: ``"torch"``, ``"triton"`` or ``"auto"``.
+    :param tensor: A representative input tensor, used to check the device and dtype.
+    :param use_double_precision: Whether the caller wants to compute in float64.
+    :return: The backend to use.
+    :raises RuntimeError: If the Triton backend is selected with ``use_double_precision=True``.
+    """
     resolved = resolve_backend(backend, tensor, use_double_precision)
     if resolved == "triton" and use_double_precision:
         raise RuntimeError(

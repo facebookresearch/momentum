@@ -230,7 +230,7 @@ Create a parameter limit with min and max values for a joint parameter.
 :parameter offset: Offset to use in equation p_0 = scale * p_1 - offset.
 :parameter weight: Weight of the parameter limit.  Defaults to 1.
 :parameter range_min: Minimum of the range that the linear limit applies over.  Defaults to -infinity.
-:parameter range_max: Minimum of the range that the linear limit applies over.  Defaults to +infinity.
+:parameter range_max: Maximum of the range that the linear limit applies over.  Defaults to +infinity.
     )",
           py::arg("reference_model_parameter_index"),
           py::arg("target_model_parameter_index"),
@@ -271,7 +271,7 @@ Create a parameter limit with min and max values for a joint parameter.
 :parameter offset: Offset to use in equation p_0 = scale * p_1 - offset.
 :parameter weight: Weight of the parameter limit.  Defaults to 1.
 :parameter range_min: Minimum of the range that the linear limit applies over.  Defaults to -infinity.
-:parameter range_max: Minimum of the range that the linear limit applies over.  Defaults to +infinity.
+:parameter range_max: Maximum of the range that the linear limit applies over.  Defaults to +infinity.
     )",
           py::arg("reference_joint_index"),
           py::arg("reference_joint_parameter"),
@@ -413,7 +413,8 @@ Create a parameter limit with min and max values for a joint parameter.
             } else {
               return std::make_optional(data.rangeMin);
             }
-          })
+          },
+          "Inclusive lower end of the range of target parameter values over which the limit applies, or None if unbounded.")
       .def_property_readonly(
           "range_max",
           [](const mm::LimitLinear& data) -> std::optional<float> {
@@ -422,7 +423,8 @@ Create a parameter limit with min and max values for a joint parameter.
             } else {
               return std::make_optional(data.rangeMax);
             }
-          })
+          },
+          "Exclusive upper end of the range of target parameter values over which the limit applies, or None if unbounded.")
       .def("__repr__", [](const mm::LimitLinear& ll) {
         return fmt::format(
             "LimitLinear(ref={}, target={}, scale={}, offset={})",
@@ -465,7 +467,8 @@ Create a parameter limit with min and max values for a joint parameter.
             } else {
               return std::make_optional(data.rangeMin);
             }
-          })
+          },
+          "Inclusive lower end of the range of target parameter values over which the limit applies, or None if unbounded.")
       .def_property_readonly(
           "range_max",
           [](const mm::LimitLinearJoint& data) -> std::optional<float> {
@@ -474,7 +477,8 @@ Create a parameter limit with min and max values for a joint parameter.
             } else {
               return std::make_optional(data.rangeMax);
             }
-          })
+          },
+          "Exclusive upper end of the range of target parameter values over which the limit applies, or None if unbounded.")
       .def("__repr__", [](const mm::LimitLinearJoint& llj) {
         return fmt::format(
             "LimitLinearJoint(ref_joint={}, ref_param={}, target_joint={}, target_param={}, scale={}, offset={})",
@@ -486,10 +490,23 @@ Create a parameter limit with min and max values for a joint parameter.
             llj.offset);
       });
 
-  parameterLimitHalfPlaneClass.def_readonly("param1_index", &mm::LimitHalfPlane::param1)
-      .def_readonly("param2_index", &mm::LimitHalfPlane::param2)
-      .def_readonly("offset", &mm::LimitHalfPlane::offset)
-      .def_readonly("normal", &mm::LimitHalfPlane::normal)
+  parameterLimitHalfPlaneClass
+      .def_readonly(
+          "param1_index",
+          &mm::LimitHalfPlane::param1,
+          "Index of the first parameter p1 in the constraint (p1, p2) . normal - offset >= 0.")
+      .def_readonly(
+          "param2_index",
+          &mm::LimitHalfPlane::param2,
+          "Index of the second parameter p2 in the constraint (p1, p2) . normal - offset >= 0.")
+      .def_readonly(
+          "offset",
+          &mm::LimitHalfPlane::offset,
+          "Offset in the constraint (p1, p2) . normal - offset >= 0.")
+      .def_readonly(
+          "normal",
+          &mm::LimitHalfPlane::normal,
+          "2D normal in the constraint (p1, p2) . normal - offset >= 0.")
       .def("__repr__", [](const mm::LimitHalfPlane& lhp) {
         return fmt::format(
             "LimitHalfPlane(param1={}, param2={}, normal=[{} {}], offset={})",
@@ -503,15 +520,26 @@ Create a parameter limit with min and max values for a joint parameter.
   parameterLimitEllipsoidClass
       .def_property_readonly(
           "ellipsoid",
-          [](const mm::LimitEllipsoid& data) -> Eigen::Matrix4f { return data.ellipsoid.matrix(); })
+          [](const mm::LimitEllipsoid& data) -> Eigen::Matrix4f { return data.ellipsoid.matrix(); },
+          "4x4 affine transform mapping the unit sphere to the constraint ellipsoid, in the frame of :attr:`ellipsoid_parent`.")
       .def_property_readonly(
           "ellipsoid_inv",
           [](const mm::LimitEllipsoid& data) -> Eigen::Matrix4f {
             return data.ellipsoidInv.matrix();
-          })
-      .def_readonly("offset", &mm::LimitEllipsoid::offset)
-      .def_readonly("ellipsoid_parent", &mm::LimitEllipsoid::ellipsoidParent)
-      .def_readonly("parent", &mm::LimitEllipsoid::parent)
+          },
+          "Inverse of :attr:`ellipsoid`.")
+      .def_readonly(
+          "offset",
+          &mm::LimitEllipsoid::offset,
+          "Offset of the constrained point in the local frame of :attr:`parent`.")
+      .def_readonly(
+          "ellipsoid_parent",
+          &mm::LimitEllipsoid::ellipsoidParent,
+          "Index of the joint whose frame the ellipsoid is defined in.")
+      .def_readonly(
+          "parent",
+          &mm::LimitEllipsoid::parent,
+          "Index of the joint whose frame the constrained point is defined in.")
       .def("__repr__", [](const mm::LimitEllipsoid& le) {
         return fmt::format(
             "LimitEllipsoid(ellipsoid_parent={}, parent={}, offset=[{} {} {}])",

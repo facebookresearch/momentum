@@ -282,7 +282,8 @@ void registerMeshBindings(py::class_<mm::Mesh>& meshClass) {
             mm::Mesh result = mesh;
             result.updateNormals();
             return result;
-          })
+          },
+          ":return: A copy of the mesh with vertex normals recomputed from the current vertex positions and faces.")
       .def("__repr__", [](const mm::Mesh& m) {
         return fmt::format(
             "Mesh(vertices={}, faces={}, has_normals={}, has_colors={}, has_texcoords={}, poly_faces={})",

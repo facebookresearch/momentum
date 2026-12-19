@@ -28,7 +28,10 @@ void addSDFErrorFunctions(pybind11::module_& m) {
   py::class_<
       mm::SDFCollisionErrorFunction,
       mm::SkeletonErrorFunction,
-      std::shared_ptr<mm::SDFCollisionErrorFunction>>(m, "SDFCollisionErrorFunction")
+      std::shared_ptr<mm::SDFCollisionErrorFunction>>(
+      m,
+      "SDFCollisionErrorFunction",
+      R"(A skeleton error function that penalizes mesh vertices penetrating signed distance field (SDF) colliders.)")
       .def(
           "__repr__",
           [](const mm::SDFCollisionErrorFunction& self) {
@@ -94,7 +97,10 @@ filtered out to avoid penalizing expected overlaps (e.g. adjacent body parts).
   py::class_<
       mm::VertexSDFErrorFunction,
       mm::SkeletonErrorFunction,
-      std::shared_ptr<mm::VertexSDFErrorFunction>>(m, "VertexSDFErrorFunction")
+      std::shared_ptr<mm::VertexSDFErrorFunction>>(
+      m,
+      "VertexSDFErrorFunction",
+      R"(A skeleton error function that drives the signed distance of selected mesh vertices, measured against a single SDF, toward target values.)")
       .def(
           "__repr__",
           [](const mm::VertexSDFErrorFunction& self) {

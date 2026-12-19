@@ -50,25 +50,29 @@ PYBIND11_MODULE(renderer, m) {
           [](const momentum::rasterizer::PhongMaterial& mat) { return mat.diffuseColor; },
           [](momentum::rasterizer::PhongMaterial& mat, const Eigen::Vector3f& color) {
             mat.diffuseColor = color;
-          })
+          },
+          "RGB diffuse (base) color.")
       .def_property(
           "specular_color",
           [](const momentum::rasterizer::PhongMaterial& mat) { return mat.specularColor; },
           [](momentum::rasterizer::PhongMaterial& mat, const Eigen::Vector3f& color) {
             mat.specularColor = color;
-          })
+          },
+          "RGB color of specular highlights.")
       .def_property(
           "emissive_color",
           [](const momentum::rasterizer::PhongMaterial& mat) { return mat.emissiveColor; },
           [](momentum::rasterizer::PhongMaterial& mat, const Eigen::Vector3f& color) {
             mat.emissiveColor = color;
-          })
+          },
+          "RGB emissive (self-illumination) color.")
       .def_property(
           "specular_exponent",
           [](const momentum::rasterizer::PhongMaterial& mat) { return mat.specularExponent; },
           [](momentum::rasterizer::PhongMaterial& mat, const float exponent) {
             mat.specularExponent = exponent;
-          })
+          },
+          "Specular exponent; higher values give sharper highlights.")
       .def_property_readonly(
           "has_texture_map",
           &momentum::rasterizer::PhongMaterial::hasTextureMap,
@@ -143,25 +147,28 @@ PYBIND11_MODULE(renderer, m) {
       "A light source for 3D rendering supporting point, directional, and ambient lighting. "
       "Point lights emit from a specific position, directional lights simulate distant sources "
       "like the sun, and ambient lights provide uniform illumination from all directions.")
-      .def(py::init<>())
+      .def(py::init<>(), "Creates a white point light at the origin.")
       .def_property(
           "position",
           [](const momentum::rasterizer::Light& light) { return light.position; },
           [](momentum::rasterizer::Light& light, const Eigen::Vector3f& position) {
             light.position = position;
-          })
+          },
+          "Position of a point light, or direction of a directional light.  Unused for ambient lights.")
       .def_property(
           "color",
           [](const momentum::rasterizer::Light& light) { return light.color; },
           [](momentum::rasterizer::Light& light, const Eigen::Vector3f& color) {
             light.color = color;
-          })
+          },
+          "RGB color intensity of the light.")
       .def_property(
           "type",
           [](const momentum::rasterizer::Light& light) { return light.type; },
           [](momentum::rasterizer::Light& light, const momentum::rasterizer::LightType& type) {
             light.type = type;
-          })
+          },
+          "The :class:`LightType` of the light.")
       .def(
           "__repr__",
           [](const momentum::rasterizer::Light& self) {
@@ -193,6 +200,10 @@ PYBIND11_MODULE(renderer, m) {
             return momentum::rasterizer::createPointLight(
                 position, color.value_or(Eigen::Vector3f::Ones()));
           },
+          R"(Creates a point light.
+
+:param position: Position of the light.
+:param color: RGB color intensity of the light.  Defaults to white.)",
           py::arg("position"),
           py::arg("color") = std::optional<Eigen::Vector3f>{})
       .def_static(
@@ -201,6 +212,10 @@ PYBIND11_MODULE(renderer, m) {
             return momentum::rasterizer::createDirectionalLight(
                 direction, color.value_or(Eigen::Vector3f::Ones()));
           },
+          R"(Creates a directional light, e.g. to simulate sunlight.
+
+:param direction: Direction of the light; normalized internally.
+:param color: RGB color intensity of the light.  Defaults to white.)",
           py::arg("direction"),
           py::arg("color") = std::optional<Eigen::Vector3f>{})
       .def_static(
@@ -209,6 +224,9 @@ PYBIND11_MODULE(renderer, m) {
             return momentum::rasterizer::createAmbientLight(
                 color.value_or(Eigen::Vector3f::Ones()));
           },
+          R"(Creates an ambient light that illuminates all surfaces uniformly.
+
+:param color: RGB color intensity of the light.  Defaults to white.)",
           py::arg("color") = std::optional<Eigen::Vector3f>{})
       .def(
           "transform",

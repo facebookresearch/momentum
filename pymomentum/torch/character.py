@@ -56,12 +56,29 @@ def _full_precision_linear(
 
 
 class Skeleton(torch.nn.Module):
+    """Differentiable forward kinematics for a character's skeleton.
+
+    Stores the skeleton's joint offsets, pre-rotations and hierarchy as buffers and converts
+    between joint parameters, local skeleton states and global skeleton states.  Joint parameters
+    have 7 values per joint (tx, ty, tz, rx, ry, rz, log2 scale) and can be passed either as
+    ``(..., n_joints, 7)`` or flattened as ``(..., n_joints * 7)``.  Skeleton states have 8 values
+    per joint (tx, ty, tz, qx, qy, qz, qw, s); see :mod:`pymomentum.skel_state`.
+
+    Calling the module is equivalent to :meth:`joint_parameters_to_skeleton_state` with the torch
+    backend.
+    """
+
     def __init__(
         self,
         character: pym_geometry.Character,
         *,
         dtype: torch.dtype = torch.float32,
     ) -> None:
+        """Create the module from a character.
+
+        :param character: The character whose skeleton to use.
+        :param dtype: Floating point dtype of the stored buffers.
+        """
         super().__init__()
 
         self.register_buffer(
@@ -97,6 +114,14 @@ class Skeleton(torch.nn.Module):
     def joint_parameters_to_local_skeleton_state(
         self, joint_parameters: torch.Tensor, backend: str = "torch"
     ) -> torch.Tensor:
+        """Convert joint parameters to local skeleton states, each relative to its parent joint.
+
+        :param joint_parameters: Joint parameters, shape ``(..., n_joints, 7)`` or ``(..., n_joints * 7)``.
+        :param backend: Compute backend: ``"torch"`` (default), ``"triton"``, or ``"auto"``
+            (Triton for float32 CUDA tensors when available, otherwise torch).
+
+        :return: Local skeleton states, shape ``(..., n_joints, 8)``.
+        """
         if not hasattr(self, "joint_prerotations"):
             raise RuntimeError("Character has no skeleton")
 
@@ -335,6 +360,13 @@ class Skeleton(torch.nn.Module):
         local_skel_state: torch.Tensor,
         use_double_precision: bool = True,
     ) -> torch.Tensor:
+        """Compose local skeleton states down the hierarchy to get global skeleton states.
+
+        :param local_skel_state: Local skeleton states, shape ``(batch_size, n_joints, 8)``.
+        :param use_double_precision: Whether to accumulate the transforms in float64.
+
+        :return: Global skeleton states, shape ``(batch_size, n_joints, 8)``.
+        """
         prefix_mul_indices = list(
             self.pmi.split(
                 split_size=self._pmi_buffer_sizes,
@@ -350,6 +382,15 @@ class Skeleton(torch.nn.Module):
     def skeleton_state_to_local_skeleton_state(
         self, skel_state: torch.Tensor
     ) -> torch.Tensor:
+        """Convert global skeleton states to local skeleton states, each relative to its parent joint.
+
+        This is the inverse of :meth:`local_skeleton_state_to_skeleton_state`.  Root joints keep
+        their global state.
+
+        :param skel_state: Global skeleton states, shape ``(..., n_joints, 8)``.
+
+        :return: Local skeleton states, shape ``(..., n_joints, 8)``.
+        """
         joint_parents = self.joint_parents
         parent_skel_states = skel_state.index_select(
             -2, torch.clamp(joint_parents, min=0)
@@ -371,6 +412,16 @@ class Skeleton(torch.nn.Module):
         self,
         local_skel_state: torch.Tensor,
     ) -> torch.Tensor:
+        """Convert local skeleton states to joint parameters.
+
+        This is the inverse of :meth:`joint_parameters_to_local_skeleton_state`.  Rotations are
+        converted to XYZ Euler angles, so the result is only unique up to the usual Euler angle
+        ambiguities.
+
+        :param local_skel_state: Local skeleton states, shape ``(..., n_joints, 8)``.
+
+        :return: Flattened joint parameters, shape ``(..., n_joints * 7)``.
+        """
         joint_translation_offsets = self.joint_translation_offsets
         joint_prerotations = self.joint_prerotations
 
@@ -403,6 +454,16 @@ class Skeleton(torch.nn.Module):
         skel_state: torch.Tensor,
         backend: str = "torch",
     ) -> torch.Tensor:
+        """Convert global skeleton states to joint parameters.
+
+        This is the inverse of :meth:`joint_parameters_to_skeleton_state`.
+
+        :param skel_state: Global skeleton states, shape ``(..., n_joints, 8)``.
+        :param backend: Compute backend: ``"torch"`` (default), ``"triton"``, or ``"auto"``
+            (Triton for float32 CUDA tensors when available, otherwise torch).
+
+        :return: Flattened joint parameters, shape ``(..., n_joints * 7)``.
+        """
         resolved = resolve_backend(backend, skel_state.float())
         if resolved == "triton":
             with torch.amp.autocast("cuda", enabled=False):
@@ -424,6 +485,16 @@ class Skeleton(torch.nn.Module):
         use_double_precision: bool = True,
         backend: str = "torch",
     ) -> torch.Tensor:
+        """Run forward kinematics: convert joint parameters to global skeleton states.
+
+        :param joint_parameters: Joint parameters, shape ``(..., n_joints, 7)`` or ``(..., n_joints * 7)``.
+        :param use_double_precision: Whether to accumulate the transforms in float64.  Not supported by
+            the Triton backend.
+        :param backend: Compute backend: ``"torch"`` (default), ``"triton"``, or ``"auto"``
+            (Triton for float32 CUDA tensors when available, otherwise torch).
+
+        :return: Global skeleton states, shape ``(..., n_joints, 8)``.
+        """
         return self._joint_parameters_to_skeleton_state(
             joint_parameters,
             use_double_precision=use_double_precision,
@@ -463,6 +534,14 @@ class Skeleton(torch.nn.Module):
         joint_parameters: torch.Tensor,
         use_double_precision: bool = True,
     ) -> torch.Tensor:
+        """Run forward kinematics with the torch backend.
+
+        :param joint_parameters: Joint parameters, shape ``(batch_size, n_joints * 7)``,
+            ``(batch_size, n_joints, 7)``, or unbatched ``(n_joints * 7,)``.
+        :param use_double_precision: Whether to accumulate the transforms in float64.
+
+        :return: Global skeleton states, shape ``(batch_size, n_joints, 8)``.
+        """
         if joint_parameters.ndim == 1:
             joint_parameters = joint_parameters[None, :]
         return self.local_skeleton_state_to_skeleton_state(
@@ -472,12 +551,24 @@ class Skeleton(torch.nn.Module):
 
 
 class LinearBlendSkinning(torch.nn.Module):
+    """Differentiable linear blend skinning for a character's mesh.
+
+    Stores the character's skin weights and inverse bind pose as buffers.  Calling the module
+    skins rest-pose vertex positions with a set of global skeleton states.
+    """
+
     def __init__(
         self,
         character: pym_geometry.Character,
         *,
         dtype: torch.dtype = torch.float32,
     ) -> None:
+        """Create the module from a character.
+
+        :param character: The character whose skin weights and inverse bind pose to use.  Must have
+            skin weights.
+        :param dtype: Floating point dtype of the stored buffers.
+        """
         super().__init__()
 
         self.register_buffer(
@@ -537,6 +628,16 @@ class LinearBlendSkinning(torch.nn.Module):
         rest_vertex_positions: torch.Tensor,
         backend: str = "torch",
     ) -> torch.Tensor:
+        """Skin rest-pose vertex positions with global skeleton states.
+
+        :param skel_state: Global skeleton states, shape ``(..., n_joints, 8)``.
+        :param rest_vertex_positions: Rest-pose vertex positions, shape ``(..., n_vertices, 3)``.
+            Broadcast against the batch dimensions of ``skel_state``.
+        :param backend: Compute backend: ``"torch"`` (default), ``"triton"``, or ``"auto"``
+            (Triton for float32 CUDA tensors when available, otherwise torch).
+
+        :return: Skinned vertex positions, shape ``(..., n_vertices, 3)``.
+        """
         assert rest_vertex_positions.shape[-1] == 3
         assert rest_vertex_positions.shape[-2] == self.num_vertices
 
@@ -647,6 +748,14 @@ class LinearBlendSkinning(torch.nn.Module):
     def unpose(
         self, global_joint_state: torch.Tensor, verts: torch.Tensor
     ) -> torch.Tensor:
+        """Invert linear blend skinning: recover rest-pose vertex positions from posed positions.
+
+        :param global_joint_state: Global skeleton states that produced the posed vertices, shape
+            ``(batch_size, n_joints, 8)``.
+        :param verts: Posed vertex positions, shape ``(batch_size, n_vertices, 3)``.
+
+        :return: Rest-pose vertex positions, shape ``(batch_size, n_vertices, 3)``.
+        """
         return skel_state_backend.unpose_from_momentum_global_joint_state(
             verts,
             global_joint_state,
@@ -659,12 +768,25 @@ class LinearBlendSkinning(torch.nn.Module):
 
 
 class Mesh(torch.nn.Module):
+    """The character's rest mesh, stored as buffers.
+
+    :ivar rest_vertices: Rest-pose vertex positions, shape ``(n_vertices, 3)``.
+    :ivar faces: Triangle vertex indices, shape ``(n_faces, 3)``.
+    :ivar texcoords: Texture coordinates, shape ``(n_texcoords, 2)``.
+    :ivar texcoord_faces: Texture coordinate indices for each triangle, shape ``(n_faces, 3)``.
+    """
+
     def __init__(
         self,
         character: pym_geometry.Character,
         *,
         dtype: torch.dtype = torch.float32,
     ) -> None:
+        """Create the module from a character.
+
+        :param character: The character whose mesh to use.  Must have a mesh.
+        :param dtype: Floating point dtype of the vertex and texture coordinate buffers.
+        """
         super().__init__()
 
         self.register_buffer(
@@ -691,12 +813,23 @@ class Mesh(torch.nn.Module):
 
 
 class BlendShapeBase(torch.nn.Module):
+    """A linear blend shape basis, e.g. for facial expressions.
+
+    Calling the module returns the linear combination of the shape vectors; it does not include a
+    base shape.  See :class:`BlendShape` for a basis with a base shape.
+    """
+
     def __init__(
         self,
         shape_vectors: torch.Tensor,
         *,
         dtype: torch.dtype = torch.float32,
     ) -> None:
+        """Create the module from a set of shape vectors.
+
+        :param shape_vectors: Shape vectors, shape ``(n_shapes, n_vertices, 3)``.
+        :param dtype: Floating point dtype of the stored buffer.
+        """
         super().__init__()
 
         self.register_buffer(
@@ -705,16 +838,29 @@ class BlendShapeBase(torch.nn.Module):
         )
 
     def forward(self, coeffs: torch.Tensor) -> torch.Tensor:
+        """Compute the vertex offsets for the given blend shape coefficients.
+
+        :param coeffs: Blend shape coefficients, shape ``(..., n_shapes)``.
+
+        :return: Vertex offsets, shape ``(..., n_vertices, 3)``.
+        """
         return torch.einsum("nvd, ...n -> ...vd", self.shape_vectors, coeffs)
 
 
 class BlendShape(BlendShapeBase):
+    """A character's identity blend shapes: a base shape plus a linear blend shape basis."""
+
     def __init__(
         self,
         character: pym_geometry.Character,
         *,
         dtype: torch.dtype = torch.float32,
     ) -> None:
+        """Create the module from a character's identity blend shapes.
+
+        :param character: The character; must have a blend shape (``character.blend_shape``).
+        :param dtype: Floating point dtype of the stored buffers.
+        """
         assert character.blend_shape is not None
         super().__init__(torch.tensor(character.blend_shape.shape_vectors), dtype=dtype)
 
@@ -727,18 +873,43 @@ class BlendShape(BlendShapeBase):
         )
 
     def forward(self, coeffs: torch.Tensor) -> torch.Tensor:
+        """Compute vertex positions for the given blend shape coefficients.
+
+        :param coeffs: Blend shape coefficients, shape ``(..., n_shapes)``.
+
+        :return: Vertex positions, ``base_shape`` plus the weighted shape vectors, shape ``(..., n_vertices, 3)``.
+        """
         if not hasattr(self, "base_shape"):
             raise RuntimeError("Character has no blendshapes")
         return super().forward(coeffs) + self.base_shape
 
 
 class ParameterTransform(torch.nn.Module):
+    """The character's parameter transform: a linear map from model parameters to joint parameters.
+
+    Calling the module maps model parameters to joint parameters.
+
+    :ivar parameter_transform: The ``(n_joints * 7, n_model_params)`` transform matrix.
+    :ivar pose_parameters: Boolean mask of the pose parameters.
+    :ivar rigid_parameters: Boolean mask of the rigid (root) parameters.
+    :ivar scaling_parameters: Boolean mask of the scaling parameters.
+    :ivar active_joints: Boolean mask of the joints affected by any model parameter.
+    :ivar blend_shape_parameter_indices: Index of the model parameter that drives each blend
+        shape, or -1 if a blend shape is not driven by any parameter.
+    :ivar parameter_names: Names of the model parameters.
+    """
+
     def __init__(
         self,
         character: pym_geometry.Character,
         *,
         dtype: torch.dtype = torch.float32,
     ) -> None:
+        """Create the module from a character.
+
+        :param character: The character whose parameter transform to use.
+        :param dtype: Floating point dtype of the transform matrix.
+        """
         super().__init__()
 
         self.register_buffer(
@@ -786,6 +957,12 @@ class ParameterTransform(torch.nn.Module):
         self.parameter_names: list[str] = character.parameter_transform.names
 
     def forward(self, model_parameters: torch.Tensor) -> torch.Tensor:
+        """Map model parameters to joint parameters.
+
+        :param model_parameters: Model parameters, shape ``(..., n_model_params)``.
+
+        :return: Flattened joint parameters, shape ``(..., n_joints * 7)``.
+        """
         if not hasattr(self, "parameter_transform"):
             raise RuntimeError("Character has no parameter transform")
         # Equivalent to einsum("dn,...n->...d", parameter_transform, model_parameters).
@@ -805,9 +982,20 @@ class ParameterTransform(torch.nn.Module):
 
 
 class InverseParameterTransform(torch.nn.Module):
+    """The least-squares inverse of a :class:`ParameterTransform`.
+
+    Uses a precomputed truncated SVD (pseudoinverse) of the transform matrix, so it works on the
+    GPU and for parameter transforms that are not injective.
+    """
+
     def __init__(
         self, parameter_transform: ParameterTransform, rcond: float = 1e-5
     ) -> None:
+        """Create the inverse of a parameter transform.
+
+        :param parameter_transform: The parameter transform to invert.
+        :param rcond: Singular values below this threshold are treated as zero.
+        """
         super().__init__()
         self.rcond: float = rcond
 
@@ -869,6 +1057,12 @@ class InverseParameterTransform(torch.nn.Module):
     def joint_parameters_to_model_parameters(
         self, joint_parameters: torch.Tensor
     ) -> torch.Tensor:
+        """Compute the model parameters that best reproduce the given joint parameters, in a least-squares sense.
+
+        :param joint_parameters: Flattened joint parameters, shape ``(..., n_joints * 7)``.
+
+        :return: Model parameters, shape ``(..., n_model_params)``.
+        """
         return self._solve_via_svd(
             self.svd_U, self.svd_S_inv, self.svd_V, joint_parameters
         )
@@ -885,6 +1079,11 @@ class AdvancedInverseParameterTransform(InverseParameterTransform):
     def __init__(
         self, parameter_transform: ParameterTransform, rcond: float = 1e-5
     ) -> None:
+        """Create the inverse of a parameter transform.
+
+        :param parameter_transform: The parameter transform to invert.
+        :param rcond: Singular values below this threshold are treated as zero.
+        """
         super().__init__(parameter_transform, rcond)
         self.parameter_transform: ParameterTransform = parameter_transform
 
@@ -923,6 +1122,11 @@ class AdvancedInverseParameterTransform(InverseParameterTransform):
             self.register_buffer("svd_V_poses", V_p)
 
     def check_if_pose_scale_are_mutually_exclusive(self) -> Tuple[bool, torch.Tensor]:
+        """Check whether any joint parameter is affected by both pose and scaling parameters.
+
+        :return: A tuple ``(mutually_exclusive, affected_by_pose_mask)``: whether no joint parameter is
+            affected by both, and a boolean mask of the joint parameters affected by pose parameters.
+        """
         # Check if pose and scale are mutually exclusive (i.e. no joint parameter is affected
         # by both pose and scale)
         pt = self.parameter_transform
@@ -942,6 +1146,14 @@ class AdvancedInverseParameterTransform(InverseParameterTransform):
     def joint_parameters_to_model_parameters_with_known_scales(
         self, joint_parameters: torch.Tensor, scale_parameters: torch.Tensor
     ) -> torch.Tensor:
+        """Solve for the pose parameters given joint parameters and known scaling parameters.
+
+        :param joint_parameters: Flattened joint parameters, shape ``(..., n_joints * 7)``.
+        :param scale_parameters: Values of the scaling parameters, shape ``(..., n_scaling_params)``.
+
+        :return: Model parameters, shape ``(..., n_model_params)``, with the scaling parameters set to
+            ``scale_parameters`` and the pose parameters solved for in a least-squares sense.
+        """
         if self.pose_scale_are_mutually_exclusive:
             adjusted_joint_parameters = joint_parameters[
                 ..., self.affected_by_pose_mask
@@ -970,6 +1182,15 @@ class AdvancedInverseParameterTransform(InverseParameterTransform):
 
 
 class Character(torch.nn.Module):
+    """A differentiable PyTorch version of :class:`pymomentum.geometry.Character`.
+
+    Bundles the character's :class:`Skeleton`, :class:`Mesh`, :class:`ParameterTransform`,
+    :class:`LinearBlendSkinning`, :class:`~pymomentum.torch.parameter_limits.ParameterLimits` and
+    blend shapes as submodules, so a full model-parameters-to-mesh pipeline can be run, batched and
+    differentiated on any device.  Each component is optional; methods that need a missing
+    component raise a ``RuntimeError``.
+    """
+
     def __init__(
         self,
         character: pym_geometry.Character,
@@ -981,6 +1202,16 @@ class Character(torch.nn.Module):
         has_limits: bool = True,
         dtype: torch.dtype = torch.float32,
     ) -> None:
+        """Create the module from a character.
+
+        :param character: The character to convert.
+        :param has_parameter_transform: Whether to include the parameter transform.
+        :param has_skeleton: Whether to include the skeleton.
+        :param has_rest_mesh: Whether to include the rest mesh and blend shapes.
+        :param has_skinning: Whether to include the skin weights.
+        :param has_limits: Whether to include the parameter limits.
+        :param dtype: Floating point dtype of the stored buffers.
+        """
         super().__init__()
 
         if has_skeleton:
@@ -1015,6 +1246,14 @@ class Character(torch.nn.Module):
     def joint_parameters_to_local_skeleton_state(
         self, joint_parameters: torch.Tensor, backend: str = "torch"
     ) -> torch.Tensor:
+        """Convert joint parameters to local skeleton states; see :meth:`Skeleton.joint_parameters_to_local_skeleton_state`.
+
+        :param joint_parameters: Joint parameters, shape ``(..., n_joints, 7)`` or ``(..., n_joints * 7)``.
+        :param backend: Compute backend: ``"torch"`` (default), ``"triton"``, or ``"auto"``
+            (Triton for float32 CUDA tensors when available, otherwise torch).
+
+        :return: Local skeleton states, shape ``(..., n_joints, 8)``.
+        """
         if not hasattr(self, "skeleton"):
             raise RuntimeError("Character has no skeleton, please provide one")
         return self.skeleton.joint_parameters_to_local_skeleton_state(
@@ -1024,6 +1263,14 @@ class Character(torch.nn.Module):
     def model_parameters_to_local_skeleton_state(
         self, model_parameters: torch.Tensor, backend: str = "torch"
     ) -> torch.Tensor:
+        """Convert model parameters to local skeleton states.
+
+        :param model_parameters: Model parameters, shape ``(..., n_model_params)``.
+        :param backend: Compute backend: ``"torch"`` (default), ``"triton"``, or ``"auto"``
+            (Triton for float32 CUDA tensors when available, otherwise torch).
+
+        :return: Local skeleton states, shape ``(..., n_joints, 8)``.
+        """
         if not hasattr(self, "skeleton"):
             raise RuntimeError("Character has no skeleton, please provide one")
         return self.joint_parameters_to_local_skeleton_state(
@@ -1036,6 +1283,13 @@ class Character(torch.nn.Module):
         local_skel_state: torch.Tensor,
         use_double_precision: bool = True,
     ) -> torch.Tensor:
+        """Convert local skeleton states to global skeleton states; see :meth:`Skeleton.local_skeleton_state_to_skeleton_state`.
+
+        :param local_skel_state: Local skeleton states, shape ``(batch_size, n_joints, 8)``.
+        :param use_double_precision: Whether to accumulate the transforms in float64.
+
+        :return: Global skeleton states, shape ``(batch_size, n_joints, 8)``.
+        """
         if not hasattr(self, "skeleton"):
             raise RuntimeError("Character has no skeleton, please provide one")
         return self.skeleton.local_skeleton_state_to_skeleton_state(
@@ -1045,6 +1299,12 @@ class Character(torch.nn.Module):
     def model_parameters_to_joint_parameters(
         self, model_parameters: torch.Tensor
     ) -> torch.Tensor:
+        """Map model parameters to joint parameters with the parameter transform.
+
+        :param model_parameters: Model parameters, shape ``(..., n_model_params)``.
+
+        :return: Flattened joint parameters, shape ``(..., n_joints * 7)``.
+        """
         if not hasattr(self, "parameter_transform"):
             raise RuntimeError(
                 "Character has no parameter transform, please provide one"
@@ -1057,6 +1317,15 @@ class Character(torch.nn.Module):
         use_double_precision: bool = True,
         backend: str = "torch",
     ) -> torch.Tensor:
+        """Run forward kinematics: convert joint parameters to global skeleton states.
+
+        :param joint_parameters: Joint parameters, shape ``(..., n_joints, 7)`` or ``(..., n_joints * 7)``.
+        :param use_double_precision: Whether to accumulate the transforms in float64.
+        :param backend: Compute backend: ``"torch"`` (default), ``"triton"``, or ``"auto"``
+            (Triton for float32 CUDA tensors when available, otherwise torch).
+
+        :return: Global skeleton states, shape ``(..., n_joints, 8)``.
+        """
         if not hasattr(self, "skeleton"):
             raise RuntimeError("Character has no skeleton, please provide one")
         return self.skeleton.joint_parameters_to_skeleton_state(
@@ -1071,6 +1340,15 @@ class Character(torch.nn.Module):
         use_double_precision: bool = True,
         backend: str = "torch",
     ) -> torch.Tensor:
+        """Convert model parameters to global skeleton states.
+
+        :param model_parameters: Model parameters, shape ``(..., n_model_params)``.
+        :param use_double_precision: Whether to accumulate the transforms in float64.
+        :param backend: Compute backend: ``"torch"`` (default), ``"triton"``, or ``"auto"``
+            (Triton for float32 CUDA tensors when available, otherwise torch).
+
+        :return: Global skeleton states, shape ``(..., n_joints, 8)``.
+        """
         if not hasattr(self, "parameter_transform"):
             raise RuntimeError(
                 "Character has no parameter transform, please provide one"
@@ -1108,6 +1386,10 @@ class Character(torch.nn.Module):
         return torch.where(indices >= 0, coefficients, torch.zeros_like(coefficients))
 
     def bind_pose(self) -> torch.Tensor:
+        """Compute the global skeleton states of the bind pose (all joint parameters zero).
+
+        :return: Global skeleton states, shape ``(1, n_joints, 8)``.
+        """
         return self.joint_parameters_to_skeleton_state(
             torch.zeros((1, len(self.skeleton.joint_names), 7))
         )
@@ -1118,6 +1400,16 @@ class Character(torch.nn.Module):
         rest_vertex_positions: Optional[torch.Tensor] = None,
         backend: str = "torch",
     ) -> torch.Tensor:
+        """Skin vertex positions with global skeleton states.
+
+        :param skel_state: Global skeleton states, shape ``(..., n_joints, 8)``.
+        :param rest_vertex_positions: Rest-pose vertex positions, shape ``(..., n_vertices, 3)``.
+            Defaults to the character's rest mesh.
+        :param backend: Compute backend: ``"torch"`` (default), ``"triton"``, or ``"auto"``
+            (Triton for float32 CUDA tensors when available, otherwise torch).
+
+        :return: Skinned vertex positions, shape ``(..., n_vertices, 3)``.
+        """
         if rest_vertex_positions is None:
             if not hasattr(self, "mesh"):
                 raise RuntimeError("Character has no rest mesh, please provide one")
@@ -1135,6 +1427,14 @@ class Character(torch.nn.Module):
     def unpose(
         self, skel_state: torch.Tensor, vertex_positions: torch.Tensor
     ) -> torch.Tensor:
+        """Invert skinning: recover rest-pose vertex positions from posed positions.
+
+        :param skel_state: Global skeleton states that produced the posed vertices, shape
+            ``(batch_size, n_joints, 8)``.
+        :param vertex_positions: Posed vertex positions, shape ``(batch_size, n_vertices, 3)``.
+
+        :return: Rest-pose vertex positions, shape ``(batch_size, n_vertices, 3)``.
+        """
         if not hasattr(self, "linear_blend_skinning"):
             raise RuntimeError("Character has no skinning information")
 

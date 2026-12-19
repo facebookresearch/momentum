@@ -282,7 +282,12 @@ only (not pose parameters). This allows constraining height independent of pose.
           py::arg("target_parameters"),
           py::arg("weights") = std::optional<py::array_t<float>>{});
 
-  py::class_<mm::PositionDataT<float>>(m, "PositionData")
+  py::class_<mm::PositionDataT<float>>(
+      m,
+      "PositionData",
+      R"(A single position constraint: a locator, defined by an offset from a parent joint, and its world-space target position.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`PositionErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::PositionDataT<float>& self) {
@@ -463,7 +468,10 @@ computation with Taylor series for small angles.)");
   py::class_<
       mm::StateErrorFunction,
       mm::SkeletonErrorFunction,
-      std::shared_ptr<mm::StateErrorFunction>>(m, "StateErrorFunction")
+      std::shared_ptr<mm::StateErrorFunction>>(
+      m,
+      "StateErrorFunction",
+      R"(A skeleton error function that penalizes the difference between the global joint positions and rotations and a target skeleton state (see :meth:`set_target_state`).)")
       .def(
           "__repr__",
           [](const mm::StateErrorFunction& self) {
@@ -862,7 +870,12 @@ computation with Taylor series for small angles.)");
             "Returns the number of constraints.");
   }
 
-  py::class_<mm::PointTriangleVertexConstraint>(m, "PointTriangleVertexConstraint")
+  py::class_<mm::PointTriangleVertexConstraint>(
+      m,
+      "PointTriangleVertexConstraint",
+      R"(A single point-to-triangle constraint: a source vertex and a target point defined by barycentric coordinates and a normal offset on a target triangle.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`PointTriangleVertexErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::PointTriangleVertexConstraint& self) {
@@ -898,7 +911,10 @@ computation with Taylor series for small angles.)");
   py::class_<
       mm::PointTriangleVertexErrorFunction,
       mm::SkeletonErrorFunction,
-      std::shared_ptr<mm::PointTriangleVertexErrorFunction>>(m, "PointTriangleVertexErrorFunction")
+      std::shared_ptr<mm::PointTriangleVertexErrorFunction>>(
+      m,
+      "PointTriangleVertexErrorFunction",
+      R"(A skeleton error function that pulls mesh vertices toward points defined relative to target triangles of the same mesh (see :meth:`add_constraints`).)")
       .def(
           "__repr__",
           [](const mm::PointTriangleVertexErrorFunction& self) {
@@ -993,7 +1009,10 @@ computation with Taylor series for small angles.)");
   py::class_<
       mm::PosePriorErrorFunction,
       mm::SkeletonErrorFunction,
-      std::shared_ptr<mm::PosePriorErrorFunction>>(m, "PosePriorErrorFunction")
+      std::shared_ptr<mm::PosePriorErrorFunction>>(
+      m,
+      "PosePriorErrorFunction",
+      R"(A skeleton error function that penalizes unlikely poses using a mixture of probabilistic PCA models (:class:`pymomentum.geometry.Mppca`).)")
       .def(
           "__repr__",
           [](const mm::PosePriorErrorFunction& self) {
@@ -1036,7 +1055,12 @@ computation with Taylor series for small angles.)");
   :return: The log probability value.)",
           py::arg("model_parameters"));
 
-  py::class_<mm::OrientationData>(m, "OrientationData")
+  py::class_<mm::OrientationData>(
+      m,
+      "OrientationData",
+      R"(A single orientation constraint: a rotation offset relative to a parent joint and its world-space target orientation.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`OrientationErrorFunction` and :class:`OrientationRotDiffErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::OrientationData& self) {
@@ -1343,7 +1367,10 @@ tangent space of the rotation group, which is invariant to the choice of coordin
   py::class_<
       mm::CollisionErrorFunction,
       mm::SkeletonErrorFunction,
-      std::shared_ptr<mm::CollisionErrorFunction>>(m, "CollisionErrorFunction")
+      std::shared_ptr<mm::CollisionErrorFunction>>(
+      m,
+      "CollisionErrorFunction",
+      R"(A skeleton error function that penalizes interpenetration between the character's collision geometry (tapered capsules).)")
       .def(
           "__repr__",
           [](const mm::CollisionErrorFunction& self) {

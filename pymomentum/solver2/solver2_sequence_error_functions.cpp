@@ -38,7 +38,9 @@ void addSequenceErrorFunctions(pybind11::module_& m) {
       mm::AccelerationSequenceErrorFunction,
       mm::SequenceErrorFunction,
       std::shared_ptr<mm::AccelerationSequenceErrorFunction>>(
-      m, "AccelerationSequenceErrorFunction")
+      m,
+      "AccelerationSequenceErrorFunction",
+      R"(A sequence error function that penalizes deviation of joint accelerations from a target acceleration (zero by default), computed over three consecutive frames.)")
       .def(
           py::init<>([](const mm::Character& character,
                         float weight,
@@ -113,7 +115,10 @@ from a target acceleration, which is useful for:
   py::class_<
       mm::JerkSequenceErrorFunction,
       mm::SequenceErrorFunction,
-      std::shared_ptr<mm::JerkSequenceErrorFunction>>(m, "JerkSequenceErrorFunction")
+      std::shared_ptr<mm::JerkSequenceErrorFunction>>(
+      m,
+      "JerkSequenceErrorFunction",
+      R"(A sequence error function that penalizes deviation of joint jerk (third derivative of position) from a target jerk (zero by default), computed over four consecutive frames.)")
       .def(
           py::init<>([](const mm::Character& character,
                         float weight,
@@ -189,7 +194,9 @@ from a target jerk, which is useful for:
       mm::VelocityMagnitudeSequenceErrorFunction,
       mm::SequenceErrorFunction,
       std::shared_ptr<mm::VelocityMagnitudeSequenceErrorFunction>>(
-      m, "VelocityMagnitudeSequenceErrorFunction")
+      m,
+      "VelocityMagnitudeSequenceErrorFunction",
+      R"(A sequence error function that penalizes deviation of per-joint speed between consecutive frames from a target speed.)")
       .def(
           py::init<>([](const mm::Character& character,
                         float weight,
@@ -280,7 +287,9 @@ the gradient contribution is set to zero.
       mm::JointToJointSequenceErrorFunction,
       mm::SequenceErrorFunction,
       std::shared_ptr<mm::JointToJointSequenceErrorFunction>>(
-      m, "JointToJointSequenceErrorFunction")
+      m,
+      "JointToJointSequenceErrorFunction",
+      R"(A sequence error function that penalizes frame-to-frame changes in the relative position and orientation between pairs of joints.)")
       .def(
           py::init<>([](const mm::Character& character,
                         float weight,
@@ -365,7 +374,10 @@ to frame.
   py::class_<
       mm::StateSequenceErrorFunction,
       mm::SequenceErrorFunction,
-      std::shared_ptr<mm::StateSequenceErrorFunction>>(m, "StateSequenceErrorFunction")
+      std::shared_ptr<mm::StateSequenceErrorFunction>>(
+      m,
+      "StateSequenceErrorFunction",
+      R"(A sequence error function that penalizes frame-to-frame changes in global joint positions and rotations, optionally relative to a target per-joint offset (see :meth:`set_target_state`).)")
       .def(
           py::init<>([](const mm::Character& character,
                         float weight,
@@ -443,7 +455,9 @@ to frame.
       mm::ModelParametersSequenceErrorFunction,
       mm::SequenceErrorFunction,
       std::shared_ptr<mm::ModelParametersSequenceErrorFunction>>(
-      m, "ModelParametersSequenceErrorFunction")
+      m,
+      "ModelParametersSequenceErrorFunction",
+      R"(A sequence error function that penalizes frame-to-frame changes in model parameters.)")
       .def(
           py::init<>([](const mm::Character& character,
                         float weight,
@@ -475,7 +489,12 @@ to frame.
           py::arg("weight") = 1.0f,
           py::arg("target_weights") = std::optional<Eigen::VectorXf>{});
 
-  py::class_<mm::VertexVelocityConstraintT<float>>(m, "VertexVelocityConstraint")
+  py::class_<mm::VertexVelocityConstraintT<float>>(
+      m,
+      "VertexVelocityConstraint",
+      R"(A single vertex velocity constraint: a mesh vertex and its target frame-to-frame velocity.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`VertexSequenceErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::VertexVelocityConstraintT<float>& self) {
@@ -501,7 +520,10 @@ to frame.
   py::class_<
       mm::VertexSequenceErrorFunctionT<float>,
       mm::SequenceErrorFunction,
-      std::shared_ptr<mm::VertexSequenceErrorFunctionT<float>>>(m, "VertexSequenceErrorFunction")
+      std::shared_ptr<mm::VertexSequenceErrorFunctionT<float>>>(
+      m,
+      "VertexSequenceErrorFunction",
+      R"(A sequence error function that penalizes deviation of mesh vertex velocities between consecutive frames from target velocities.)")
       .def(
           "__repr__",
           [](const mm::VertexSequenceErrorFunctionT<float>& self) {
@@ -609,7 +631,9 @@ motion in animations, cloth simulation, or any scenario where smooth vertex move
       mm::SDFCollisionSequenceErrorFunctionT<float>,
       mm::SequenceErrorFunction,
       std::shared_ptr<mm::SDFCollisionSequenceErrorFunctionT<float>>>(
-      m, "SDFCollisionSequenceErrorFunction")
+      m,
+      "SDFCollisionSequenceErrorFunction",
+      R"(A sequence error function that penalizes mesh vertices sweeping through SDF colliders between consecutive frames, which a per-frame collision check can miss.)")
       .def(
           "__repr__",
           [](const mm::SDFCollisionSequenceErrorFunctionT<float>& self) {

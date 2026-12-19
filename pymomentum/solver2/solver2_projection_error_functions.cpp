@@ -28,7 +28,12 @@ namespace pymomentum {
 
 void addProjectionErrorFunctions(py::module_& m) {
   // Projection error function
-  py::class_<mm::ProjectionConstraintDataT<float>>(m, "ProjectionConstraint")
+  py::class_<mm::ProjectionConstraintDataT<float>>(
+      m,
+      "ProjectionConstraint",
+      R"(A single projection constraint: a point, defined by an offset from a parent joint, whose projection through a 3x4 camera matrix should match a 2D target.
+
+Instances are read-only and are returned by the ``constraints`` property of :class:`ProjectionErrorFunction`.)")
       .def(
           "__repr__",
           [](const mm::ProjectionConstraintDataT<float>& self) {

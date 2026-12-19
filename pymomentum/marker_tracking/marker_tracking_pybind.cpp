@@ -285,7 +285,7 @@ PYBIND11_MODULE(marker_tracking, m) {
   auto gapFillConfig = py::class_<momentum::GapFillConfig>(
       m, "GapFillConfig", "Config for marker gap filling and dropout blending");
 
-  gapFillConfig.def(py::init<>())
+  gapFillConfig.def(py::init<>(), "Creates a gap fill config with default values.")
       .def(
           "__repr__",
           [](const momentum::GapFillConfig& self) {
@@ -606,7 +606,7 @@ Controls how data glove observations are integrated into the marker tracking
 solver, including constraint weights and which wrist joints to attach glove
 bones to.)");
 
-  gloveConfig.def(py::init<>())
+  gloveConfig.def(py::init<>(), "Creates a glove config with default values.")
       .def(
           "__repr__",
           [](const momentum::GloveConfig& self) {
@@ -691,7 +691,7 @@ and orientation of a finger joint in the glove's local coordinate frame.)");
 Each observation maps a detected 2D pixel location to a specific locator on the
 character skeleton. The confidence score is used as a weight multiplier.)");
 
-  keypointObservation.def(py::init<>())
+  keypointObservation.def(py::init<>(), "Creates an observation with default values.")
       .def(
           py::init([](size_t locatorIndex, const Eigen::Vector2f& target, float confidence) {
             momentum::KeypointObservation obs;
@@ -700,6 +700,11 @@ character skeleton. The confidence score is used as a weight multiplier.)");
             obs.confidence = confidence;
             return obs;
           }),
+          R"(Creates a keypoint observation.
+
+:param locator_index: Index into the character's locator list.
+:param target: Target 2D pixel coordinates.
+:param confidence: Detection confidence, used as a weight multiplier.)",
           py::arg("locator_index"),
           py::arg("target"),
           py::arg("confidence") = 1.0f)
@@ -724,7 +729,7 @@ character skeleton. The confidence score is used as a weight multiplier.)");
 Groups a camera (with intrinsics and extrinsics) together with per-frame 2D keypoint
 observations detected in that camera's image stream.)");
 
-  cameraKeypointData.def(py::init<>())
+  cameraKeypointData.def(py::init<>(), "Creates empty camera keypoint data.")
       .def(
           py::init([](const momentum::Camera& camera,
                       const std::vector<std::vector<momentum::KeypointObservation>>& frameData) {
@@ -733,6 +738,10 @@ observations detected in that camera's image stream.)");
             data.frameData = frameData;
             return data;
           }),
+          R"(Creates keypoint data for one camera.
+
+:param camera: The :class:`pymomentum.camera.Camera`, with world-space extrinsics.
+:param frame_data: For each frame, the list of :class:`KeypointObservation` detected in this camera.)",
           py::arg("camera"),
           py::arg("frame_data"))
       .def_readwrite(
@@ -747,6 +756,20 @@ observations detected in that camera's image stream.)");
   m.def(
       "process_marker_file",
       &momentum::processMarkerFile,
+      R"(Runs marker tracking on a marker file and writes the resulting motion to a file.
+
+This is the file-based counterpart of :func:`process_markers`: it loads the character described
+by ``model_options``, reads the markers from ``input_marker_file`` (e.g. a .c3d file), optionally
+calibrates the character, tracks every frame and saves the character, motion and markers.
+
+:param input_marker_file: Path to the input marker file, e.g. a .c3d file.
+:param output_file: Path of the output file (.glb, .gltf or .fbx).
+:param tracking_config: Config for per-frame tracking.
+:param calibration_config: Config for calibration.
+:param model_options: Paths to the character model, parameter definition and locators.
+:param calibrate: Whether to calibrate the character's scale and locators before tracking.
+:param first_frame: First frame to process.
+:param max_frames: Maximum number of frames to process; 0 processes all frames.)",
       py::arg("input_marker_file"),
       py::arg("output_file"),
       py::arg("tracking_config"),
@@ -953,6 +976,19 @@ characters wearing data gloves alongside optical markers.
               "Inconsistent number of parameters in motion matrix with the character parameter transform");
         }
       },
+      R"(Saves a character and its motion to a .glb, .gltf or .fbx file, chosen from the extension.
+
+Marker data is only saved to .glb and .gltf files.
+
+:param out_file: Path of the output file.
+:param character: The character to save.
+:param identity: Identity model parameters; only the scaling parameters are used.  They are saved
+    as the character's identity and subtracted from the scaling parameters of ``motion``.  Pass an
+    empty array for a zero identity.
+:param motion: Model parameters for each frame, including the identity, as an (n_frames x n_params) array.
+:param marker_data: Marker observations for each frame.
+:param fps: Frame rate of the motion.
+:param save_marker_mesh: Whether to save a visible cube mesh for each marker.)",
       py::arg("out_file"),
       py::arg("character"),
       py::arg("identity"),
@@ -986,6 +1022,16 @@ characters wearing data gloves alongside optical markers.
         auto finalMotionTransposed = Eigen::MatrixXf(finalMotion.transpose());
         return finalMotionTransposed;
       },
+      R"(Refines an already tracked motion, e.g. adding temporal smoothing or solving for extra degrees of freedom.
+
+:param character: The character used for tracking.
+:param identity: Identity model parameters.  If non-empty, their scaling parameters are added to
+    those of ``motion``, which is assumed not to contain the identity (e.g. a motion read from a
+    .glb file).  If empty, ``motion`` must already contain the identity.
+:param motion: Model parameters for each frame, as an (n_frames x n_params) array.
+:param marker_data: Marker observations for each frame.
+:param refine_config: Config controlling the refinement.
+:return: The refined motion, as an (n_frames x n_params) array.)",
       py::arg("character"),
       py::arg("identity"),
       py::arg("motion"),

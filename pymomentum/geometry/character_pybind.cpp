@@ -180,6 +180,14 @@ void registerCharacterBindings(py::class_<mm::Character>& characterClass) {
             character.locators = locators;
             return character;
           }),
+          R"(Creates a character without a mesh.
+
+Use :meth:`with_mesh_and_skin_weights` to add a skinned mesh.
+
+:param name: Name of the character.
+:param skeleton: The character's :class:`Skeleton`.
+:param parameter_transform: The :class:`ParameterTransform` mapping model parameters to joint parameters.
+:param locators: Locators attached to the skeleton's joints.)",
           py::arg("name"),
           py::arg("skeleton"),
           py::arg("parameter_transform"),
@@ -443,7 +451,8 @@ void registerCharacterBindings(py::class_<mm::Character>& characterClass) {
           "has_mesh",
           [](const mm::Character& c) -> bool {
             return static_cast<bool>(c.mesh) && static_cast<bool>(c.skinWeights);
-          })
+          },
+          "True if the character has both a mesh and skin weights.")
       .def_property_readonly(
           "skin_weights",
           [](const mm::Character& c) -> std::unique_ptr<mm::SkinWeights> {
