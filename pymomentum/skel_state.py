@@ -362,11 +362,9 @@ def from_matrix(matrices: torch.Tensor) -> torch.Tensor:
     """
     Convert 4x4 matrices to skeleton states.  Assumes that the scale is uniform.
 
-    Args:
-        matrices (torch.Tensor): A tensor of 4x4 matrices.
+    :param matrices: A tensor of 4x4 matrices.
 
-    Returns:
-        torch.Tensor: The corresponding skeleton states.
+    :return: The corresponding skeleton states.
     """
     return skel_state_torch.from_matrix(matrices)
 

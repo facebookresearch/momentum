@@ -154,23 +154,23 @@ class Skeleton(torch.nn.Module):
         The TRS format is useful for applications that need explicit access to individual
         transformation components and can be more efficient than the skeleton state format.
 
-        Args:
-            joint_parameters: Joint parameters tensor of shape (batch_size, num_joints * 7)
-                or (batch_size, num_joints, 7). Each joint has 7 parameters:
-                - [0:3] translation offset
-                - [3:6] euler xyz rotation angles
-                - [6] log2 scale factor
+        :param joint_parameters: Joint parameters tensor of shape (batch_size, num_joints * 7)
+            or (batch_size, num_joints, 7). Each joint has 7 parameters:
 
-        Returns:
-            TRS transform tuple (translation, rotation_matrix, scale) where:
-                - translation: Local joint translations, shape (batch_size, num_joints, 3)
-                - rotation_matrix: Local joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
-                - scale: Local joint scales, shape (batch_size, num_joints, 1)
+            - [0:3] translation offset
+            - [3:6] euler xyz rotation angles
+            - [6] log2 scale factor
 
-        Raises:
-            RuntimeError: If the character has no skeleton
+        :return: TRS transform tuple (translation, rotation_matrix, scale) where:
 
-        Note:
+            - translation: Local joint translations, shape (batch_size, num_joints, 3)
+            - rotation_matrix: Local joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
+            - scale: Local joint scales, shape (batch_size, num_joints, 1)
+
+        :raises RuntimeError: If the character has no skeleton
+
+        .. note::
+
             This function is equivalent to joint_parameters_to_local_skeleton_state() but
             returns the TRS format instead of the 8-parameter skeleton state format.
             It uses the TRS backend for efficient computation.
@@ -203,23 +203,23 @@ class Skeleton(torch.nn.Module):
         converting joint parameters to local TRS state and then to global TRS state in
         a single call. This is more efficient than calling the two-step process separately.
 
-        Args:
-            joint_parameters: Joint parameters tensor of shape (batch_size, num_joints * 7)
-                or (batch_size, num_joints, 7). Each joint has 7 parameters:
-                - [0:3] translation offset
-                - [3:6] euler xyz rotation angles
-                - [6] log2 scale factor
+        :param joint_parameters: Joint parameters tensor of shape (batch_size, num_joints * 7)
+            or (batch_size, num_joints, 7). Each joint has 7 parameters:
 
-        Returns:
-            TRS transform tuple (translation, rotation_matrix, scale) where:
-                - translation: Global joint translations, shape (batch_size, num_joints, 3)
-                - rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
-                - scale: Global joint scales, shape (batch_size, num_joints, 1)
+            - [0:3] translation offset
+            - [3:6] euler xyz rotation angles
+            - [6] log2 scale factor
 
-        Raises:
-            RuntimeError: If the character has no skeleton
+        :return: TRS transform tuple (translation, rotation_matrix, scale) where:
 
-        Note:
+            - translation: Global joint translations, shape (batch_size, num_joints, 3)
+            - rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
+            - scale: Global joint scales, shape (batch_size, num_joints, 1)
+
+        :raises RuntimeError: If the character has no skeleton
+
+        .. note::
+
             This is equivalent to calling joint_parameters_to_local_trs() followed by
             local_trs_to_global_trs(), but more efficient as it avoids intermediate steps.
         """
@@ -252,19 +252,20 @@ class Skeleton(torch.nn.Module):
         to compute the global joint transformations. This is useful when you have
         local TRS states from other sources and need to convert them to global states.
 
-        Args:
-            local_trs: Local TRS transform tuple (translation, rotation_matrix, scale) where:
-                - translation: Local joint translations, shape (batch_size, num_joints, 3)
-                - rotation_matrix: Local joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
-                - scale: Local joint scales, shape (batch_size, num_joints, 1)
+        :param local_trs: Local TRS transform tuple (translation, rotation_matrix, scale) where:
 
-        Returns:
-            TRS transform tuple (translation, rotation_matrix, scale) where:
-                - translation: Global joint translations, shape (batch_size, num_joints, 3)
-                - rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
-                - scale: Global joint scales, shape (batch_size, num_joints, 1)
+            - translation: Local joint translations, shape (batch_size, num_joints, 3)
+            - rotation_matrix: Local joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
+            - scale: Local joint scales, shape (batch_size, num_joints, 1)
 
-        Note:
+        :return: TRS transform tuple (translation, rotation_matrix, scale) where:
+
+            - translation: Global joint translations, shape (batch_size, num_joints, 3)
+            - rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
+            - scale: Global joint scales, shape (batch_size, num_joints, 1)
+
+        .. note::
+
             This function uses the TRS backend for efficient forward kinematics computation.
         """
         local_state_t, local_state_r, local_state_s = local_trs
@@ -295,19 +296,20 @@ class Skeleton(torch.nn.Module):
         The computation is fully vectorized and parallel across all joints, making it
         efficient for GPU execution.
 
-        Args:
-            global_trs: Global TRS transform tuple (translation, rotation_matrix, scale) where:
-                - translation: Global joint translations, shape (batch_size, num_joints, 3)
-                - rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
-                - scale: Global joint scales, shape (batch_size, num_joints, 1)
+        :param global_trs: Global TRS transform tuple (translation, rotation_matrix, scale) where:
 
-        Returns:
-            TRS transform tuple (translation, rotation_matrix, scale) where:
-                - translation: Local joint translations, shape (batch_size, num_joints, 3)
-                - rotation_matrix: Local joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
-                - scale: Local joint scales, shape (batch_size, num_joints, 1)
+            - translation: Global joint translations, shape (batch_size, num_joints, 3)
+            - rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
+            - scale: Global joint scales, shape (batch_size, num_joints, 1)
 
-        Note:
+        :return: TRS transform tuple (translation, rotation_matrix, scale) where:
+
+            - translation: Local joint translations, shape (batch_size, num_joints, 3)
+            - rotation_matrix: Local joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
+            - scale: Local joint scales, shape (batch_size, num_joints, 1)
+
+        .. note::
+
             For root joints (parent index == -1), the global transform is returned as-is
             since they have no parent. This is the inverse operation of local_trs_to_global_trs().
         """
@@ -580,18 +582,18 @@ class LinearBlendSkinning(torch.nn.Module):
         using the TRS backend. This is useful when working directly with TRS representations
         or when you want to avoid conversions to skeleton state format.
 
-        Args:
-            global_trs: Global TRS transform tuple (translation, rotation_matrix, scale) where:
-                - translation: Global joint translations, shape (batch_size, num_joints, 3)
-                - rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
-                - scale: Global joint scales, shape (batch_size, num_joints, 1)
-            rest_vertex_positions: Rest vertex positions, shape (batch_size, num_vertices, 3)
-                or (num_vertices, 3) which will be expanded to batch size
+        :param global_trs: Global TRS transform tuple (translation, rotation_matrix, scale) where:
 
-        Returns:
-            skinned_vertices: Skinned vertex positions, shape (batch_size, num_vertices, 3)
+            - translation: Global joint translations, shape (batch_size, num_joints, 3)
+            - rotation_matrix: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
+            - scale: Global joint scales, shape (batch_size, num_joints, 1)
+        :param rest_vertex_positions: Rest vertex positions, shape (batch_size, num_vertices, 3)
+            or (num_vertices, 3) which will be expanded to batch size
 
-        Note:
+        :return: Skinned vertex positions, shape (batch_size, num_vertices, 3)
+
+        .. note::
+
             This method uses the TRS backend skinning function for efficient computation.
         """
         global_state_t, global_state_r, global_state_s = global_trs
@@ -627,16 +629,15 @@ class LinearBlendSkinning(torch.nn.Module):
         tensors instead of the TRS tuple format. Internally, it creates a tuple
         and delegates to skin_with_trs().
 
-        Args:
-            global_state_t: Global joint translations, shape (batch_size, num_joints, 3)
-            global_state_r: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
-            global_state_s: Global joint scales, shape (batch_size, num_joints, 1)
-            rest_vertex_positions: Rest vertex positions, shape (batch_size, num_vertices, 3) or (num_vertices, 3) which will be expanded to batch size
+        :param global_state_t: Global joint translations, shape (batch_size, num_joints, 3)
+        :param global_state_r: Global joint rotations as 3x3 matrices, shape (batch_size, num_joints, 3, 3)
+        :param global_state_s: Global joint scales, shape (batch_size, num_joints, 1)
+        :param rest_vertex_positions: Rest vertex positions, shape (batch_size, num_vertices, 3) or (num_vertices, 3) which will be expanded to batch size
 
-        Returns:
-            skinned_vertices: Skinned vertex positions, shape (batch_size, num_vertices, 3)
+        :return: Skinned vertex positions, shape (batch_size, num_vertices, 3)
 
-        Note:
+        .. note::
+
             This method is provided for backward compatibility. New code should use
             skin_with_trs() with the TRS tuple interface.
         """
@@ -1094,11 +1095,9 @@ class Character(torch.nn.Module):
         coefficients are returned in blend shape order, ready to pass to :attr:`blend_shape`, and
         blend shapes not driven by any model parameter get a coefficient of zero.
 
-        Args:
-            model_parameters: Model parameters, shape ``(..., n_model_params)``.
+        :param model_parameters: Model parameters, shape ``(..., n_model_params)``.
 
-        Returns:
-            Blend shape coefficients, shape ``(..., n_blend_shapes)``.
+        :return: Blend shape coefficients, shape ``(..., n_blend_shapes)``.
         """
         if not hasattr(self, "parameter_transform"):
             raise RuntimeError(
