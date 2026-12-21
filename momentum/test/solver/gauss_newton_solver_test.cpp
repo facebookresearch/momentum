@@ -238,6 +238,119 @@ class LargeErrorSolverFunction : public SolverFunctionT<float> {
   void setEnabledParameters(const ParameterSet& /* parameterSet */) override {}
 };
 
+// Residuals x_i - 1 and x_i + 1: minimum error numParameters at x = 0. JtJ = 2I, so one
+// Gauss-Newton step reaches it.
+class NonzeroMinimumSolverFunction : public SolverFunctionT<float> {
+ public:
+  explicit NonzeroMinimumSolverFunction(size_t numParameters) {
+    this->numParameters_ = numParameters;
+    this->actualParameters_ = numParameters;
+  }
+
+  double getError(const VectorX<float>& parameters) override {
+    return parameters.cast<double>().squaredNorm() + static_cast<double>(parameters.size());
+  }
+
+  double getGradient(const VectorX<float>& parameters, VectorX<float>& gradient) override {
+    gradient = 2.0f * parameters;
+    return getError(parameters);
+  }
+
+  void initializeJacobianComputation(const VectorX<float>& /* parameters */) override {}
+
+  [[nodiscard]] size_t getJacobianBlockCount() const override {
+    return numParameters_;
+  }
+
+  [[nodiscard]] size_t getJacobianBlockSize(size_t blockIndex) const override {
+    return blockIndex < numParameters_ ? 2 : 0;
+  }
+
+  double computeJacobianBlock(
+      const VectorX<float>& parameters,
+      size_t blockIndex,
+      Eigen::Ref<MatrixX<float>> jacobianBlock,
+      Eigen::Ref<VectorX<float>> residualBlock,
+      size_t& actualRows) override {
+    const auto i = static_cast<Eigen::Index>(blockIndex);
+    jacobianBlock.topRows(2).setZero();
+    jacobianBlock.col(i).head(2).setOnes();
+    residualBlock(0) = parameters(i) - 1.0f;
+    residualBlock(1) = parameters(i) + 1.0f;
+    actualRows = 2;
+    return 0.5 * residualBlock.head(2).cast<double>().squaredNorm();
+  }
+
+  void finalizeJacobianComputation() override {}
+
+  void updateParameters(VectorX<float>& parameters, const VectorX<float>& delta) override {
+    parameters -= delta;
+  }
+
+  void setEnabledParameters(const ParameterSet& parameterSet) override {
+    actualParameters_ = 0;
+    for (size_t i = 0; i < numParameters_; ++i) {
+      if (parameterSet.test(i)) {
+        actualParameters_ = i + 1;
+      }
+    }
+  }
+};
+
+// Residual atan(x): from x = 2 the full Gauss-Newton step overshoots and increases the error.
+class OvershootSolverFunction : public SolverFunctionT<float> {
+ public:
+  OvershootSolverFunction() {
+    this->numParameters_ = 1;
+    this->actualParameters_ = 1;
+  }
+
+  double getError(const VectorX<float>& parameters) override {
+    const double residual = std::atan(static_cast<double>(parameters(0)));
+    return 0.5 * residual * residual;
+  }
+
+  double getGradient(const VectorX<float>& parameters, VectorX<float>& gradient) override {
+    gradient.resize(1);
+    gradient(0) = std::atan(parameters(0)) / (1.0f + parameters(0) * parameters(0));
+    return getError(parameters);
+  }
+
+  void initializeJacobianComputation(const VectorX<float>& /* parameters */) override {}
+
+  [[nodiscard]] size_t getJacobianBlockCount() const override {
+    return 1;
+  }
+
+  [[nodiscard]] size_t getJacobianBlockSize(size_t blockIndex) const override {
+    return blockIndex == 0 ? 1 : 0;
+  }
+
+  double computeJacobianBlock(
+      const VectorX<float>& parameters,
+      size_t blockIndex,
+      Eigen::Ref<MatrixX<float>> jacobianBlock,
+      Eigen::Ref<VectorX<float>> residualBlock,
+      size_t& actualRows) override {
+    if (blockIndex != 0) {
+      actualRows = 0;
+      return 0.0;
+    }
+    jacobianBlock(0, 0) = 1.0f / (1.0f + parameters(0) * parameters(0));
+    residualBlock(0) = std::atan(parameters(0));
+    actualRows = 1;
+    return getError(parameters);
+  }
+
+  void finalizeJacobianComputation() override {}
+
+  void updateParameters(VectorX<float>& parameters, const VectorX<float>& delta) override {
+    parameters -= delta;
+  }
+
+  void setEnabledParameters(const ParameterSet& /* parameterSet */) override {}
+};
+
 // Simple test to verify that the Gauss-Newton solver exists
 TEST(GaussNewtonSolverTest, SolverExists) {
   // This test doesn't actually test any functionality,
@@ -987,6 +1100,72 @@ TEST(GaussNewtonSolverTest, LineSearchAcceptsStepWhenErrorExceedsFloatRange) {
   sparseSolver.solve(sparseParameters);
   EXPECT_LT(std::abs(sparseParameters(0)), 1.0f) << "sparse solver";
   EXPECT_LT(function.getError(sparseParameters), 1e-6 * initialError) << "sparse solver";
+}
+
+// Near a minimum with error far above zero, the line search takes the full step on every JtJ path.
+// Disabled parameter 1 leaves a gap in the enabled set.
+TEST(GaussNewtonSolverTest, LineSearchTakesFullStepNearNonzeroMinimum) {
+  struct Config {
+    bool useBlockJtJ;
+    bool useSparseJtJ;
+  };
+  for (const auto& config :
+       {Config{.useBlockJtJ = false, .useSparseJtJ = false},
+        Config{.useBlockJtJ = false, .useSparseJtJ = true},
+        Config{.useBlockJtJ = true, .useSparseJtJ = false}}) {
+    SCOPED_TRACE(
+        ::testing::Message() << "useBlockJtJ=" << config.useBlockJtJ
+                             << " useSparseJtJ=" << config.useSparseJtJ);
+
+    NonzeroMinimumSolverFunction function(3);
+    ParameterSet enabledParameters;
+    enabledParameters.set(0);
+    enabledParameters.set(2);
+
+    GaussNewtonSolverOptions options;
+    options.maxIterations = 1;
+    options.minIterations = 1;
+    options.verbose = false;
+    options.regularization = 0.0f;
+    options.doLineSearch = true;
+    options.useBlockJtJ = config.useBlockJtJ;
+    options.useSparseJtJ = config.useSparseJtJ;
+    GaussNewtonSolverT<float> solver(options, &function);
+    solver.setEnabledParameters(enabledParameters);
+
+    VectorX<float> parameters(3);
+    parameters << 0.01f, 10.0f, -0.02f;
+    solver.solve(parameters);
+
+    const VectorX<float> expected = (VectorX<float>(3) << 0.0f, 10.0f, 0.0f).finished();
+    EXPECT_LE((parameters - expected).norm(), 1e-6f);
+    EXPECT_NEAR(function.getError(parameters), function.getError(expected), 1e-9);
+  }
+}
+
+// atan(x) from x = 2: the full step increases the error, so the line search takes half of it.
+TEST(GaussNewtonSolverTest, LineSearchBacktracksOvershootingStep) {
+  OvershootSolverFunction function;
+
+  GaussNewtonSolverOptions options;
+  options.maxIterations = 1;
+  options.minIterations = 1;
+  options.verbose = false;
+  options.regularization = 0.0f;
+  options.doLineSearch = true;
+  GaussNewtonSolverT<float> solver(options, &function);
+
+  const float x0 = 2.0f;
+  const float fullStep = std::atan(x0) * (1.0f + x0 * x0);
+  const VectorX<float> fullStepParameters = VectorX<float>::Constant(1, x0 - fullStep);
+  const VectorX<float> initialParameters = VectorX<float>::Constant(1, x0);
+  ASSERT_GT(function.getError(fullStepParameters), function.getError(initialParameters));
+
+  VectorX<float> parameters = initialParameters;
+  solver.solve(parameters);
+
+  EXPECT_NEAR(parameters(0), x0 - 0.5f * fullStep, 1e-5f);
+  EXPECT_LT(function.getError(parameters), function.getError(initialParameters));
 }
 
 } // namespace
