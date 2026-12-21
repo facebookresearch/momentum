@@ -66,9 +66,9 @@ class SparseGaussNewtonSolverT : public SolverT<T> {
   void initializeSolver() final;
 
  private:
-  /// Updates parameters using the computed step direction
+  /// Updates parameters using the computed step, with Armijo backtracking if line search is enabled
   ///
-  /// Optionally performs line search if enabled
+  /// @param delta The step for all parameters; only its first actualParameters_ entries are nonzero
   void updateParameters(Eigen::VectorX<T>& delta);
 
   /// Whether to use pre-computed JᵀJ and JᵀR from solver function

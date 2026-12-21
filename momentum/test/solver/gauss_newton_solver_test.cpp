@@ -1168,4 +1168,64 @@ TEST(GaussNewtonSolverTest, LineSearchBacktracksOvershootingStep) {
   EXPECT_LT(function.getError(parameters), function.getError(initialParameters));
 }
 
+// Near a minimum with error far above zero, the line search takes the full step. Disabled
+// parameter 2 makes delta longer than JtR.
+TEST(SparseGaussNewtonSolverTest, LineSearchTakesFullStepNearNonzeroMinimum) {
+  for (const bool useBlockJtJ : {false, true}) {
+    SCOPED_TRACE(::testing::Message() << "useBlockJtJ=" << useBlockJtJ);
+
+    NonzeroMinimumSolverFunction function(3);
+    ParameterSet enabledParameters;
+    enabledParameters.set(0);
+    enabledParameters.set(1);
+
+    SparseGaussNewtonSolverOptions options;
+    options.maxIterations = 1;
+    options.minIterations = 1;
+    options.verbose = false;
+    options.regularization = 0.0f;
+    options.doLineSearch = true;
+    options.useBlockJtJ = useBlockJtJ;
+    SparseGaussNewtonSolverT<float> solver(options, &function);
+    solver.setEnabledParameters(enabledParameters);
+
+    VectorX<float> parameters(3);
+    parameters << 0.01f, -0.02f, 10.0f;
+    solver.solve(parameters);
+
+    const VectorX<float> expected = (VectorX<float>(3) << 0.0f, 0.0f, 10.0f).finished();
+    EXPECT_LE((parameters - expected).norm(), 1e-6f);
+    EXPECT_NEAR(function.getError(parameters), function.getError(expected), 1e-9);
+  }
+}
+
+TEST(SparseGaussNewtonSolverTest, LineSearchBacktracksOvershootingStep) {
+  for (const bool useBlockJtJ : {false, true}) {
+    SCOPED_TRACE(::testing::Message() << "useBlockJtJ=" << useBlockJtJ);
+
+    OvershootSolverFunction function;
+
+    SparseGaussNewtonSolverOptions options;
+    options.maxIterations = 1;
+    options.minIterations = 1;
+    options.verbose = false;
+    options.regularization = 0.0f;
+    options.doLineSearch = true;
+    options.useBlockJtJ = useBlockJtJ;
+    SparseGaussNewtonSolverT<float> solver(options, &function);
+
+    const float x0 = 2.0f;
+    const float fullStep = std::atan(x0) * (1.0f + x0 * x0);
+    const VectorX<float> fullStepParameters = VectorX<float>::Constant(1, x0 - fullStep);
+    const VectorX<float> initialParameters = VectorX<float>::Constant(1, x0);
+    ASSERT_GT(function.getError(fullStepParameters), function.getError(initialParameters));
+
+    VectorX<float> parameters = initialParameters;
+    solver.solve(parameters);
+
+    EXPECT_NEAR(parameters(0), x0 - 0.5f * fullStep, 1e-5f);
+    EXPECT_LT(function.getError(parameters), function.getError(initialParameters));
+  }
+}
+
 } // namespace
