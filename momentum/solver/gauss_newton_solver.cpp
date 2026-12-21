@@ -301,13 +301,16 @@ void GaussNewtonSolverT<T>::updateParameters(Eigen::VectorX<T>& delta) {
 
   MT_PROFILE_EVENT("Line search");
 
-  // The errors are double even when T is float, so the sufficient-decrease test is done in double.
-  // A float threshold loses precision and becomes infinity once the error exceeds the float range.
-  static constexpr double kC1 = 1e-3;
+  // Armijo test, as in the QR solver. Done in double because the errors are double; a float
+  // threshold overflows for large errors.
+  static constexpr double kC1 = 1e-4;
   static constexpr T kTau = 0.5;
   static constexpr size_t kMaxLineSearchSteps = 10;
 
-  const double scaledError = kC1 * this->error_;
+  const auto nSubsetParams = gsl::narrow_cast<Eigen::Index>(enabledParameters_.size());
+  const double predictedDecrease =
+      JtR_.head(nSubsetParams).template cast<double>().dot(subsetDelta_.template cast<double>());
+  const double scaledDecrease = kC1 * predictedDecrease;
   parametersOrig_ = this->parameters_;
   T lineSearchScale = 1.0;
 
@@ -317,7 +320,7 @@ void GaussNewtonSolverT<T>::updateParameters(Eigen::VectorX<T>& delta) {
     this->solverFunction_->updateParameters(this->parameters_, lineSearchScale * delta);
 
     const double errorNew = this->solverFunction_->getError(this->parameters_);
-    if ((this->error_ - errorNew) >= static_cast<double>(lineSearchScale) * scaledError) {
+    if ((this->error_ - errorNew) >= static_cast<double>(lineSearchScale) * scaledDecrease) {
       break;
     }
 
