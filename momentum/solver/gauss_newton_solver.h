@@ -99,9 +99,9 @@ class GaussNewtonSolverT : public SolverT<T> {
   void initializeSolver() final;
 
  private:
-  /// Updates parameters using the computed step direction
+  /// Updates parameters using the computed step, with Armijo backtracking if line search is enabled
   ///
-  /// Optionally performs line search if enabled
+  /// @param delta The step for all parameters (subsetDelta_ mapped to the full set)
   void updateParameters(Eigen::VectorX<T>& delta);
 
   /// Builds enabled parameters mapping from activeParameters_ bitset
