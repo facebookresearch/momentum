@@ -322,6 +322,89 @@ namespace {
 // STEP 2: FAST MARCHING PROPAGATION
 // ================================================================================================
 
+template <typename ScalarType>
+using FastMarchingQueue = std::priority_queue<
+    FastMarchingVoxelT<ScalarType>,
+    std::vector<FastMarchingVoxelT<ScalarType>>,
+    std::greater<>>;
+
+size_t voxelLinearIndex(
+    const Eigen::Vector3<Index>& voxelIndex,
+    const Eigen::Vector3<Index>& resolution) {
+  const auto resX = static_cast<size_t>(resolution.x());
+  const auto resY = static_cast<size_t>(resolution.y());
+  return static_cast<size_t>(voxelIndex.x()) + static_cast<size_t>(voxelIndex.y()) * resX +
+      static_cast<size_t>(voxelIndex.z()) * resX * resY;
+}
+
+/**
+ * Return the minimum KNOWN neighbor distance along a single compile-time grid axis.
+ */
+template <int Axis, typename ScalarType>
+ScalarType minKnownAxisDistance(
+    const SignedDistanceField<ScalarType>& sdf,
+    const Eigen::Vector3<Index>& voxelIndex,
+    const Eigen::Vector3<Index>& resolution,
+    std::span<const VoxelState> states) {
+  ScalarType minDist = std::numeric_limits<ScalarType>::max();
+
+  if (voxelIndex[Axis] > 0) {
+    Eigen::Vector3<Index> neighbor = voxelIndex;
+    neighbor[Axis] -= 1;
+    const size_t idx = voxelLinearIndex(neighbor, resolution);
+    if (states[idx] == VoxelState::KNOWN) {
+      minDist = std::min(minDist, sdf.at(neighbor.x(), neighbor.y(), neighbor.z()));
+    }
+  }
+  if (voxelIndex[Axis] < resolution[Axis] - 1) {
+    Eigen::Vector3<Index> neighbor = voxelIndex;
+    neighbor[Axis] += 1;
+    const size_t idx = voxelLinearIndex(neighbor, resolution);
+    if (states[idx] == VoxelState::KNOWN) {
+      minDist = std::min(minDist, sdf.at(neighbor.x(), neighbor.y(), neighbor.z()));
+    }
+  }
+
+  return minDist;
+}
+
+/**
+ * Solve the upwind Eikonal quadratic sum_i ((T - T_i) / h_i)^2 = 1 for the given terms.
+ */
+template <typename ScalarType, size_t N>
+ScalarType solveUpwindQuadratic(
+    std::span<const std::pair<ScalarType, ScalarType>, N> upwindTerms,
+    ScalarType currentBest) {
+  const ScalarType t0 = upwindTerms[0].first;
+  const ScalarType h0Sq = upwindTerms[0].second * upwindTerms[0].second;
+  ScalarType a = ScalarType{1} / h0Sq;
+  ScalarType bSum = t0 / h0Sq;
+  ScalarType cSum = (t0 * t0) / h0Sq;
+  ScalarType maxT = t0;
+
+  for (size_t i = 1; i < N; ++i) {
+    const ScalarType ti = upwindTerms[i].first;
+    const ScalarType hiSq = upwindTerms[i].second * upwindTerms[i].second;
+    a += ScalarType{1} / hiSq;
+    bSum += ti / hiSq;
+    cSum += (ti * ti) / hiSq;
+    maxT = std::max(maxT, ti);
+  }
+
+  const ScalarType b = -ScalarType{2} * bSum;
+  const ScalarType c = cSum - ScalarType{1};
+  const ScalarType discriminant = b * b - ScalarType{4} * a * c;
+  if (discriminant >= ScalarType{0}) {
+    const ScalarType candidate = (-b + std::sqrt(discriminant)) / (ScalarType{2} * a);
+    // Only use if it satisfies upwind condition and improves previous solution
+    if (candidate >= maxT && candidate < currentBest) {
+      return candidate;
+    }
+  }
+
+  return currentBest;
+}
+
 /**
  * Solve Eikonal equation at a voxel using upwind finite differences.
  * |∇u| = 1, where u is the distance function.
@@ -335,179 +418,68 @@ template <typename ScalarType>
 ScalarType solveEikonal(
     const SignedDistanceField<ScalarType>& sdf,
     const Eigen::Vector3<Index>& voxelIndex,
-    const std::vector<VoxelState>& states) {
+    std::span<const VoxelState> states) {
   const auto& resolution = sdf.resolution();
   const auto voxelSize = sdf.voxelSize();
-
-  // Find minimum known distances in each direction (upwind scheme)
-  ScalarType minDistX = std::numeric_limits<ScalarType>::max();
-  ScalarType minDistY = std::numeric_limits<ScalarType>::max();
-  ScalarType minDistZ = std::numeric_limits<ScalarType>::max();
-
-  // Check X direction neighbors
-  if (voxelIndex.x() > 0) {
-    const size_t idx = (voxelIndex.x() - 1) + voxelIndex.y() * resolution.x() +
-        voxelIndex.z() * resolution.x() * resolution.y();
-    if (states[idx] == VoxelState::KNOWN) {
-      minDistX = std::min(minDistX, sdf.at(voxelIndex.x() - 1, voxelIndex.y(), voxelIndex.z()));
-    }
-  }
-  if (voxelIndex.x() < resolution.x() - 1) {
-    const size_t idx = (voxelIndex.x() + 1) + voxelIndex.y() * resolution.x() +
-        voxelIndex.z() * resolution.x() * resolution.y();
-    if (states[idx] == VoxelState::KNOWN) {
-      minDistX = std::min(minDistX, sdf.at(voxelIndex.x() + 1, voxelIndex.y(), voxelIndex.z()));
-    }
-  }
-
-  // Check Y direction neighbors
-  if (voxelIndex.y() > 0) {
-    const size_t idx = voxelIndex.x() + (voxelIndex.y() - 1) * resolution.x() +
-        voxelIndex.z() * resolution.x() * resolution.y();
-    if (states[idx] == VoxelState::KNOWN) {
-      minDistY = std::min(minDistY, sdf.at(voxelIndex.x(), voxelIndex.y() - 1, voxelIndex.z()));
-    }
-  }
-  if (voxelIndex.y() < resolution.y() - 1) {
-    const size_t idx = voxelIndex.x() + (voxelIndex.y() + 1) * resolution.x() +
-        voxelIndex.z() * resolution.x() * resolution.y();
-    if (states[idx] == VoxelState::KNOWN) {
-      minDistY = std::min(minDistY, sdf.at(voxelIndex.x(), voxelIndex.y() + 1, voxelIndex.z()));
-    }
-  }
-
-  // Check Z direction neighbors
-  if (voxelIndex.z() > 0) {
-    const size_t idx = voxelIndex.x() + voxelIndex.y() * resolution.x() +
-        (voxelIndex.z() - 1) * resolution.x() * resolution.y();
-    if (states[idx] == VoxelState::KNOWN) {
-      minDistZ = std::min(minDistZ, sdf.at(voxelIndex.x(), voxelIndex.y(), voxelIndex.z() - 1));
-    }
-  }
-  if (voxelIndex.z() < resolution.z() - 1) {
-    const size_t idx = voxelIndex.x() + voxelIndex.y() * resolution.x() +
-        (voxelIndex.z() + 1) * resolution.x() * resolution.y();
-    if (states[idx] == VoxelState::KNOWN) {
-      minDistZ = std::min(minDistZ, sdf.at(voxelIndex.x(), voxelIndex.y(), voxelIndex.z() + 1));
-    }
-  }
 
   // Solve Eikonal equation |∇T| = 1/F where F = 1 (speed)
   // Use Godunov's upwind finite difference scheme
 
   // Collect valid upwind differences with their corresponding grid spacing
-  std::vector<std::pair<ScalarType, ScalarType>> validDists; // (distance, grid_spacing)
+  const std::array<ScalarType, 3> axisDists = {
+      minKnownAxisDistance<0>(sdf, voxelIndex, resolution, states),
+      minKnownAxisDistance<1>(sdf, voxelIndex, resolution, states),
+      minKnownAxisDistance<2>(sdf, voxelIndex, resolution, states),
+  };
 
-  if (minDistX < std::numeric_limits<ScalarType>::max()) {
-    validDists.emplace_back(minDistX, voxelSize.x());
-  }
-  if (minDistY < std::numeric_limits<ScalarType>::max()) {
-    validDists.emplace_back(minDistY, voxelSize.y());
-  }
-  if (minDistZ < std::numeric_limits<ScalarType>::max()) {
-    validDists.emplace_back(minDistZ, voxelSize.z());
+  std::array<std::pair<ScalarType, ScalarType>, 3> validDists;
+  size_t validCount = 0;
+  for (int axis = 0; axis < 3; ++axis) {
+    if (axisDists[axis] < std::numeric_limits<ScalarType>::max()) {
+      validDists[validCount++] = {axisDists[axis], voxelSize[axis]};
+    }
   }
 
-  if (validDists.empty()) {
+  if (validCount == 0) {
     return std::numeric_limits<ScalarType>::max();
   }
 
   // Sort by distance (smallest first)
-  std::sort(validDists.begin(), validDists.end());
+  std::sort(validDists.begin(), validDists.begin() + static_cast<std::ptrdiff_t>(validCount));
 
   // Try solving with increasing number of dimensions
-  ScalarType result = std::numeric_limits<ScalarType>::max();
-
   // 1D update: T = T_min + h
-  ScalarType T1 = validDists[0].first + validDists[0].second;
-  result = T1;
+  ScalarType result = validDists[0].first + validDists[0].second;
+  const std::span<const std::pair<ScalarType, ScalarType>> upwindSpan(
+      validDists.data(), validCount);
 
   // 2D update: solve quadratic equation
-  if (validDists.size() >= 2) {
-    const ScalarType T_a = validDists[0].first;
-    const ScalarType T_b = validDists[1].first;
-    const ScalarType h_a = validDists[0].second;
-    const ScalarType h_b = validDists[1].second;
-
-    // Solve: (T-T_a)²/h_a² + (T-T_b)²/h_b² = 1
-    const ScalarType a = ScalarType{1} / (h_a * h_a) + ScalarType{1} / (h_b * h_b);
-    const ScalarType b = -ScalarType{2} * (T_a / (h_a * h_a) + T_b / (h_b * h_b));
-    const ScalarType c = (T_a * T_a) / (h_a * h_a) + (T_b * T_b) / (h_b * h_b) - ScalarType{1};
-
-    const ScalarType discriminant = b * b - ScalarType{4} * a * c;
-    if (discriminant >= ScalarType{0}) {
-      const ScalarType T2 = (-b + std::sqrt(discriminant)) / (ScalarType{2} * a);
-      // Only use if it satisfies upwind condition and improves 1D solution
-      if (T2 >= std::max(T_a, T_b) && T2 < result) {
-        result = T2;
-      }
-    }
+  if (validCount >= 2) {
+    result = solveUpwindQuadratic<ScalarType>(upwindSpan.template first<2>(), result);
   }
 
-  // 3D update: solve cubic equation (simplified)
-  if (validDists.size() >= 3) {
-    const ScalarType T_a = validDists[0].first;
-    const ScalarType T_b = validDists[1].first;
-    const ScalarType T_c = validDists[2].first;
-    const ScalarType h_a = validDists[0].second;
-    const ScalarType h_b = validDists[1].second;
-    const ScalarType h_c = validDists[2].second;
-
-    // Solve: (T-T_a)²/h_a² + (T-T_b)²/h_b² + (T-T_c)²/h_c² = 1
-    const ScalarType a =
-        ScalarType{1} / (h_a * h_a) + ScalarType{1} / (h_b * h_b) + ScalarType{1} / (h_c * h_c);
-    const ScalarType b =
-        -ScalarType{2} * (T_a / (h_a * h_a) + T_b / (h_b * h_b) + T_c / (h_c * h_c));
-    const ScalarType c = (T_a * T_a) / (h_a * h_a) + (T_b * T_b) / (h_b * h_b) +
-        (T_c * T_c) / (h_c * h_c) - ScalarType{1};
-
-    const ScalarType discriminant = b * b - ScalarType{4} * a * c;
-    if (discriminant >= ScalarType{0}) {
-      const ScalarType T3 = (-b + std::sqrt(discriminant)) / (ScalarType{2} * a);
-      // Only use if it satisfies upwind condition and improves 2D solution
-      if (T3 >= std::max({T_a, T_b, T_c}) && T3 < result) {
-        result = T3;
-      }
-    }
+  // 3D update: solve quadratic equation
+  if (validCount >= 3) {
+    result = solveUpwindQuadratic<ScalarType>(upwindSpan.template first<3>(), result);
   }
 
   return result;
 }
 
-} // namespace
-
+/**
+ * Seed the fast marching priority queue with 6-connected UNKNOWN neighbors of known voxels.
+ */
 template <typename ScalarType>
-void fastMarchingPropagate(SignedDistanceField<ScalarType>& sdf) {
+void initializeTrialFrontier(
+    SignedDistanceField<ScalarType>& sdf,
+    std::span<const Eigen::Vector3<Index>> knownVoxels,
+    std::span<VoxelState> states,
+    FastMarchingQueue<ScalarType>& queue) {
   using Vector3i = Eigen::Vector3<Index>;
   using FastMarchingVoxel = FastMarchingVoxelT<ScalarType>;
 
   const auto& resolution = sdf.resolution();
-  const size_t totalVoxels = sdf.totalVoxels();
 
-  // Initialize voxel states
-  std::vector<VoxelState> states(totalVoxels, VoxelState::UNKNOWN);
-
-  // Priority queue for fast marching
-  std::priority_queue<FastMarchingVoxel, std::vector<FastMarchingVoxel>, std::greater<>> queue;
-
-  // Reconstruct known voxels by looking for values smaller than FLT_MAX
-  std::vector<Vector3i> knownVoxels;
-  for (Index i = 0; i < resolution.x(); ++i) {
-    for (Index j = 0; j < resolution.y(); ++j) {
-      for (Index k = 0; k < resolution.z(); ++k) {
-        const ScalarType value = sdf.at(i, j, k);
-        if (value < SignedDistanceField<ScalarType>::kVeryFarDistance) {
-          const Vector3i voxelIdx(i, j, k);
-          knownVoxels.push_back(voxelIdx);
-
-          const size_t linearIdx = i + j * resolution.x() + k * resolution.x() * resolution.y();
-          states[linearIdx] = VoxelState::KNOWN;
-        }
-      }
-    }
-  }
-
-  // Initialize neighbors of known voxels
   for (const auto& knownIdx : knownVoxels) {
     // Add 6-connected neighbors to trial set
     const std::array<Vector3i, 6> neighbors = {
@@ -520,8 +492,7 @@ void fastMarchingPropagate(SignedDistanceField<ScalarType>& sdf) {
 
     for (const auto& neighbor : neighbors) {
       if (sdf.isValidIndex(neighbor.x(), neighbor.y(), neighbor.z())) {
-        const size_t neighborIdx = neighbor.x() + neighbor.y() * resolution.x() +
-            neighbor.z() * resolution.x() * resolution.y();
+        const size_t neighborIdx = voxelLinearIndex(neighbor, resolution);
 
         if (states[neighborIdx] == VoxelState::UNKNOWN) {
           states[neighborIdx] = VoxelState::TRIAL;
@@ -539,6 +510,80 @@ void fastMarchingPropagate(SignedDistanceField<ScalarType>& sdf) {
       }
     }
   }
+}
+
+/**
+ * Fill any remaining UNKNOWN voxels using Euclidean distance to the closest known voxel.
+ */
+template <typename ScalarType>
+void fillRemainingUnknownVoxels(
+    SignedDistanceField<ScalarType>& sdf,
+    std::span<const Eigen::Vector3<Index>> knownVoxels,
+    std::span<const VoxelState> states) {
+  using Vector3i = Eigen::Vector3<Index>;
+
+  const auto& resolution = sdf.resolution();
+
+  for (Index i = 0; i < resolution.x(); ++i) {
+    for (Index j = 0; j < resolution.y(); ++j) {
+      for (Index k = 0; k < resolution.z(); ++k) {
+        const size_t linearIdx = voxelLinearIndex(Vector3i(i, j, k), resolution);
+        if (states[linearIdx] == VoxelState::UNKNOWN ||
+            sdf.at(i, j, k) >= std::numeric_limits<ScalarType>::max()) {
+          // Find the closest known voxel and use distance to it
+          ScalarType minDistance = std::numeric_limits<ScalarType>::max();
+
+          for (const auto& knownIdx : knownVoxels) {
+            const ScalarType knownDist = sdf.at(knownIdx.x(), knownIdx.y(), knownIdx.z());
+            const Vector3i deltaIdx = Vector3i(i, j, k) - knownIdx;
+            const auto deltaWorld = deltaIdx.cast<ScalarType>().cwiseProduct(sdf.voxelSize());
+            const ScalarType spatialDistance = deltaWorld.norm();
+
+            minDistance = std::min(minDistance, knownDist + spatialDistance);
+          }
+
+          sdf.set(i, j, k, minDistance);
+        }
+      }
+    }
+  }
+}
+
+} // namespace
+
+template <typename ScalarType>
+void fastMarchingPropagate(SignedDistanceField<ScalarType>& sdf) {
+  using Vector3i = Eigen::Vector3<Index>;
+  using FastMarchingVoxel = FastMarchingVoxelT<ScalarType>;
+
+  const auto& resolution = sdf.resolution();
+  const size_t totalVoxels = sdf.totalVoxels();
+
+  // Initialize voxel states
+  std::vector<VoxelState> states(totalVoxels, VoxelState::UNKNOWN);
+
+  // Priority queue for fast marching
+  FastMarchingQueue<ScalarType> queue;
+
+  // Reconstruct known voxels by looking for values smaller than FLT_MAX
+  std::vector<Vector3i> knownVoxels;
+  for (Index i = 0; i < resolution.x(); ++i) {
+    for (Index j = 0; j < resolution.y(); ++j) {
+      for (Index k = 0; k < resolution.z(); ++k) {
+        const ScalarType value = sdf.at(i, j, k);
+        if (value < SignedDistanceField<ScalarType>::kVeryFarDistance) {
+          const Vector3i voxelIdx(i, j, k);
+          knownVoxels.push_back(voxelIdx);
+
+          const size_t linearIdx = voxelLinearIndex(voxelIdx, resolution);
+          states[linearIdx] = VoxelState::KNOWN;
+        }
+      }
+    }
+  }
+
+  // Initialize neighbors of known voxels
+  initializeTrialFrontier<ScalarType>(sdf, knownVoxels, states, queue);
 
   // Fast marching main loop
   while (!queue.empty()) {
@@ -546,8 +591,7 @@ void fastMarchingPropagate(SignedDistanceField<ScalarType>& sdf) {
     queue.pop();
 
     const auto& index = current.index;
-    const size_t linearIdx =
-        index.x() + index.y() * resolution.x() + index.z() * resolution.x() * resolution.y();
+    const size_t linearIdx = voxelLinearIndex(index, resolution);
 
     // Skip if already processed (may happen due to multiple updates)
     if (states[linearIdx] == VoxelState::KNOWN) {
@@ -568,8 +612,7 @@ void fastMarchingPropagate(SignedDistanceField<ScalarType>& sdf) {
 
     for (const auto& neighbor : neighbors) {
       if (sdf.isValidIndex(neighbor.x(), neighbor.y(), neighbor.z())) {
-        const size_t neighborIdx = neighbor.x() + neighbor.y() * resolution.x() +
-            neighbor.z() * resolution.x() * resolution.y();
+        const size_t neighborIdx = voxelLinearIndex(neighbor, resolution);
 
         if (states[neighborIdx] == VoxelState::UNKNOWN) {
           states[neighborIdx] = VoxelState::TRIAL;
@@ -596,29 +639,7 @@ void fastMarchingPropagate(SignedDistanceField<ScalarType>& sdf) {
   }
 
   // Fill any remaining unknown voxels using simple distance propagation
-  for (Index i = 0; i < resolution.x(); ++i) {
-    for (Index j = 0; j < resolution.y(); ++j) {
-      for (Index k = 0; k < resolution.z(); ++k) {
-        const size_t linearIdx = i + j * resolution.x() + k * resolution.x() * resolution.y();
-        if (states[linearIdx] == VoxelState::UNKNOWN ||
-            sdf.at(i, j, k) >= std::numeric_limits<ScalarType>::max()) {
-          // Find the closest known voxel and use distance to it
-          ScalarType minDistance = std::numeric_limits<ScalarType>::max();
-
-          for (const auto& knownIdx : knownVoxels) {
-            const ScalarType knownDist = sdf.at(knownIdx.x(), knownIdx.y(), knownIdx.z());
-            const Vector3i deltaIdx = Vector3i(i, j, k) - knownIdx;
-            const auto deltaWorld = deltaIdx.cast<ScalarType>().cwiseProduct(sdf.voxelSize());
-            const ScalarType spatialDistance = deltaWorld.norm();
-
-            minDistance = std::min(minDistance, knownDist + spatialDistance);
-          }
-
-          sdf.set(i, j, k, minDistance);
-        }
-      }
-    }
-  }
+  fillRemainingUnknownVoxels<ScalarType>(sdf, knownVoxels, states);
 }
 
 // ================================================================================================
