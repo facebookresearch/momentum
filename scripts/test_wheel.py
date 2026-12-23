@@ -888,6 +888,9 @@ def test_locally_with_uv(
         uv_path = shutil.which("uv") or "uv"
 
     py_version = f"{py_ver[2]}.{py_ver[3:]}"  # "cp312" -> "3.12"
+    # On Windows, torch also searches the base Python's Library/bin for DLLs.
+    # Use a standalone Python so it can't pick up pixi's copy of PyTorch.
+    python_args = ["--managed-python", "--python", py_version]
 
     with tempfile.TemporaryDirectory() as tmpdir:
         venv_path = Path(tmpdir) / "test_venv"
@@ -900,7 +903,7 @@ def test_locally_with_uv(
 
         print(f"Creating virtual environment with Python {py_version}...")
         result = subprocess.run(
-            [uv_path, "venv", "--python", py_version, str(venv_path)],
+            [uv_path, "venv", *python_args, str(venv_path)],
             capture_output=True,
             text=True,
             encoding="utf-8",
@@ -998,11 +1001,14 @@ def test_locally_with_uv(
         returncode = run_import_tests(python_exe, "core")
         if returncode != 0:
             return returncode
-        scenarios = ["upgrade", "coexist"] if wheel_type == "cpu" else ["upgrade"]
-        for scenario in scenarios:
+
+    # Release each environment before installing another copy of CUDA PyTorch.
+    scenarios = ["upgrade", "coexist"] if wheel_type == "cpu" else ["upgrade"]
+    for scenario in scenarios:
+        with tempfile.TemporaryDirectory() as tmpdir:
             returncode = test_previous_release_install(
                 uv_path,
-                py_version,
+                python_args,
                 Path(tmpdir) / f"{scenario}_venv",
                 scenario,
                 wheel_file,
@@ -1013,12 +1019,12 @@ def test_locally_with_uv(
             )
             if returncode != 0:
                 return returncode
-        return 0
+    return 0
 
 
 def test_previous_release_install(
     uv_path: str,
-    py_version: str,
+    python_args: list[str],
     venv_path: Path,
     scenario: str,
     wheel_file: Path,
@@ -1036,9 +1042,7 @@ def test_previous_release_install(
     """
     old = f"{DIST_NAME_BY_TYPE[wheel_type]}=={PREVIOUS_FULL_PACKAGE_VERSION}"
     print(f"Testing {scenario} from {old}...", flush=True)
-    result = subprocess.run(
-        [uv_path, "venv", "--seed", "--python", py_version, str(venv_path)]
-    )
+    result = subprocess.run([uv_path, "venv", "--seed", *python_args, str(venv_path)])
     if result.returncode != 0:
         return result.returncode
     if sys.platform == "win32":
@@ -1057,7 +1061,8 @@ def test_previous_release_install(
         else [str(core_wheel)]
     )
     for command in (
-        [*pip, "install", "--quiet", *torch],
+        # Reuse uv's torch cache, but test the PyMomentum upgrade with pip.
+        [uv_path, "pip", "install", "--quiet", "--python", python_exe, *torch],
         [*pip, "install", "--quiet", "--only-binary", ":all:", old],
         [*pip, "install", "--upgrade", *new_wheels],
     ):
