@@ -645,7 +645,7 @@ if _HAS_RERUN:  # noqa: C901 — gating block intentionally wraps the whole suit
             # Time columns passed to send_columns must start at frame_offset.
             for call in mock_rec.send_columns.call_args_list:
                 for col in call.kwargs["indexes"]:
-                    if col.timeline_name == "frame_index":
+                    if col.timeline_name() == "frame_index":
                         first_idx = int(np.asarray(col.times)[0])
                         self.assertGreaterEqual(first_idx, offset)
 
