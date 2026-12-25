@@ -205,7 +205,7 @@ jobs:
 
       - name: Set up pixi
         if: steps.should_run.outputs.run == 'true'
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.9.5
+        uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.9.5
         with:
           pixi-version: latest
           cache: true
@@ -313,7 +313,7 @@ jobs:
 
       - name: Set up pixi
         if: steps.should_run.outputs.run == 'true'
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.9.5
+        uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.9.5
         with:
           pixi-version: latest
           cache: true
@@ -616,7 +616,7 @@ jobs:
 
       - name: Set up pixi
         if: steps.should_run.outputs.run == 'true'
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.9.5
+        uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.9.5
         with:
           pixi-version: latest
           cache: true

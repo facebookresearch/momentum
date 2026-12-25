@@ -57,7 +57,7 @@ jobs:
           cuda-version: "12.9.0"
 
       - name: Set up pixi
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.9.5
+        uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.9.5
         with:
           # run-install: false + no environments — we install manually below with retry.
           # cache: false avoids filling /home/runner/.cache/rattler with large CUDA packages.
@@ -132,7 +132,7 @@ jobs:
           cuda-version: "12.9.0"
 
       - name: Set up pixi
-        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.9.5
+        uses: prefix-dev/setup-pixi@d1af373bdf6d2a003fc7eb787cdc422fc85ab0aa # v0.9.5
         with:
           environments: py312-cuda129
           cache: true
