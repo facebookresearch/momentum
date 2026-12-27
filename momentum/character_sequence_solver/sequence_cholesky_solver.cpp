@@ -910,7 +910,9 @@ std::unique_ptr<BlockLdltFactors> factorBlockNormalEquations(
     }
 
     if (bandwidthBlocks > 2) {
-      factors->diagonalFactor(iBlock) = diagonal;
+      // The LDLT below reads only the lower triangle. The upper one has other rounding errors, and
+      // the updates of later blocks would amplify that difference from block to block.
+      factors->diagonalFactor(iBlock) = diagonal.selfadjointView<Eigen::Lower>();
     }
     auto diagonalBlock = factors->lowerFactor(iBlock, iBlock);
     diagonalBlock = diagonal;
