@@ -56,7 +56,10 @@
     "**/webpack-bundle-analyzer/ws": "^7.5.11",
     "**/uuid": ">=14.0.0",
     "**/image-size": "~2.1.0",
-    "**/brace-expansion": "^1.1.22"
+    "**/brace-expansion": "^1.1.22",
+    "**/hast-util-raw": "^9.2.2",
+    "**/cheerio/parse5": "^8.1.1",
+    "**/parse5-htmlparser2-tree-adapter/parse5": "^8.1.1"
   },
   "browserslist": {
     "production": [
