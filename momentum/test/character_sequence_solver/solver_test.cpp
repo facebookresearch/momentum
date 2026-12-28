@@ -616,6 +616,44 @@ TYPED_TEST(SequenceSolverTest, CompareCholeskyScalarLdltWithoutUniversalParamete
   EXPECT_NEAR((parametersBlock - parametersScalar).norm(), T(0), Eps<T>(1e-5f, 1e-8));
 }
 
+TYPED_TEST(SequenceSolverTest, CompareCholeskyLongSequenceWithThreeFrameTerms) {
+  using T = typename TestFixture::Type;
+
+  const Character character = createTestCharacter();
+  ParameterTransformT<T> castedCharacterParameterTransform = character.parameterTransform.cast<T>();
+
+  const ParameterSet universalParams;
+  const size_t nFrames = 400;
+  MultiPoseTestProblem<T> problem(this->rng, character, nFrames, universalParams);
+
+  const auto accelerationError = std::make_shared<AccelerationSequenceErrorFunctionT<T>>(character);
+  accelerationError->setWeight(T(100));
+
+  const auto solve = [&](bool useBlockLdlt) {
+    SequenceSolverFunctionT<T> solverFunction(
+        character, castedCharacterParameterTransform, problem.universalParams, nFrames);
+    for (size_t iFrame = 0; iFrame < nFrames; ++iFrame) {
+      solverFunction.addErrorFunction(iFrame, problem.positionErrors[iFrame]);
+      if (iFrame + 2 < nFrames) {
+        solverFunction.addSequenceErrorFunction(iFrame, accelerationError);
+      }
+    }
+
+    SequenceCholeskySolverOptions options;
+    options.minIterations = 0;
+    options.maxIterations = 1;
+    options.regularization = 0.1f;
+    options.useBlockLdlt = useBlockLdlt;
+
+    SequenceCholeskySolverT<T> solver(options, &solverFunction);
+    Eigen::VectorX<T> parameters = solverFunction.getJoinedParameterVector();
+    solver.solve(parameters);
+    return parameters;
+  };
+
+  EXPECT_NEAR((solve(true) - solve(false)).norm(), T(0), Eps<T>(1e-4f, 1e-8));
+}
+
 TYPED_TEST(SequenceSolverTest, CompareCholeskyMultithreaded) {
   using T = typename TestFixture::Type;
 
