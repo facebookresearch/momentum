@@ -10,9 +10,11 @@
 #include <momentum/character/character.h>
 #include <momentum/character/collision_geometry.h>
 #include <momentum/character/joint.h>
+#include <momentum/character/linear_skinning.h>
 #include <momentum/character/locator.h>
 #include <momentum/character/parameter_transform.h>
 #include <momentum/character/skeleton.h>
+#include <momentum/character/skeleton_state.h>
 #include <momentum/character/skin_weights.h>
 #include <momentum/character/types.h>
 #include <momentum/common/exception.h>
@@ -21,7 +23,9 @@
 #include <momentum/math/mesh.h>
 #include <momentum/math/transform.h>
 #include <momentum/math/types.h>
+#include <algorithm>
 #include <fstream>
+#include <optional>
 #include <sstream>
 
 namespace momentum {
@@ -40,7 +44,7 @@ nlohmann::json eigenToJsonArray(const Eigen::Vector2<T>& vec) {
   return nlohmann::json::array({vec.x(), vec.y()});
 }
 
-/// Helper function to convert Quaternion to JSON array (w, x, y, z)
+/// Helper function to convert Quaternion to JSON array (x, y, z, w)
 template <typename T>
 nlohmann::json eigenToJsonArray(const Eigen::Quaternion<T>& quat) {
   return nlohmann::json::array({quat.x(), quat.y(), quat.z(), quat.w()});
@@ -77,7 +81,7 @@ Eigen::Vector2<T> jsonArrayToEigenVector2(const nlohmann::json& j) {
   return Eigen::Vector2<T>(j[0].get<T>(), j[1].get<T>());
 }
 
-/// Helper function to convert JSON array to Quaternion (w, x, y, z)
+/// Helper function to convert JSON array (x, y, z, w) to Quaternion
 template <typename T>
 Eigen::Quaternion<T> jsonArrayToEigenQuaternion(const nlohmann::json& j) {
   MT_THROW_IF(j.size() != 4, "Expected array of size 4 for Quaternion");
@@ -154,6 +158,72 @@ Skeleton legacySkeletonToMomentum(const nlohmann::json& legacySkeleton) {
   return Skeleton(joints);
 }
 
+// Bones can carry a rest (bind) pose in "RestState", stored like Momentum joint parameters:
+// "Trans", "Rot" (Euler angles in the bone's "RotationOrder") and "Scale". Returns it as joint
+// parameters if any bone's rest pose is nonzero.
+std::optional<JointParameters> legacyRestPoseToMomentum(const nlohmann::json& legacySkeleton) {
+  const auto& bones = legacySkeleton["Bones"];
+  JointParameters restPose = JointParameters::Zero(bones.size() * kParametersPerJoint);
+
+  for (size_t iJoint = 0; iJoint < bones.size(); ++iJoint) {
+    const auto& boneJson = bones[iJoint];
+    if (!boneJson.contains("RestState")) {
+      continue;
+    }
+
+    const auto& restState = boneJson["RestState"];
+    auto params = restPose.v.segment(iJoint * kParametersPerJoint, kParametersPerJoint);
+    if (restState.contains("Trans")) {
+      params.head<3>() = jsonArrayToEigenVector3<float>(restState["Trans"]);
+    }
+    if (restState.contains("Rot")) {
+      params.segment<3>(3) = jsonArrayToEigenVector3<float>(restState["Rot"]);
+    }
+    if (restState.contains("Scale")) {
+      params[6] = restState["Scale"].get<float>();
+    }
+
+    const auto rotationOrder = boneJson.value("RotationOrder", std::string("XYZ"));
+    MT_THROW_IF(
+        rotationOrder != "XYZ" && !(params.segment<3>(3).array() == 0.0f).all(),
+        "Bone '{}' has a rest rotation in rotation order {}; only XYZ is supported",
+        boneJson["Name"].get<std::string>(),
+        rotationOrder);
+  }
+
+  if ((restPose.v.array() == 0.0f).all()) {
+    return std::nullopt;
+  }
+  return restPose;
+}
+
+// Momentum binds meshes at zero joint parameters, so moves a mesh bound at the given rest pose to
+// where the skinning puts it at zero joint parameters.
+void bakeRestPose(
+    const Skeleton& skeleton,
+    const JointParameters& restPose,
+    const SkinWeights& skinWeights,
+    Mesh& mesh) {
+  const SkeletonState restState(restPose, skeleton, false);
+  TransformationList inverseRestPose;
+  inverseRestPose.reserve(restState.jointState.size());
+  for (const auto& jointState : restState.jointState) {
+    inverseRestPose.push_back(jointState.transform.inverse().toAffine3());
+  }
+
+  const SkeletonState zeroState(JointParameters::Zero(restPose.size()), skeleton, false);
+  if (mesh.normals.size() != mesh.vertices.size()) {
+    mesh.vertices = applySSD(inverseRestPose, skinWeights, mesh.vertices, zeroState);
+    mesh.updateNormals();
+    return;
+  }
+
+  applySSD(inverseRestPose, skinWeights, mesh, zeroState, mesh);
+  for (auto& normal : mesh.normals) {
+    normal.normalize();
+  }
+}
+
 nlohmann::json momentumSkeletonToLegacy(const Skeleton& skeleton) {
   nlohmann::json legacySkeleton;
   nlohmann::json bones = nlohmann::json::array();
@@ -209,7 +279,8 @@ std::pair<Mesh, SkinWeights> legacySkinnedModelToMomentum(
     const auto& normals = *normalsItr;
     mesh.normals.reserve(normals.size());
     for (const auto& normal : normals) {
-      mesh.normals.push_back(jsonArrayToEigenVector3<float>(normal));
+      // Some files store normals that are not unit length.
+      mesh.normals.push_back(jsonArrayToEigenVector3<float>(normal).normalized());
     }
   }
 
@@ -285,16 +356,37 @@ std::pair<Mesh, SkinWeights> legacySkinnedModelToMomentum(
       skinWeights.index = IndexMatrix::Zero(numVertices, kMaxSkinJoints);
       skinWeights.weight = WeightMatrix::Zero(numVertices, kMaxSkinJoints);
 
+      std::vector<std::pair<uint32_t, float>> influences;
       for (size_t i = 0; i < numVertices; ++i) {
         size_t start = skinningOffsets[i].get<size_t>();
         size_t end = skinningOffsets[i + 1].get<size_t>();
-        size_t numInfluences = std::min(end - start, static_cast<size_t>(kMaxSkinJoints));
 
-        for (size_t j = 0; j < numInfluences; ++j) {
-          const auto& pair = skinningWeights[start + j];
+        influences.clear();
+        for (size_t j = start; j < end; ++j) {
+          const auto& pair = skinningWeights[j];
           // Each pair is [joint index, skinning weight]
-          skinWeights.index(i, j) = pair[0].get<uint32_t>();
-          skinWeights.weight(i, j) = pair[1].get<float>();
+          influences.emplace_back(pair[0].get<uint32_t>(), pair[1].get<float>());
+        }
+
+        // Keep the strongest influences that fit, renormalized.
+        if (influences.size() > kMaxSkinJoints) {
+          std::ranges::stable_sort(
+              influences, [](const auto& a, const auto& b) { return a.second > b.second; });
+          influences.resize(kMaxSkinJoints);
+          float weightSum = 0.0f;
+          for (const auto& influence : influences) {
+            weightSum += influence.second;
+          }
+          if (weightSum > 0.0f) {
+            for (auto& influence : influences) {
+              influence.second /= weightSum;
+            }
+          }
+        }
+
+        for (size_t j = 0; j < influences.size(); ++j) {
+          skinWeights.index(i, j) = influences[j].first;
+          skinWeights.weight(i, j) = influences[j].second;
         }
       }
     }
@@ -516,16 +608,21 @@ LocatorList legacyLocatorsToMomentum(const nlohmann::json& legacyLocators) {
     for (const auto& locatorJson : legacyLocators) {
       Locator locator;
 
-      if (locatorJson.contains("name")) {
-        locator.name = locatorJson["name"].get<std::string>();
+      // Locators can also be stored like skeleton bones, with "Name", "Parent" and
+      // "TranslationOffset".
+      const auto nameItr = findFieldNames(locatorJson, {"name", "Name"});
+      if (nameItr != locatorJson.end()) {
+        locator.name = nameItr->get<std::string>();
       }
 
-      if (locatorJson.contains("parent")) {
-        locator.parent = locatorJson["parent"].get<size_t>();
+      const auto parentItr = findFieldNames(locatorJson, {"parent", "Parent"});
+      if (parentItr != locatorJson.end()) {
+        locator.parent = parentItr->get<size_t>();
       }
 
-      if (locatorJson.contains("offset")) {
-        locator.offset = jsonArrayToEigenVector3<float>(locatorJson["offset"]);
+      const auto offsetItr = findFieldNames(locatorJson, {"offset", "TranslationOffset"});
+      if (offsetItr != locatorJson.end()) {
+        locator.offset = jsonArrayToEigenVector3<float>(*offsetItr);
       } else if (
           locatorJson.contains("offsetX") && locatorJson.contains("offsetY") &&
           locatorJson.contains("offsetZ")) {
@@ -603,6 +700,9 @@ Character loadCharacterFromLegacyJsonString(const std::string& jsonString) {
   auto skinnedModelItr = findFieldNames(j, {"SkinnedModel", "BodySkinnedModel", "skinnedmodel"});
   if (skinnedModelItr != j.end()) {
     auto [meshData, skinWeightsData] = legacySkinnedModelToMomentum(*skinnedModelItr);
+    if (const auto restPose = legacyRestPoseToMomentum(*skeletonItr)) {
+      bakeRestPose(skeleton, *restPose, skinWeightsData, meshData);
+    }
     mesh = std::make_unique<Mesh>(std::move(meshData));
     skinWeights = std::make_unique<SkinWeights>(std::move(skinWeightsData));
   }
