@@ -7,6 +7,7 @@
 
 #include "axel/MeshToSdf.h"
 
+#include <array>
 #include <chrono>
 #include <cmath>
 #include <vector>
@@ -987,6 +988,289 @@ TEST_F(MeshToSdfTest, PublicApplySignsToDistanceField) {
 
   // Center should be negative again
   EXPECT_LT(sdf.sample(Eigen::Vector3f(0.0f, 0.0f, 0.0f)), 0.0f);
+}
+
+namespace {
+
+template <typename ScalarType>
+bool classifyPointByRayCasting(
+    const Eigen::Vector3<ScalarType>& point,
+    std::span<const Eigen::Vector3<ScalarType>> vertices,
+    std::span<const Eigen::Vector3i> triangles) {
+  const BoundingBox<ScalarType> bounds(point, point + Eigen::Vector3<ScalarType>::Ones());
+  SignedDistanceField<ScalarType> sdf(bounds, Eigen::Vector3<Index>(1, 1, 1), ScalarType{1});
+  applySignsToDistanceField<ScalarType>(sdf, vertices, triangles, SignMethod::RayCasting);
+  return sdf.at(0, 0, 0) < ScalarType{0};
+}
+
+template <typename ScalarType>
+void appendOctahedron(
+    const Eigen::Vector3<ScalarType>& center,
+    ScalarType radius,
+    std::vector<Eigen::Vector3<ScalarType>>& vertices,
+    std::vector<Eigen::Vector3i>& triangles) {
+  const auto base = static_cast<int>(vertices.size());
+  vertices.emplace_back(center + Eigen::Vector3<ScalarType>(radius, 0, 0)); // 0: +x
+  vertices.emplace_back(center + Eigen::Vector3<ScalarType>(-radius, 0, 0)); // 1: -x
+  vertices.emplace_back(center + Eigen::Vector3<ScalarType>(0, radius, 0)); // 2: +y
+  vertices.emplace_back(center + Eigen::Vector3<ScalarType>(0, -radius, 0)); // 3: -y
+  vertices.emplace_back(center + Eigen::Vector3<ScalarType>(0, 0, radius)); // 4: +z
+  vertices.emplace_back(center + Eigen::Vector3<ScalarType>(0, 0, -radius)); // 5: -z
+
+  triangles.emplace_back(base + 0, base + 2, base + 4);
+  triangles.emplace_back(base + 2, base + 1, base + 4);
+  triangles.emplace_back(base + 1, base + 3, base + 4);
+  triangles.emplace_back(base + 3, base + 0, base + 4);
+  triangles.emplace_back(base + 2, base + 0, base + 5);
+  triangles.emplace_back(base + 1, base + 2, base + 5);
+  triangles.emplace_back(base + 3, base + 1, base + 5);
+  triangles.emplace_back(base + 0, base + 3, base + 5);
+}
+
+template <typename ScalarType>
+void makeUnweldedCopy(
+    std::span<const Eigen::Vector3<ScalarType>> srcVertices,
+    std::span<const Eigen::Vector3i> srcTriangles,
+    std::vector<Eigen::Vector3<ScalarType>>& dstVertices,
+    std::vector<Eigen::Vector3i>& dstTriangles) {
+  dstVertices.clear();
+  dstTriangles.clear();
+  dstVertices.reserve(srcTriangles.size() * 3);
+  dstTriangles.reserve(srcTriangles.size());
+  for (const auto& tri : srcTriangles) {
+    const auto base = static_cast<int>(dstVertices.size());
+    dstVertices.push_back(srcVertices[tri.x()]);
+    dstVertices.push_back(srcVertices[tri.y()]);
+    dstVertices.push_back(srcVertices[tri.z()]);
+    dstTriangles.emplace_back(base, base + 1, base + 2);
+  }
+}
+
+} // namespace
+
+TEST_F(MeshToSdfTest, Step3_RayCasting_ScaleInvariantAtMeterAndMillimeterScales) {
+  // Check exact signs and same sign mask from 1 mm (0.001 m) to 100 units.
+  const std::array<float, 3> scales = {0.001f, 0.01f, 100.0f};
+  const Eigen::Vector3<Index> resolution(11, 11, 11);
+
+  std::vector<bool> referenceSigns;
+  for (const float scale : scales) {
+    std::vector<Eigen::Vector3f> scaledVertices;
+    scaledVertices.reserve(cubeVertices.size());
+    for (const auto& v : cubeVertices) {
+      scaledVertices.emplace_back(v * scale);
+    }
+
+    const BoundingBoxf bounds(
+        Eigen::Vector3f(-1.0f, -1.0f, -1.0f) * scale, Eigen::Vector3f(1.0f, 1.0f, 1.0f) * scale);
+    MeshToSdfConfigf config;
+    config.signMethod = SignMethod::RayCasting;
+
+    const auto sdf = meshToSdf<float>(
+        std::span<const Eigen::Vector3f>(scaledVertices),
+        std::span<const Eigen::Vector3i>(cubeFaces),
+        bounds,
+        resolution,
+        config);
+
+    std::vector<bool> signs;
+    signs.reserve(sdf.totalVoxels());
+    const float halfSize = 0.5f * scale;
+    const float boundaryEps = 1e-4f * scale;
+    int interiorChecked = 0;
+    int exteriorChecked = 0;
+
+    for (Index i = 0; i < resolution.x(); ++i) {
+      for (Index j = 0; j < resolution.y(); ++j) {
+        for (Index k = 0; k < resolution.z(); ++k) {
+          const bool isNeg = sdf.at(i, j, k) < 0.0f;
+          signs.push_back(isNeg);
+
+          const Eigen::Vector3f p = sdf.gridLocation(i, j, k);
+          const float maxAbs = p.cwiseAbs().maxCoeff();
+          if (maxAbs < halfSize - boundaryEps) {
+            EXPECT_TRUE(isNeg) << "Interior voxel at scale " << scale << " pos " << p.transpose()
+                               << " must be negative";
+            ++interiorChecked;
+          } else if (maxAbs > halfSize + boundaryEps) {
+            EXPECT_FALSE(isNeg) << "Exterior voxel at scale " << scale << " pos " << p.transpose()
+                                << " must be positive";
+            ++exteriorChecked;
+          }
+        }
+      }
+    }
+
+    EXPECT_GT(interiorChecked, 0);
+    EXPECT_GT(exteriorChecked, 0);
+
+    if (referenceSigns.empty()) {
+      referenceSigns = signs;
+    } else {
+      EXPECT_EQ(signs, referenceSigns) << "Sign mask must be invariant at scale " << scale;
+    }
+  }
+}
+
+TEST_F(MeshToSdfTest, Step3_RayCasting_VoxelsCloseToSurfaceInMeters) {
+  // 10 cm cube in meters: [-0.05, 0.05]^3. Test points 0.05 mm (5e-5 m) inside
+  // and outside faces, edges, and corners.
+  constexpr float kScale = 0.1f;
+  constexpr float kHalf = 0.5f * kScale;
+  constexpr float kOffset = 5e-5f;
+
+  std::vector<Eigen::Vector3f> scaledVertices;
+  scaledVertices.reserve(cubeVertices.size());
+  for (const auto& v : cubeVertices) {
+    scaledVertices.emplace_back(v * kScale);
+  }
+  const std::span<const Eigen::Vector3f> verts(scaledVertices);
+  const std::span<const Eigen::Vector3i> tris(cubeFaces);
+
+  // Near face center, edge midpoint, and corner: strictly inside
+  EXPECT_TRUE(classifyPointByRayCasting(Eigen::Vector3f(kHalf - kOffset, 0.0f, 0.0f), verts, tris));
+  EXPECT_TRUE(classifyPointByRayCasting(
+      Eigen::Vector3f(kHalf - kOffset, kHalf - kOffset, 0.0f), verts, tris));
+  EXPECT_TRUE(classifyPointByRayCasting(
+      Eigen::Vector3f(kHalf - kOffset, kHalf - kOffset, kHalf - kOffset), verts, tris));
+  EXPECT_TRUE(classifyPointByRayCasting(
+      Eigen::Vector3f(-kHalf + kOffset, -kHalf + kOffset, -kHalf + kOffset), verts, tris));
+
+  // Just outside face center, edge midpoint, and corner: strictly outside
+  EXPECT_FALSE(
+      classifyPointByRayCasting(Eigen::Vector3f(kHalf + kOffset, 0.0f, 0.0f), verts, tris));
+  EXPECT_FALSE(classifyPointByRayCasting(
+      Eigen::Vector3f(kHalf + kOffset, kHalf - kOffset, 0.0f), verts, tris));
+  EXPECT_FALSE(classifyPointByRayCasting(
+      Eigen::Vector3f(kHalf + kOffset, kHalf + kOffset, kHalf + kOffset), verts, tris));
+}
+
+TEST_F(MeshToSdfTest, Step3_RayCasting_ThinShellInMeters) {
+  // Hollow box in meters: outer [-0.05, 0.05]^3, inner cavity [-0.049, 0.049]^3
+  // (1 mm wall thickness). All 6 rays from the cavity center cross two walls
+  // separated by 0.001 m.
+  constexpr double kOuterScale = 0.1;
+  constexpr double kInnerScale = 0.098;
+
+  std::vector<Eigen::Vector3d> shellVertices;
+  std::vector<Eigen::Vector3i> shellTriangles;
+  shellVertices.reserve(cubeVertices.size() * 2);
+  shellTriangles.reserve(cubeFaces.size() * 2);
+
+  for (const auto& v : cubeVertices) {
+    shellVertices.emplace_back(v.cast<double>() * kOuterScale);
+  }
+  for (const auto& f : cubeFaces) {
+    shellTriangles.push_back(f);
+  }
+
+  const auto innerOffset = static_cast<int>(shellVertices.size());
+  for (const auto& v : cubeVertices) {
+    shellVertices.emplace_back(v.cast<double>() * kInnerScale);
+  }
+  for (const auto& f : cubeFaces) {
+    shellTriangles.emplace_back(f.x() + innerOffset, f.z() + innerOffset, f.y() + innerOffset);
+  }
+
+  const std::span<const Eigen::Vector3d> verts(shellVertices);
+  const std::span<const Eigen::Vector3i> tris(shellTriangles);
+
+  // Center and off-center points in the void must be OUTSIDE.
+  EXPECT_FALSE(classifyPointByRayCasting(Eigen::Vector3d(0.0, 0.0, 0.0), verts, tris));
+  EXPECT_FALSE(classifyPointByRayCasting(Eigen::Vector3d(0.048, -0.02, 0.01), verts, tris));
+
+  // Points inside the 1 mm wall on all 6 faces must be INSIDE
+  EXPECT_TRUE(classifyPointByRayCasting(Eigen::Vector3d(0.0495, 0.0, 0.0), verts, tris));
+  EXPECT_TRUE(classifyPointByRayCasting(Eigen::Vector3d(-0.0495, 0.0, 0.0), verts, tris));
+  EXPECT_TRUE(classifyPointByRayCasting(Eigen::Vector3d(0.0, 0.0495, 0.0), verts, tris));
+  EXPECT_TRUE(classifyPointByRayCasting(Eigen::Vector3d(0.0, -0.0495, 0.0), verts, tris));
+  EXPECT_TRUE(classifyPointByRayCasting(Eigen::Vector3d(0.0, 0.0, 0.0495), verts, tris));
+  EXPECT_TRUE(classifyPointByRayCasting(Eigen::Vector3d(0.0, 0.0, -0.0495), verts, tris));
+
+  // Exterior points must be OUTSIDE
+  EXPECT_FALSE(classifyPointByRayCasting(Eigen::Vector3d(0.06, 0.0, 0.0), verts, tris));
+  EXPECT_FALSE(classifyPointByRayCasting(Eigen::Vector3d(-0.0505, 0.0, 0.0), verts, tris));
+}
+
+TEST_F(MeshToSdfTest, Step3_RayCasting_PiercingSharedEdgesAndVertices) {
+  // 1) Cube center: all 6 rays hit shared face edges. Test both welded and
+  //    unwelded (copied per-triangle) vertices.
+  EXPECT_TRUE(classifyPointByRayCasting<float>(Eigen::Vector3f::Zero(), cubeVertices, cubeFaces));
+
+  std::vector<Eigen::Vector3f> unweldedCubeVerts;
+  std::vector<Eigen::Vector3i> unweldedCubeTris;
+  makeUnweldedCopy<float>(cubeVertices, cubeFaces, unweldedCubeVerts, unweldedCubeTris);
+  EXPECT_TRUE(
+      classifyPointByRayCasting<float>(
+          Eigen::Vector3f::Zero(), unweldedCubeVerts, unweldedCubeTris));
+
+  // 2) Octahedron center: all 6 rays hit degree-4 vertices.
+  std::vector<Eigen::Vector3f> octVerts;
+  std::vector<Eigen::Vector3i> octTris;
+  appendOctahedron<float>(Eigen::Vector3f::Zero(), 0.05f, octVerts, octTris);
+  EXPECT_TRUE(classifyPointByRayCasting<float>(Eigen::Vector3f::Zero(), octVerts, octTris));
+
+  std::vector<Eigen::Vector3f> unweldedOctVerts;
+  std::vector<Eigen::Vector3i> unweldedOctTris;
+  makeUnweldedCopy<float>(octVerts, octTris, unweldedOctVerts, unweldedOctTris);
+  EXPECT_TRUE(
+      classifyPointByRayCasting<float>(Eigen::Vector3f::Zero(), unweldedOctVerts, unweldedOctTris));
+}
+
+TEST_F(MeshToSdfTest, Step3_RayCasting_GrazingSilhouetteRidgesAndVertices) {
+  // 1) Six meshes placed so all 6 rays from the origin graze a 90-deg outer ridge.
+  //    Three hit from the + side (2 hits) and three from the - side (0 hits).
+  std::vector<Eigen::Vector3f> ridgeVerts;
+  std::vector<Eigen::Vector3i> ridgeTris;
+  appendOctahedron<float>(Eigen::Vector3f(2.0f, 0.25f, 0.25f), 0.5f, ridgeVerts, ridgeTris);
+  appendOctahedron<float>(Eigen::Vector3f(-2.0f, -0.25f, -0.25f), 0.5f, ridgeVerts, ridgeTris);
+  appendOctahedron<float>(Eigen::Vector3f(0.25f, 2.0f, 0.25f), 0.5f, ridgeVerts, ridgeTris);
+  appendOctahedron<float>(Eigen::Vector3f(-0.25f, -2.0f, -0.25f), 0.5f, ridgeVerts, ridgeTris);
+  appendOctahedron<float>(Eigen::Vector3f(0.25f, 0.25f, 2.0f), 0.5f, ridgeVerts, ridgeTris);
+  appendOctahedron<float>(Eigen::Vector3f(-0.25f, -0.25f, -2.0f), 0.5f, ridgeVerts, ridgeTris);
+
+  EXPECT_FALSE(classifyPointByRayCasting<float>(Eigen::Vector3f::Zero(), ridgeVerts, ridgeTris))
+      << "Origin in free space grazing 6 silhouette ridges must remain outside";
+
+  // 2) Six meshes placed so all 6 rays from the origin graze a degree-4 tip.
+  std::vector<Eigen::Vector3f> apexVerts;
+  std::vector<Eigen::Vector3i> apexTris;
+  appendOctahedron<float>(Eigen::Vector3f(2.0f, 0.5f, 0.0f), 0.5f, apexVerts, apexTris);
+  appendOctahedron<float>(Eigen::Vector3f(-2.0f, -0.5f, 0.0f), 0.5f, apexVerts, apexTris);
+  appendOctahedron<float>(Eigen::Vector3f(0.0f, 2.0f, 0.5f), 0.5f, apexVerts, apexTris);
+  appendOctahedron<float>(Eigen::Vector3f(0.0f, -2.0f, -0.5f), 0.5f, apexVerts, apexTris);
+  appendOctahedron<float>(Eigen::Vector3f(0.5f, 0.0f, 2.0f), 0.5f, apexVerts, apexTris);
+  appendOctahedron<float>(Eigen::Vector3f(-0.5f, 0.0f, -2.0f), 0.5f, apexVerts, apexTris);
+
+  EXPECT_FALSE(classifyPointByRayCasting<float>(Eigen::Vector3f::Zero(), apexVerts, apexTris))
+      << "Origin in free space grazing 6 silhouette vertices must remain outside";
+
+  // 3) Outside points in the plane of cube faces (rays run along the faces).
+  EXPECT_FALSE(
+      classifyPointByRayCasting<float>(
+          Eigen::Vector3f(-1.0f, 0.5f, 0.0f), cubeVertices, cubeFaces));
+  EXPECT_FALSE(
+      classifyPointByRayCasting<float>(
+          Eigen::Vector3f(-1.0f, -0.5f, 0.0f), cubeVertices, cubeFaces));
+  EXPECT_FALSE(
+      classifyPointByRayCasting<float>(
+          Eigen::Vector3f(-1.0f, 0.5f, 0.5f), cubeVertices, cubeFaces));
+  EXPECT_FALSE(
+      classifyPointByRayCasting<float>(
+          Eigen::Vector3f(-1.0f, -0.5f, -0.5f), cubeVertices, cubeFaces));
+}
+
+TEST_F(MeshToSdfTest, Step3_RayCasting_EmptyMeshLeavesDistancesPositive) {
+  const BoundingBoxf bounds(
+      Eigen::Vector3f(-1.0f, -1.0f, -1.0f), Eigen::Vector3f(1.0f, 1.0f, 1.0f));
+  SignedDistanceField<float> sdf(bounds, Eigen::Vector3<Index>(3, 3, 3), 1.0f);
+  const std::vector<Eigen::Vector3f> emptyVerts;
+  const std::vector<Eigen::Vector3i> emptyTris;
+
+  applySignsToDistanceField<float>(sdf, emptyVerts, emptyTris, SignMethod::RayCasting);
+  for (const float v : sdf.data()) {
+    EXPECT_GT(v, 0.0f);
+  }
 }
 
 } // namespace axel
