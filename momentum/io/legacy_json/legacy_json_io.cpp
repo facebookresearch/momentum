@@ -673,7 +673,7 @@ Character loadCharacterFromLegacyJson(const std::string& jsonPath) {
   nlohmann::json j;
   file >> j;
 
-  return loadCharacterFromLegacyJsonString(j.dump());
+  return characterFromLegacyJson(j);
 }
 
 Character loadCharacterFromLegacyJsonBuffer(std::span<const std::byte> jsonBuffer) {
@@ -682,8 +682,10 @@ Character loadCharacterFromLegacyJsonBuffer(std::span<const std::byte> jsonBuffe
 }
 
 Character loadCharacterFromLegacyJsonString(const std::string& jsonString) {
-  nlohmann::json j = nlohmann::json::parse(jsonString);
+  return characterFromLegacyJson(nlohmann::json::parse(jsonString));
+}
 
+Character characterFromLegacyJson(const nlohmann::json& j) {
   // Extract skeleton - support multiple naming variants for backward compatibility
   auto skeletonItr = findFieldNames(j, {"Skeleton", "BodySkeleton", "skeleton"});
   MT_THROW_IF(skeletonItr == j.end(), "Legacy JSON missing skeleton field");
