@@ -9,10 +9,13 @@
 
 #include "momentum/character/character.h"
 #include "momentum/character/collision_geometry.h"
+#include "momentum/character/linear_skinning.h"
 #include "momentum/character/locator.h"
 #include "momentum/character/skeleton.h"
+#include "momentum/character/skeleton_state.h"
 #include "momentum/character/skin_weights.h"
 #include "momentum/math/mesh.h"
+#include "momentum/test/character/character_helpers.h"
 #include "momentum/test/character/character_helpers_gtest.h"
 #include "momentum/test/io/io_helpers.h"
 
@@ -261,7 +264,7 @@ TEST_F(LegacyJsonIOTest, LegacyLocatorFormat) {
   nlohmann::json bone;
   bone["Name"] = "root";
   bone["Parent"] = SIZE_MAX;
-  bone["PreRotation"] = nlohmann::json::array({1.0, 0.0, 0.0, 0.0}); // w, x, y, z
+  bone["PreRotation"] = nlohmann::json::array({0.0, 0.0, 0.0, 1.0}); // x, y, z, w
   bone["TranslationOffset"] = nlohmann::json::array({0.0, 0.0, 0.0});
   bone["RestState"] = nlohmann::json{
       {"Rot", nlohmann::json::array({0.0, 0.0, 0.0})},
@@ -292,4 +295,142 @@ TEST_F(LegacyJsonIOTest, LegacyLocatorFormat) {
   EXPECT_FLOAT_EQ(loadedLocator.offset.x(), 1.0f);
   EXPECT_FLOAT_EQ(loadedLocator.offset.y(), 2.0f);
   EXPECT_FLOAT_EQ(loadedLocator.offset.z(), 3.0f);
+}
+
+namespace {
+
+nlohmann::json toJsonArray(const Eigen::Vector3f& v) {
+  return nlohmann::json::array({v.x(), v.y(), v.z()});
+}
+
+} // namespace
+
+TEST(LegacyJsonImportTest, ReadsLocatorsStoredAsBones) {
+  const Character character = momentum::createTestCharacter(5);
+  ASSERT_FALSE(character.locators.empty());
+
+  nlohmann::json json = characterToLegacyJson(character);
+  json["Locators"] = nlohmann::json::array();
+  for (const auto& locator : character.locators) {
+    json["Locators"].push_back(
+        {{"Name", locator.name},
+         {"Parent", locator.parent},
+         {"PreRotation", nlohmann::json::array({0.0, 0.0, 0.0, 1.0})},
+         {"TranslationOffset", toJsonArray(locator.offset)},
+         {"JointType", "Locator"}});
+  }
+
+  const Character loaded = loadCharacterFromLegacyJsonString(json.dump());
+  ASSERT_EQ(loaded.locators.size(), character.locators.size());
+  for (size_t i = 0; i < character.locators.size(); ++i) {
+    EXPECT_EQ(loaded.locators[i].name, character.locators[i].name);
+    EXPECT_EQ(loaded.locators[i].parent, character.locators[i].parent);
+    EXPECT_TRUE(loaded.locators[i].offset.isApprox(character.locators[i].offset));
+  }
+}
+
+TEST(LegacyJsonImportTest, MovesMeshBoundAtRestPoseToZeroPose) {
+  const Character character = momentum::createTestCharacter(5);
+  JointParameters restPose =
+      JointParameters::Zero(character.skeleton.joints.size() * kParametersPerJoint);
+  restPose.v[3] = 0.3f; // joint 0 rx
+  restPose.v[kParametersPerJoint + 4] = -0.5f; // joint 1 ry
+  restPose.v[2 * kParametersPerJoint + 0] = 1.5f; // joint 2 tx
+  restPose.v[3 * kParametersPerJoint + 6] = 0.2f; // joint 3 scale
+
+  // Bind each vertex to one joint, so that skinning it to the rest pose and back is exact.
+  SkinWeights rigidSkin = *character.skinWeights;
+  rigidSkin.index.rightCols(kMaxSkinJoints - 1).setZero();
+  rigidSkin.weight.setZero();
+  rigidSkin.weight.col(0).setOnes();
+
+  // Store the mesh as it is skinned at the rest pose, and the rest pose on the bones.
+  const std::vector<Eigen::Vector3f> restVertices = applySSD(
+      character.inverseBindPose,
+      rigidSkin,
+      character.mesh->vertices,
+      SkeletonState(restPose, character.skeleton));
+  nlohmann::json json = characterToLegacyJson(character);
+  auto& model = json["SkinnedModel"];
+  model["SkinningWeights"] = nlohmann::json::array();
+  model["SkinningOffsets"] = nlohmann::json::array({0});
+  for (size_t i = 0; i < restVertices.size(); ++i) {
+    model["RestPositions"][i] = toJsonArray(restVertices[i]);
+    model["SkinningWeights"].push_back(nlohmann::json::array({rigidSkin.index(i, 0), 1.0}));
+    model["SkinningOffsets"].push_back(i + 1);
+  }
+  auto& bones = json["Skeleton"]["Bones"];
+  for (size_t i = 0; i < bones.size(); ++i) {
+    const auto params = restPose.v.segment(i * kParametersPerJoint, kParametersPerJoint);
+    bones[i]["RestState"] = {
+        {"Trans", toJsonArray(params.head<3>())},
+        {"Rot", toJsonArray(params.segment<3>(3))},
+        {"Scale", params[6]}};
+  }
+
+  const Character loaded = loadCharacterFromLegacyJsonString(json.dump());
+  ASSERT_EQ(loaded.mesh->vertices.size(), character.mesh->vertices.size());
+  for (size_t i = 0; i < character.mesh->vertices.size(); ++i) {
+    EXPECT_LE((loaded.mesh->vertices[i] - character.mesh->vertices[i]).norm(), 1e-4f) << i;
+  }
+
+  // Euler angles in another rotation order are not supported.
+  bones[0]["RotationOrder"] = "ZYX";
+  EXPECT_THROW((void)loadCharacterFromLegacyJsonString(json.dump()), std::runtime_error);
+}
+
+TEST(LegacyJsonImportTest, KeepsStrongestSkinWeightsAndUnitNormals) {
+  const Character character = momentum::createTestCharacter(10);
+  nlohmann::json json = characterToLegacyJson(character);
+  auto& model = json["SkinnedModel"];
+
+  // Vertex 0 gets ten influences, joint j with weight (j + 1) / 55, and vertex 1 ten influences
+  // of weight 0; the others keep theirs.
+  const auto oldWeights = model["SkinningWeights"];
+  const auto oldOffsets = model["SkinningOffsets"];
+  nlohmann::json weights = nlohmann::json::array();
+  nlohmann::json offsets = nlohmann::json::array({0});
+  for (uint32_t j = 0; j < 10; ++j) {
+    weights.push_back(nlohmann::json::array({j, (j + 1) / 55.0f}));
+  }
+  offsets.push_back(weights.size());
+  for (uint32_t j = 0; j < 10; ++j) {
+    weights.push_back(nlohmann::json::array({j, 0.0f}));
+  }
+  offsets.push_back(weights.size());
+  for (size_t v = 2; v + 1 < oldOffsets.size(); ++v) {
+    for (size_t k = oldOffsets[v].get<size_t>(); k < oldOffsets[v + 1].get<size_t>(); ++k) {
+      weights.push_back(oldWeights[k]);
+    }
+    offsets.push_back(weights.size());
+  }
+  model["SkinningWeights"] = weights;
+  model["SkinningOffsets"] = offsets;
+
+  model["RestVertexNormals"] = nlohmann::json::array();
+  for (size_t v = 0; v < character.mesh->vertices.size(); ++v) {
+    model["RestVertexNormals"].push_back(nlohmann::json::array({0.0, 0.0, 2.0}));
+  }
+
+  const Character loaded = loadCharacterFromLegacyJsonString(json.dump());
+
+  // The eight strongest, joints 2 to 9, renormalized by their sum 52 / 55.
+  std::map<uint32_t, float> expected;
+  for (uint32_t j = 2; j < 10; ++j) {
+    expected[j] = (j + 1) / 52.0f;
+  }
+  std::map<uint32_t, float> actual;
+  for (int k = 0; k < kMaxSkinJoints; ++k) {
+    actual[loaded.skinWeights->index(0, k)] = loaded.skinWeights->weight(0, k);
+  }
+  ASSERT_EQ(actual.size(), expected.size());
+  for (const auto& [joint, weight] : expected) {
+    EXPECT_NEAR(actual[joint], weight, 1e-6f) << joint;
+  }
+  EXPECT_TRUE(loaded.skinWeights->weight.row(1).isZero(0.0f));
+  EXPECT_EQ(loaded.skinWeights->weight.row(2), character.skinWeights->weight.row(2));
+
+  for (const auto& normal : loaded.mesh->normals) {
+    EXPECT_EQ(normal, Eigen::Vector3f(0.0f, 0.0f, 1.0f));
+  }
 }
