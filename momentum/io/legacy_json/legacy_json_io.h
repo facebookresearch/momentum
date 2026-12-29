@@ -25,6 +25,12 @@ namespace momentum {
 /// - "skeleton": FBX skeleton structure with joints, hierarchy, and transforms
 /// - "skinnedmodel": Mesh data with skinning weights
 /// - "collision": Optional collision geometry (tapered capsules)
+/// - "locators": Optional locators, with "name", "parent" and "offset" keys or stored like
+///   skeleton bones ("Name", "Parent", "TranslationOffset")
+///
+/// Momentum characters are bound at zero joint parameters, so a mesh bound at a nonzero bone rest
+/// pose ("RestState") is moved to the zero pose. Vertices keep their strongest
+/// `kMaxSkinJoints` skinning influences.
 ///
 /// @param[in] jsonPath Path to the legacy JSON file
 /// @return The loaded Character object
