@@ -51,6 +51,13 @@ namespace momentum {
 /// @throws std::runtime_error if the string cannot be parsed
 [[nodiscard]] Character loadCharacterFromLegacyJsonString(const std::string& jsonString);
 
+/// Converts a parsed legacy JSON object to a Character.
+///
+/// @param[in] json Legacy JSON object, in the layout described for loadCharacterFromLegacyJson
+/// @return The loaded Character object
+/// @throws std::runtime_error if the skeleton is missing or the data is malformed
+[[nodiscard]] Character characterFromLegacyJson(const nlohmann::json& json);
+
 /// Saves a Character to legacy JSON format.
 ///
 /// This function converts a momentum::Character back to the legacy JSON format

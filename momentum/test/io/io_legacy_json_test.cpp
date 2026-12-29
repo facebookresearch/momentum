@@ -225,6 +225,22 @@ TEST_F(LegacyJsonIOTest, InvalidJsonHandling) {
   EXPECT_THROW((void)loadCharacterFromLegacyJsonString(invalidJson.dump()), std::runtime_error);
 }
 
+TEST_F(LegacyJsonIOTest, JsonObjectConversion) {
+  const Character fromString =
+      loadCharacterFromLegacyJsonString(characterToLegacyJsonString(testCharacter_));
+  const Character fromObject = characterFromLegacyJson(characterToLegacyJson(testCharacter_));
+
+  ASSERT_EQ(fromObject.skeleton.joints.size(), testCharacter_.skeleton.joints.size());
+  for (size_t i = 0; i < testCharacter_.skeleton.joints.size(); ++i) {
+    EXPECT_EQ(fromObject.skeleton.joints[i].name, testCharacter_.skeleton.joints[i].name);
+  }
+  ASSERT_NE(fromObject.mesh, nullptr);
+  EXPECT_EQ(fromObject.mesh->vertices, fromString.mesh->vertices);
+  EXPECT_EQ(fromObject.mesh->faces, fromString.mesh->faces);
+  EXPECT_EQ(fromObject.skinWeights->weight, fromString.skinWeights->weight);
+  EXPECT_EQ(fromObject.locators.size(), testCharacter_.locators.size());
+}
+
 TEST_F(LegacyJsonIOTest, StringConversion) {
   // Convert to string
   std::string jsonString = characterToLegacyJsonString(testCharacter_);
