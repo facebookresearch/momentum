@@ -26,6 +26,7 @@
 #include <pybind11/eigen.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
+#include <pybind11/typing.h>
 #include <Eigen/Core>
 
 #include <pymomentum/array_utility/array_utility.h>
@@ -35,6 +36,12 @@
 #include <pymomentum/solver2/solver2_error_functions.h>
 #include <pymomentum/solver2/solver2_sequence_error_functions.h>
 #include <pymomentum/solver2/solver2_utility.h>
+
+#include <exception>
+#include <limits>
+#include <memory>
+#include <unordered_map>
+#include <vector>
 
 namespace mm = momentum;
 
@@ -117,6 +124,95 @@ py::array_t<float> solveSequence(
     copyOutputFrameParameters(result_acc, solverFunction, nFrames, nParams);
   }
 
+  return result;
+}
+
+// Everything a solver writes to while it runs and that another solver can share with it.
+std::vector<const void*> objectsUsedBy(const mm::Solver& solver) {
+  const auto* function =
+      dynamic_cast<const mm::SkeletonSolverFunction*>(solver.getSolverFunction());
+  if (function == nullptr) {
+    throw std::runtime_error("Expected every solver to minimize a SkeletonSolverFunction");
+  }
+  std::vector<const void*> result{function};
+  for (const auto& errorFunction : function->getErrorFunctions()) {
+    result.push_back(errorFunction.get());
+  }
+  return result;
+}
+
+void validateNothingShared(const std::vector<std::shared_ptr<mm::Solver>>& solvers) {
+  std::unordered_map<const void*, size_t> owners;
+  for (size_t iSolver = 0; iSolver < solvers.size(); ++iSolver) {
+    for (const void* object : objectsUsedBy(*solvers[iSolver])) {
+      const auto [owner, isNew] = owners.emplace(object, iSolver);
+      if (!isNew && owner->second != iSolver) {
+        throw std::runtime_error(
+            fmt::format(
+                "Solvers {} and {} are the same or share a solver function or an error function. Solvers that run at the same time each need their own.",
+                owner->second,
+                iSolver));
+      }
+    }
+  }
+}
+
+py::array_t<float> solveInParallel(
+    const py::typing::Iterable<mm::Solver>& pySolvers,
+    const py::array_t<float>& modelParams,
+    const uint32_t maxThreads) {
+  // A solver only points to its solver function, which the solver's Python object keeps alive.
+  // This is a tuple because another thread could take solvers out of a list during the call.
+  const py::tuple keepAlive(pySolvers);
+  const auto solvers = keepAlive.cast<std::vector<std::shared_ptr<mm::Solver>>>();
+  const auto nSolvers = static_cast<py::ssize_t>(solvers.size());
+  if (modelParams.ndim() != 2 || modelParams.shape(0) != nSolvers) {
+    throw std::runtime_error(
+        "Expected model parameters to be a 2D array of shape (n_solvers, n_params)");
+  }
+  const auto nParams = modelParams.shape(1);
+  for (const auto& solver : solvers) {
+    if (solver == nullptr || static_cast<py::ssize_t>(solver->getNumParameters()) != nParams) {
+      throw std::runtime_error(
+          "Expected every solver to have n_params == " + std::to_string(nParams));
+    }
+  }
+  validateNothingShared(solvers);
+
+  py::array_t<float> result({nSolvers, nParams});
+  {
+    const auto modelParams_acc = modelParams.unchecked<2>();
+    auto result_acc = result.mutable_unchecked<2>();
+    std::vector<std::exception_ptr> exceptions(solvers.size());
+    dispenso::ParForOptions options;
+    options.maxThreads = maxThreads > 0 ? maxThreads : std::numeric_limits<int32_t>::max();
+    options.defaultChunking = dispenso::ParForChunking::kAdaptive;
+
+    py::gil_scoped_release release;
+    dispenso::parallel_for(
+        py::ssize_t(0),
+        nSolvers,
+        [&](py::ssize_t iSolver) {
+          try {
+            Eigen::VectorXf parameters(nParams);
+            for (py::ssize_t k = 0; k < nParams; ++k) {
+              parameters(k) = modelParams_acc(iSolver, k);
+            }
+            solvers[iSolver]->solve(parameters);
+            for (py::ssize_t k = 0; k < nParams; ++k) {
+              result_acc(iSolver, k) = parameters(k);
+            }
+          } catch (...) {
+            exceptions[iSolver] = std::current_exception();
+          }
+        },
+        options);
+    for (const auto& exception : exceptions) {
+      if (exception) {
+        std::rethrow_exception(exception);
+      }
+    }
+  }
   return result;
 }
 
@@ -1157,6 +1253,26 @@ underlying solver object when callers need solver history or timing counters.)")
       py::arg("options") = py::none(),
       py::kw_only(),
       py::arg("solver_type") = SequenceSolverType::QR);
+
+  m.def(
+      "solve_in_parallel",
+      &solveInParallel,
+      R"(Runs several solvers at the same time, each from its own initial parameters.  Use it for independent problems, such as the frames of a recording that are solved one by one.
+
+The result is the same as calling :meth:`Solver.solve` on each solver, up to rounding for error functions that use threads themselves, like the vertex error functions.
+
+Raises a ``RuntimeError`` if two of the solvers share a solver function or an error function, because each solver writes to its own while it runs.  An error inside a solver is raised once all solvers have finished.
+
+Other Python threads can run during the call.  They must not change the solvers or their error functions.
+
+:param solvers: The solvers to run, each with a :class:`SkeletonSolverFunction`.
+:param model_params: The initial model parameters.  This is an n_solvers x n_params array.
+:param max_threads: Maximum number of threads to use (0 = unlimited).  With one solver or one thread, the threads that error functions use themselves aren't limited.
+:return: The optimized model parameters, an n_solvers x n_params array.)",
+      py::arg("solvers"),
+      py::arg("model_params"),
+      py::kw_only(),
+      py::arg("max_threads") = 0);
 
   addTransformPoseBinding(m);
 
