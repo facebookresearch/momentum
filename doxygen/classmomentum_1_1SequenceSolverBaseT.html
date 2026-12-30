@@ -127,6 +127,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:ad3a476813214e6279281e978218b6aaa inherit pub_methods_classmomentum_1_1SolverT"><td class="mdescLeft">&#160;</td><td class="mdescRight">Solves the optimization problem.  <br /></td></tr>
 <tr class="memitem:a62e19619b248989efac5df6b33f183d0 inherit pub_methods_classmomentum_1_1SolverT" id="r_a62e19619b248989efac5df6b33f183d0"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="namespacemomentum.html#ae8c1a9956f8e0581ea21b8d88ba5ccbc">ParameterSet</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1SolverT.html#a62e19619b248989efac5df6b33f183d0">getActiveParameters</a> () const</td></tr>
 <tr class="memdesc:a62e19619b248989efac5df6b33f183d0 inherit pub_methods_classmomentum_1_1SolverT"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the current set of enabled parameters.  <br /></td></tr>
+<tr class="memitem:aaaafe9166fed3005e60f04a13ce37080 inherit pub_methods_classmomentum_1_1SolverT" id="r_aaaafe9166fed3005e60f04a13ce37080"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classmomentum_1_1SolverFunctionT.html">SolverFunctionT</a>&lt; T &gt; *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1SolverT.html#aaaafe9166fed3005e60f04a13ce37080">getSolverFunction</a> () const</td></tr>
+<tr class="memdesc:aaaafe9166fed3005e60f04a13ce37080 inherit pub_methods_classmomentum_1_1SolverT"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the function that the solver minimizes.  <br /></td></tr>
 <tr class="memitem:a5537f6c45a1103109a7b703c7d7eeb37 inherit pub_methods_classmomentum_1_1SolverT" id="r_a5537f6c45a1103109a7b703c7d7eeb37"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1SolverT.html#a5537f6c45a1103109a7b703c7d7eeb37">setParameters</a> (const Eigen::VectorX&lt; T &gt; &amp;params)</td></tr>
 <tr class="memdesc:a5537f6c45a1103109a7b703c7d7eeb37 inherit pub_methods_classmomentum_1_1SolverT"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the current parameter values without solving.  <br /></td></tr>
 <tr class="memitem:ac92423f2c8c9d626fa63e203a90cfadb inherit pub_methods_classmomentum_1_1SolverT" id="r_ac92423f2c8c9d626fa63e203a90cfadb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classmomentum_1_1SolverT.html#ac92423f2c8c9d626fa63e203a90cfadb">setStoreHistory</a> (bool b)</td></tr>
@@ -221,7 +223,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="sequence__solver__base_8h_source.html#l00081">81</a> of file <a class="el" href="sequence__solver__base_8h_source.html">sequence_solver_base.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="sequence__cholesky__solver_8cpp_source.html#l01077">momentum::SequenceCholeskySolverT&lt; T &gt;::SequenceCholeskySolverT()</a>, and <a class="el" href="sequence__solver_8cpp_source.html#l00031">momentum::SequenceSolverT&lt; T &gt;::SequenceSolverT()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="sequence__cholesky__solver_8cpp_source.html#l01079">momentum::SequenceCholeskySolverT&lt; T &gt;::SequenceCholeskySolverT()</a>, and <a class="el" href="sequence__solver_8cpp_source.html#l00031">momentum::SequenceSolverT&lt; T &gt;::SequenceSolverT()</a>.</p>
 
 </div>
 </div>
@@ -300,7 +302,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="sequence__solver__base_8h_source.html#l00086">86</a> of file <a class="el" href="sequence__solver__base_8h_source.html">sequence_solver_base.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="sequence__solver__base_8h_source.html#l00081">momentum::SequenceSolverBaseT&lt; float &gt;::SequenceSolverBaseT()</a>, <a class="el" href="sequence__cholesky__solver_8cpp_source.html#l01095">momentum::SequenceCholeskySolverT&lt; T &gt;::setOptions()</a>, and <a class="el" href="sequence__solver_8cpp_source.html#l00044">momentum::SequenceSolverT&lt; T &gt;::setOptions()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="sequence__solver__base_8h_source.html#l00081">momentum::SequenceSolverBaseT&lt; float &gt;::SequenceSolverBaseT()</a>, <a class="el" href="sequence__cholesky__solver_8cpp_source.html#l01097">momentum::SequenceCholeskySolverT&lt; T &gt;::setOptions()</a>, and <a class="el" href="sequence__solver_8cpp_source.html#l00044">momentum::SequenceSolverT&lt; T &gt;::setOptions()</a>.</p>
 
 </div>
 </div>
@@ -329,7 +331,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="sequence__solver__base_8h_source.html#l00114">114</a> of file <a class="el" href="sequence__solver__base_8h_source.html">sequence_solver_base.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="sequence__cholesky__solver_8cpp_source.html#l01108">momentum::SequenceCholeskySolverT&lt; T &gt;::initializeSolver()</a>, and <a class="el" href="sequence__solver_8cpp_source.html#l00053">momentum::SequenceSolverT&lt; T &gt;::initializeSolver()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="sequence__cholesky__solver_8cpp_source.html#l01110">momentum::SequenceCholeskySolverT&lt; T &gt;::initializeSolver()</a>, and <a class="el" href="sequence__solver_8cpp_source.html#l00053">momentum::SequenceSolverT&lt; T &gt;::initializeSolver()</a>.</p>
 
 </div>
 </div>

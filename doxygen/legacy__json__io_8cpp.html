@@ -96,9 +96,11 @@ $(function(){initNavTree('legacy__json__io_8cpp.html','',''); });
 <code>#include &lt;<a class="el" href="character_8h_source.html">momentum/character/character.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="collision__geometry_8h_source.html">momentum/character/collision_geometry.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="joint_8h_source.html">momentum/character/joint.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="linear__skinning_8h_source.html">momentum/character/linear_skinning.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="locator_8h_source.html">momentum/character/locator.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="parameter__transform_8h_source.html">momentum/character/parameter_transform.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="skeleton_8h_source.html">momentum/character/skeleton.h</a>&gt;</code><br />
+<code>#include &lt;<a class="el" href="skeleton__state_8h_source.html">momentum/character/skeleton_state.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="skin__weights_8h_source.html">momentum/character/skin_weights.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="character_2types_8h_source.html">momentum/character/types.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="exception_8h_source.html">momentum/common/exception.h</a>&gt;</code><br />
@@ -107,7 +109,9 @@ $(function(){initNavTree('legacy__json__io_8cpp.html','',''); });
 <code>#include &lt;<a class="el" href="mesh_8h_source.html">momentum/math/mesh.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="transform_8h_source.html">momentum/math/transform.h</a>&gt;</code><br />
 <code>#include &lt;<a class="el" href="math_2types_8h_source.html">momentum/math/types.h</a>&gt;</code><br />
+<code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;fstream&gt;</code><br />
+<code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;sstream&gt;</code><br />
 </div>
 <p><a href="legacy__json__io_8cpp_source.html">Go to the source code of this file.</a></p>
@@ -124,6 +128,8 @@ Functions</h2></td></tr>
 <tr class="memdesc:a152573ccd3a9f2fe1e0ce8d49c011bb0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads a <a class="el" href="structmomentum_1_1Character.html" title="A character model with skeletal structure, mesh, and optional components.">Character</a> from a legacy JSON buffer.  <br /></td></tr>
 <tr class="memitem:afa58aef2bb58fd1c62d4217db610eeb7" id="r_afa58aef2bb58fd1c62d4217db610eeb7"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structmomentum_1_1Character.html">Character</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemomentum.html#afa58aef2bb58fd1c62d4217db610eeb7">momentum::loadCharacterFromLegacyJsonString</a> (const std::string &amp;jsonString)</td></tr>
 <tr class="memdesc:afa58aef2bb58fd1c62d4217db610eeb7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Loads a <a class="el" href="structmomentum_1_1Character.html" title="A character model with skeletal structure, mesh, and optional components.">Character</a> from a legacy JSON string.  <br /></td></tr>
+<tr class="memitem:a19ddabb0a70b523cda5adc8dda216fcb" id="r_a19ddabb0a70b523cda5adc8dda216fcb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structmomentum_1_1Character.html">Character</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemomentum.html#a19ddabb0a70b523cda5adc8dda216fcb">momentum::characterFromLegacyJson</a> (const nlohmann::json &amp;json)</td></tr>
+<tr class="memdesc:a19ddabb0a70b523cda5adc8dda216fcb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts a parsed legacy JSON object to a <a class="el" href="structmomentum_1_1Character.html" title="A character model with skeletal structure, mesh, and optional components.">Character</a>.  <br /></td></tr>
 <tr class="memitem:a22704b35028ff556f65511e894130287" id="r_a22704b35028ff556f65511e894130287"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemomentum.html#a22704b35028ff556f65511e894130287">momentum::saveCharacterToLegacyJson</a> (const <a class="el" href="structmomentum_1_1Character.html">Character</a> &amp;character, const std::string &amp;jsonPath)</td></tr>
 <tr class="memdesc:a22704b35028ff556f65511e894130287"><td class="mdescLeft">&#160;</td><td class="mdescRight">Saves a <a class="el" href="structmomentum_1_1Character.html" title="A character model with skeletal structure, mesh, and optional components.">Character</a> to legacy JSON format.  <br /></td></tr>
 <tr class="memitem:a6427a4ba73f7b967e4acfa6e24d925c0" id="r_a6427a4ba73f7b967e4acfa6e24d925c0"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacemomentum.html#a6427a4ba73f7b967e4acfa6e24d925c0">momentum::characterToLegacyJsonString</a> (const <a class="el" href="structmomentum_1_1Character.html">Character</a> &amp;character)</td></tr>

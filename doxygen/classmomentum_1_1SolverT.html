@@ -130,6 +130,8 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:af302e18df3add51e302814e2779ee03f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Specifies which parameters should be optimized.  <br /></td></tr>
 <tr class="memitem:a62e19619b248989efac5df6b33f183d0" id="r_a62e19619b248989efac5df6b33f183d0"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="namespacemomentum.html#ae8c1a9956f8e0581ea21b8d88ba5ccbc">ParameterSet</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62e19619b248989efac5df6b33f183d0">getActiveParameters</a> () const</td></tr>
 <tr class="memdesc:a62e19619b248989efac5df6b33f183d0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the current set of enabled parameters.  <br /></td></tr>
+<tr class="memitem:aaaafe9166fed3005e60f04a13ce37080" id="r_aaaafe9166fed3005e60f04a13ce37080"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classmomentum_1_1SolverFunctionT.html">SolverFunctionT</a>&lt; T &gt; *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaaafe9166fed3005e60f04a13ce37080">getSolverFunction</a> () const</td></tr>
+<tr class="memdesc:aaaafe9166fed3005e60f04a13ce37080"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the function that the solver minimizes.  <br /></td></tr>
 <tr class="memitem:a5537f6c45a1103109a7b703c7d7eeb37" id="r_a5537f6c45a1103109a7b703c7d7eeb37"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5537f6c45a1103109a7b703c7d7eeb37">setParameters</a> (const Eigen::VectorX&lt; T &gt; &amp;params)</td></tr>
 <tr class="memdesc:a5537f6c45a1103109a7b703c7d7eeb37"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sets the current parameter values without solving.  <br /></td></tr>
 <tr class="memitem:ac92423f2c8c9d626fa63e203a90cfadb" id="r_ac92423f2c8c9d626fa63e203a90cfadb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac92423f2c8c9d626fa63e203a90cfadb">setStoreHistory</a> (bool b)</td></tr>
@@ -212,7 +214,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver_8cpp_source.html#l00020">20</a> of file <a class="el" href="solver_8cpp_source.html">solver.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="solver_8h_source.html#l00112">activeParameters_</a>, <a class="el" href="solver_8h_source.html#l00115">actualParameters_</a>, <a class="el" href="solver_8h_source.html#l00120">newParameterPattern_</a>, <a class="el" href="solver_8h_source.html#l00103">numParameters_</a>, <a class="el" href="solver_8h_source.html#l00109">parameters_</a>, <a class="el" href="solver_8cpp_source.html#l00032">setOptions()</a>, and <a class="el" href="solver_8h_source.html#l00106">solverFunction_</a>.</p>
+<p class="reference">References <a class="el" href="solver_8h_source.html#l00117">activeParameters_</a>, <a class="el" href="solver_8h_source.html#l00120">actualParameters_</a>, <a class="el" href="solver_8h_source.html#l00125">newParameterPattern_</a>, <a class="el" href="solver_8h_source.html#l00108">numParameters_</a>, <a class="el" href="solver_8h_source.html#l00114">parameters_</a>, <a class="el" href="solver_8cpp_source.html#l00032">setOptions()</a>, and <a class="el" href="solver_8h_source.html#l00111">solverFunction_</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00019">momentum::GaussNewtonSolverQRT&lt; T &gt;::GaussNewtonSolverQRT()</a>, <a class="el" href="gauss__newton__solver_8cpp_source.html#l00019">momentum::GaussNewtonSolverT&lt; T &gt;::GaussNewtonSolverT()</a>, <a class="el" href="gradient__descent__solver_8cpp_source.html#l00016">momentum::GradientDescentSolverT&lt; T &gt;::GradientDescentSolverT()</a>, <a class="el" href="multipose__solver_8cpp_source.html#l00021">momentum::MultiposeSolverT&lt; T &gt;::MultiposeSolverT()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00016">momentum::SparseGaussNewtonSolverT&lt; T &gt;::SparseGaussNewtonSolverT()</a>, <a class="el" href="subset__gauss__newton__solver_8cpp_source.html#l00018">momentum::SubsetGaussNewtonSolverT&lt; T &gt;::SubsetGaussNewtonSolverT()</a>, and <a class="el" href="trust__region__qr_8cpp_source.html#l00240">momentum::TrustRegionQRT&lt; T &gt;::TrustRegionQRT()</a>.</p>
 
@@ -308,7 +310,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver_8cpp_source.html#l00131">131</a> of file <a class="el" href="solver_8cpp_source.html">solver.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="solver_8h_source.html#l00112">activeParameters_</a>.</p>
+<p class="reference">References <a class="el" href="solver_8h_source.html#l00117">activeParameters_</a>.</p>
 
 </div>
 </div>
@@ -339,7 +341,7 @@ template&lt;typename T&gt; </div>
 
 <p>Returns the history of objective function values over the iterations of the solve. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00090">90</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00095">95</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 </div>
 </div>
@@ -373,7 +375,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver_8cpp_source.html#l00146">146</a> of file <a class="el" href="solver_8cpp_source.html">solver.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="solver_8h_source.html#l00137">iterationHistory_</a>.</p>
+<p class="reference">References <a class="el" href="solver_8h_source.html#l00142">iterationHistory_</a>.</p>
 
 </div>
 </div>
@@ -497,7 +499,38 @@ template&lt;typename T&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00085">85</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00090">90</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+
+</div>
+</div>
+<a id="aaaafe9166fed3005e60f04a13ce37080" name="aaaafe9166fed3005e60f04a13ce37080"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaaafe9166fed3005e60f04a13ce37080">&#9670;&#160;</a></span>getSolverFunction()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const <a class="el" href="classmomentum_1_1SolverFunctionT.html">SolverFunctionT</a>&lt; T &gt; * <a class="el" href="classmomentum_1_1SolverT.html">momentum::SolverT</a>&lt; T &gt;::getSolverFunction </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel nodiscard">nodiscard</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the function that the solver minimizes. </p>
+
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00069">69</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 </div>
 </div>
@@ -571,7 +604,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver_8cpp_source.html#l00040">40</a> of file <a class="el" href="solver_8cpp_source.html">solver.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="solver_8h_source.html#l00112">activeParameters_</a>, <a class="el" href="solver_8h_source.html#l00115">actualParameters_</a>, <a class="el" href="solver_8h_source.html#l00120">newParameterPattern_</a>, and <a class="el" href="solver_8h_source.html#l00106">solverFunction_</a>.</p>
+<p class="reference">References <a class="el" href="solver_8h_source.html#l00117">activeParameters_</a>, <a class="el" href="solver_8h_source.html#l00120">actualParameters_</a>, <a class="el" href="solver_8h_source.html#l00125">newParameterPattern_</a>, and <a class="el" href="solver_8h_source.html#l00111">solverFunction_</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="sequence__solver__base_8h_source.html#l00102">momentum::SequenceSolverBaseT&lt; float &gt;::setEnabledParameters()</a>, <a class="el" href="subset__gauss__newton__solver_8cpp_source.html#l00066">momentum::SubsetGaussNewtonSolverT&lt; T &gt;::setEnabledParameters()</a>, and <a class="el" href="marker__tracker_8cpp_source.html#l00801">momentum::solveRigidInitialization()</a>.</p>
 
@@ -608,7 +641,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver_8cpp_source.html#l00032">32</a> of file <a class="el" href="solver_8cpp_source.html">solver.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="solver_8h_source.html#l00024">momentum::SolverOptions::maxIterations</a>, <a class="el" href="solver_8h_source.html#l00021">momentum::SolverOptions::minIterations</a>, <a class="el" href="solver_8h_source.html#l00027">momentum::SolverOptions::threshold</a>, <a class="el" href="solver_8h_source.html#l00030">momentum::SolverOptions::verbose</a>, and <a class="el" href="solver_8h_source.html#l00142">verbose_</a>.</p>
+<p class="reference">References <a class="el" href="solver_8h_source.html#l00024">momentum::SolverOptions::maxIterations</a>, <a class="el" href="solver_8h_source.html#l00021">momentum::SolverOptions::minIterations</a>, <a class="el" href="solver_8h_source.html#l00027">momentum::SolverOptions::threshold</a>, <a class="el" href="solver_8h_source.html#l00030">momentum::SolverOptions::verbose</a>, and <a class="el" href="solver_8h_source.html#l00147">verbose_</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00044">momentum::GaussNewtonSolverQRT&lt; T &gt;::setOptions()</a>, <a class="el" href="gauss__newton__solver_8cpp_source.html#l00038">momentum::GaussNewtonSolverT&lt; T &gt;::setOptions()</a>, <a class="el" href="gradient__descent__solver_8cpp_source.html#l00033">momentum::GradientDescentSolverT&lt; T &gt;::setOptions()</a>, <a class="el" href="multipose__solver_8cpp_source.html#l00041">momentum::MultiposeSolverT&lt; T &gt;::setOptions()</a>, <a class="el" href="sequence__solver__base_8h_source.html#l00086">momentum::SequenceSolverBaseT&lt; float &gt;::setOptions()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00034">momentum::SparseGaussNewtonSolverT&lt; T &gt;::setOptions()</a>, <a class="el" href="subset__gauss__newton__solver_8cpp_source.html#l00039">momentum::SubsetGaussNewtonSolverT&lt; T &gt;::setOptions()</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00260">momentum::TrustRegionQRT&lt; T &gt;::setOptions()</a>, and <a class="el" href="solver_8cpp_source.html#l00020">SolverT()</a>.</p>
 
@@ -635,7 +668,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver_8cpp_source.html#l00136">136</a> of file <a class="el" href="solver_8cpp_source.html">solver.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="solver_8h_source.html#l00109">parameters_</a>.</p>
+<p class="reference">References <a class="el" href="solver_8h_source.html#l00114">parameters_</a>.</p>
 
 </div>
 </div>
@@ -660,7 +693,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver_8cpp_source.html#l00141">141</a> of file <a class="el" href="solver_8cpp_source.html">solver.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="solver_8h_source.html#l00132">storeHistory</a>.</p>
+<p class="reference">References <a class="el" href="solver_8h_source.html#l00137">storeHistory</a>.</p>
 
 </div>
 </div>
@@ -692,7 +725,7 @@ template&lt;typename T&gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="solver_8cpp_source.html#l00050">50</a> of file <a class="el" href="solver_8cpp_source.html">solver.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="#a32a0ad18ba9f9d3685c46d8d7817484c">doIteration()</a>, <a class="el" href="solver_8h_source.html#l00126">error_</a>, <a class="el" href="solver_8h_source.html#l00139">errorHistory_</a>, <a class="el" href="#aca3cea8b7d3df7da0ae68e7aeae55cfa">initializeSolver()</a>, <a class="el" href="solver_8h_source.html#l00123">iteration_</a>, <a class="el" href="solver_8h_source.html#l00137">iterationHistory_</a>, <a class="el" href="solver_8h_source.html#l00129">lastError_</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="log_8h_source.html#l00185">MT_LOGI_IF</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="solver_8h_source.html#l00103">numParameters_</a>, <a class="el" href="solver_8h_source.html#l00109">parameters_</a>, <a class="el" href="solver_8h_source.html#l00106">solverFunction_</a>, <a class="el" href="solver_8h_source.html#l00132">storeHistory</a>, and <a class="el" href="solver_8h_source.html#l00142">verbose_</a>.</p>
+<p class="reference">References <a class="el" href="#a32a0ad18ba9f9d3685c46d8d7817484c">doIteration()</a>, <a class="el" href="solver_8h_source.html#l00131">error_</a>, <a class="el" href="solver_8h_source.html#l00144">errorHistory_</a>, <a class="el" href="#aca3cea8b7d3df7da0ae68e7aeae55cfa">initializeSolver()</a>, <a class="el" href="solver_8h_source.html#l00128">iteration_</a>, <a class="el" href="solver_8h_source.html#l00142">iterationHistory_</a>, <a class="el" href="solver_8h_source.html#l00134">lastError_</a>, <a class="el" href="checks_8h_source.html#l00036">MT_CHECK</a>, <a class="el" href="log_8h_source.html#l00185">MT_LOGI_IF</a>, <a class="el" href="profile_8h_source.html#l00110">MT_PROFILE_FUNCTION</a>, <a class="el" href="solver_8h_source.html#l00108">numParameters_</a>, <a class="el" href="solver_8h_source.html#l00114">parameters_</a>, <a class="el" href="solver_8h_source.html#l00111">solverFunction_</a>, <a class="el" href="solver_8h_source.html#l00137">storeHistory</a>, and <a class="el" href="solver_8h_source.html#l00147">verbose_</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="marker__tracker_8cpp_source.html#l00801">momentum::solveRigidInitialization()</a>, and <a class="el" href="marker__tracker_8cpp_source.html#l00506">momentum::trackSequence()</a>.</p>
 
@@ -723,7 +756,7 @@ template&lt;typename T&gt; </div>
 
 <p>Bitset indicating which parameters are enabled for optimization. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00112">112</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00117">117</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00133">momentum::GaussNewtonSolverQRT&lt; T &gt;::doIteration()</a>, <a class="el" href="solver_8cpp_source.html#l00131">getActiveParameters()</a>, <a class="el" href="solver_8cpp_source.html#l00040">setEnabledParameters()</a>, and <a class="el" href="solver_8cpp_source.html#l00020">SolverT()</a>.</p>
 
@@ -753,7 +786,7 @@ template&lt;typename T&gt; </div>
 
 <p>Number of parameters currently enabled for optimization. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00115">115</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00120">120</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver_8cpp_source.html#l00235">momentum::GaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00052">momentum::SparseGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="solver_8cpp_source.html#l00040">setEnabledParameters()</a>, and <a class="el" href="solver_8cpp_source.html#l00020">SolverT()</a>.</p>
 
@@ -783,7 +816,7 @@ template&lt;typename T&gt; </div>
 
 <p>Current objective function value. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00126">126</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00131">131</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00133">momentum::GaussNewtonSolverQRT&lt; T &gt;::doIteration()</a>, <a class="el" href="gradient__descent__solver_8cpp_source.html#l00045">momentum::GradientDescentSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="multipose__solver_8cpp_source.html#l00053">momentum::MultiposeSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="sequence__solver_8cpp_source.html#l00547">momentum::SequenceSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00052">momentum::SparseGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="subset__gauss__newton__solver_8cpp_source.html#l00072">momentum::SubsetGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00311">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>, and <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>.</p>
 
@@ -813,7 +846,7 @@ template&lt;typename T&gt; </div>
 
 <p>History of objective function values over the iterations. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00139">139</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00144">144</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>.</p>
 
@@ -843,7 +876,7 @@ template&lt;typename T&gt; </div>
 
 <p>Current iteration count. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00123">123</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00128">128</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver_8cpp_source.html#l00235">momentum::GaussNewtonSolverT&lt; T &gt;::doIteration()</a>, and <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>.</p>
 
@@ -874,7 +907,7 @@ template&lt;typename T&gt; </div>
 <p>Recorded data from optimization process. </p>
 <p>Contains matrices for parameters, errors, and other solver-specific data </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00137">137</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00142">142</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver_8cpp_source.html#l00235">momentum::GaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00052">momentum::SparseGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="solver_8cpp_source.html#l00146">getHistory()</a>, and <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>.</p>
 
@@ -904,7 +937,7 @@ template&lt;typename T&gt; </div>
 
 <p>Previous iteration's objective function value. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00129">129</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00134">134</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>.</p>
 
@@ -935,7 +968,7 @@ template&lt;typename T&gt; </div>
 <p>Flag indicating parameter structure has changed. </p>
 <p>Used to trigger reinitialization of solver data structures </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00120">120</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00125">125</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00052">momentum::SparseGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00046">momentum::SparseGaussNewtonSolverT&lt; T &gt;::initializeSolver()</a>, <a class="el" href="solver_8cpp_source.html#l00040">setEnabledParameters()</a>, and <a class="el" href="solver_8cpp_source.html#l00020">SolverT()</a>.</p>
 
@@ -965,7 +998,7 @@ template&lt;typename T&gt; </div>
 
 <p>Total number of parameters in the optimization problem. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00103">103</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00108">108</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver_8cpp_source.html#l00235">momentum::GaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00052">momentum::SparseGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>, and <a class="el" href="solver_8cpp_source.html#l00020">SolverT()</a>.</p>
 
@@ -995,7 +1028,7 @@ template&lt;typename T&gt; </div>
 
 <p>Current parameter values. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00109">109</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00114">114</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00133">momentum::GaussNewtonSolverQRT&lt; T &gt;::doIteration()</a>, <a class="el" href="gradient__descent__solver_8cpp_source.html#l00045">momentum::GradientDescentSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="multipose__solver_8cpp_source.html#l00053">momentum::MultiposeSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="sequence__solver_8cpp_source.html#l00547">momentum::SequenceSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00052">momentum::SparseGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="subset__gauss__newton__solver_8cpp_source.html#l00072">momentum::SubsetGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00311">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>, <a class="el" href="solver_8cpp_source.html#l00136">setParameters()</a>, <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>, <a class="el" href="solver_8cpp_source.html#l00020">SolverT()</a>, and <a class="el" href="subset__gauss__newton__solver_8cpp_source.html#l00018">momentum::SubsetGaussNewtonSolverT&lt; T &gt;::SubsetGaussNewtonSolverT()</a>.</p>
 
@@ -1025,9 +1058,9 @@ template&lt;typename T&gt; </div>
 
 <p>Function to be optimized. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00106">106</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00111">111</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00133">momentum::GaussNewtonSolverQRT&lt; T &gt;::doIteration()</a>, <a class="el" href="gradient__descent__solver_8cpp_source.html#l00045">momentum::GradientDescentSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="multipose__solver_8cpp_source.html#l00053">momentum::MultiposeSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="sequence__solver_8cpp_source.html#l00547">momentum::SequenceSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00052">momentum::SparseGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="subset__gauss__newton__solver_8cpp_source.html#l00072">momentum::SubsetGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00311">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>, <a class="el" href="sequence__cholesky__solver_8cpp_source.html#l01108">momentum::SequenceCholeskySolverT&lt; T &gt;::initializeSolver()</a>, <a class="el" href="sequence__solver_8cpp_source.html#l00053">momentum::SequenceSolverT&lt; T &gt;::initializeSolver()</a>, <a class="el" href="solver_8cpp_source.html#l00040">setEnabledParameters()</a>, <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>, and <a class="el" href="solver_8cpp_source.html#l00020">SolverT()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="gauss__newton__solver__qr_8cpp_source.html#l00133">momentum::GaussNewtonSolverQRT&lt; T &gt;::doIteration()</a>, <a class="el" href="gradient__descent__solver_8cpp_source.html#l00045">momentum::GradientDescentSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="multipose__solver_8cpp_source.html#l00053">momentum::MultiposeSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="sequence__solver_8cpp_source.html#l00547">momentum::SequenceSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00052">momentum::SparseGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="subset__gauss__newton__solver_8cpp_source.html#l00072">momentum::SubsetGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="trust__region__qr_8cpp_source.html#l00311">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>, <a class="el" href="sequence__cholesky__solver_8cpp_source.html#l01110">momentum::SequenceCholeskySolverT&lt; T &gt;::initializeSolver()</a>, <a class="el" href="sequence__solver_8cpp_source.html#l00053">momentum::SequenceSolverT&lt; T &gt;::initializeSolver()</a>, <a class="el" href="solver_8cpp_source.html#l00040">setEnabledParameters()</a>, <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>, and <a class="el" href="solver_8cpp_source.html#l00020">SolverT()</a>.</p>
 
 </div>
 </div>
@@ -1055,7 +1088,7 @@ template&lt;typename T&gt; </div>
 
 <p>Whether to record optimization progress for analysis. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00132">132</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00137">137</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="gauss__newton__solver_8cpp_source.html#l00235">momentum::GaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="gauss__newton__solver__sparse_8cpp_source.html#l00052">momentum::SparseGaussNewtonSolverT&lt; T &gt;::doIteration()</a>, <a class="el" href="solver_8cpp_source.html#l00141">setStoreHistory()</a>, and <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>.</p>
 
@@ -1085,7 +1118,7 @@ template&lt;typename T&gt; </div>
 
 <p>Whether to output detailed progress information. </p>
 
-<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00142">142</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="solver_8h_source.html#l00147">147</a> of file <a class="el" href="solver_8h_source.html">solver.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="trust__region__qr_8cpp_source.html#l00311">momentum::TrustRegionQRT&lt; T &gt;::doIteration()</a>, <a class="el" href="solver_8cpp_source.html#l00032">setOptions()</a>, and <a class="el" href="solver_8cpp_source.html#l00050">solve()</a>.</p>
 

@@ -2661,6 +2661,7 @@ var namespacemomentum =
     [ "changeVector", "namespacemomentum.html#a2d29b43c1a7b7f64b019950549a36ebc", null ],
     [ "changeVector", "namespacemomentum.html#a34d709b085844970241ab755f0d8b811", null ],
     [ "changeVector", "namespacemomentum.html#ad591a2d53b2655ad138744ea586bb810", null ],
+    [ "characterFromLegacyJson", "namespacemomentum.html#a19ddabb0a70b523cda5adc8dda216fcb", null ],
     [ "characterToLegacyJson", "namespacemomentum.html#aff65874a0db0e0aa74a5c38a3b661844", null ],
     [ "characterToLegacyJsonString", "namespacemomentum.html#a6427a4ba73f7b967e4acfa6e24d925c0", null ],
     [ "checkAlignment", "namespacemomentum.html#a70eea525237da5fa78becb9af015ae71", null ],

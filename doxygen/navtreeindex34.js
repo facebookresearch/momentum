@@ -1,5 +1,8 @@
 var NAVTREEINDEX34 =
 {
+"structmomentum_1_1detail_1_1AccessorElement.html":[1,0,2,0,2],
+"structmomentum_1_1detail_1_1AccessorElement.html":[2,0,0,0,2],
+"structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html":[1,0,2,0,6],
 "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html":[2,0,0,0,6],
 "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html#a7d681a883f2f7fc380da9b7152900a35":[1,0,2,0,6,0],
 "structmomentum_1_1detail_1_1AccessorElement_3_01Eigen_1_1Matrix_3_01Scalar_00_01Rows_00_01Cols_0996a5355d3d3a51d6b874522034dfe00.html#a7d681a883f2f7fc380da9b7152900a35":[2,0,0,0,6,0],
@@ -246,8 +249,5 @@ var NAVTREEINDEX34 =
 "vertex__projection__error__function_8cpp.html":[3,0,2,84],
 "vertex__projection__error__function_8cpp_source.html":[3,0,2,84],
 "vertex__projection__error__function_8h.html":[3,0,2,85],
-"vertex__projection__error__function_8h_source.html":[3,0,2,85],
-"vertex__sdf__error__function_8cpp.html":[3,0,2,86],
-"vertex__sdf__error__function_8cpp_source.html":[3,0,2,86],
-"vertex__sdf__error__function_8h.html":[3,0,2,87]
+"vertex__projection__error__function_8h_source.html":[3,0,2,85]
 };

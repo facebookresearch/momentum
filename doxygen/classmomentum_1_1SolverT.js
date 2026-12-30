@@ -10,6 +10,7 @@ var classmomentum_1_1SolverT =
     [ "getMinIterations", "classmomentum_1_1SolverT.html#aa518cedfeba7708a75ade00abb4e2945", null ],
     [ "getName", "classmomentum_1_1SolverT.html#a47f157512a85dc424e0f4fba0fb495ad", null ],
     [ "getNumParameters", "classmomentum_1_1SolverT.html#a10453048b9690eaa5775110f990345bb", null ],
+    [ "getSolverFunction", "classmomentum_1_1SolverT.html#aaaafe9166fed3005e60f04a13ce37080", null ],
     [ "initializeSolver", "classmomentum_1_1SolverT.html#aca3cea8b7d3df7da0ae68e7aeae55cfa", null ],
     [ "setEnabledParameters", "classmomentum_1_1SolverT.html#af302e18df3add51e302814e2779ee03f", null ],
     [ "setOptions", "classmomentum_1_1SolverT.html#a199af677b34be0c2221ca6ad62698e62", null ],

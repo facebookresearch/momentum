@@ -1,5 +1,6 @@
 var legacy__json__io_8cpp =
 [
+    [ "momentum::characterFromLegacyJson", "namespacemomentum.html#a19ddabb0a70b523cda5adc8dda216fcb", null ],
     [ "momentum::characterToLegacyJson", "namespacemomentum.html#aff65874a0db0e0aa74a5c38a3b661844", null ],
     [ "momentum::characterToLegacyJsonString", "namespacemomentum.html#a6427a4ba73f7b967e4acfa6e24d925c0", null ],
     [ "momentum::loadCharacterFromLegacyJson", "namespacemomentum.html#acc1e828c422dcfd37fa24558c901168b", null ],
