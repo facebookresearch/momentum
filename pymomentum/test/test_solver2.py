@@ -3483,3 +3483,41 @@ class TestSolver(unittest.TestCase):
 
         final_error = rel_error.get_error(model_params_final)
         self.assertLess(final_error, initial_error * 1e-3)
+
+    def test_solve_in_parallel(self) -> None:
+        character = pym_test_utils.create_test_character()
+        options = pym_solver2.GaussNewtonSolverOptions()
+        options.max_iterations = 50
+
+        def make_solver(
+            error: pym_solver2.PositionErrorFunction,
+        ) -> pym_solver2.GaussNewtonSolver:
+            return pym_solver2.GaussNewtonSolver(
+                pym_solver2.SkeletonSolverFunction(character, [error]), options
+            )
+
+        errors = []
+        for i in range(20):
+            errors.append(pym_solver2.PositionErrorFunction(character))
+            errors[i].add_constraint(
+                parent=1,
+                offset=np.zeros(3, dtype=np.float32),
+                target=np.array([0.2 * i, 1.0, 0.5], dtype=np.float32),
+                weight=1.0,
+            )
+        init = np.zeros((20, character.parameter_transform.size), dtype=np.float32)
+        expected = np.stack([make_solver(error).solve(init[0]) for error in errors])
+        self.assertGreater(np.abs(np.diff(expected, axis=0)).max(axis=1).min(), 1e-3)
+        # Nothing else keeps the solvers of a generator alive.
+        np.testing.assert_array_equal(
+            pym_solver2.solve_in_parallel(
+                (make_solver(error) for error in errors), init, max_threads=4
+            ),
+            expected,
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "Solvers 3 and 20"):
+            pym_solver2.solve_in_parallel(
+                [make_solver(error) for error in [*errors, errors[3]]],
+                np.zeros((21, init.shape[1])),
+            )

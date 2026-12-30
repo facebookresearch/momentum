@@ -65,6 +65,11 @@ class SolverT {
   /// Returns the current set of enabled parameters
   [[nodiscard]] const ParameterSet& getActiveParameters() const;
 
+  /// Returns the function that the solver minimizes
+  [[nodiscard]] const SolverFunctionT<T>* getSolverFunction() const {
+    return solverFunction_;
+  }
+
   /// Sets the current parameter values without solving
   void setParameters(const Eigen::VectorX<T>& params);
 
