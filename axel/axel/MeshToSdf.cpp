@@ -23,9 +23,8 @@
 #endif
 
 #include "axel/BoundingBox.h"
+#include "axel/Bvh.h"
 #include "axel/Checks.h"
-#include "axel/Ray.h"
-#include "axel/TriBvh.h"
 #include "axel/common/Constants.h"
 #include "axel/math/PointTriangleProjection.h"
 
@@ -79,23 +78,6 @@ struct FastMarchingVoxelT {
     return distance > other.distance;
   }
 };
-
-// ================================================================================================
-// STEP 3: SIGN DETERMINATION
-// ================================================================================================
-
-/**
- * Determine if a point is inside the mesh using ray casting.
- * Casts rays in multiple directions and uses parity rule.
- *
- * @param point Query point
- * @param bvh Pre-built BVH for efficient ray casting
- * @return True if point is inside
- */
-template <typename ScalarType>
-bool isPointInsideByRayCasting(
-    const Eigen::Vector3<ScalarType>& point,
-    const TriBvh<ScalarType>& bvh);
 
 } // namespace
 
@@ -646,54 +628,128 @@ void fastMarchingPropagate(SignedDistanceField<ScalarType>& sdf) {
 // STEP 3: SIGN DETERMINATION
 // ================================================================================================
 
+namespace {
+
+struct EdgeOrientResult {
+  double area2;
+  int32_t sign; // strictly -1 or +1 unless P == Q (0)
+};
+
+// Signed 2D side of edge P->Q for the shifted origin (eps, eps^2) with tiny
+// eps > 0 (SoS). Sorting the endpoints by coords ensures exact opposite signs
+// for two triangles on a shared edge, even on unwelded seams.
+inline EdgeOrientResult edgeOrientSoS(double p0, double p1, double q0, double q1) {
+  if (p0 == q0 && p1 == q1) {
+    return {.area2 = 0.0, .sign = 0};
+  }
+  bool swapped = false;
+  if (p0 > q0 || (p0 == q0 && p1 > q1)) {
+    std::swap(p0, q0);
+    std::swap(p1, q1);
+    swapped = true;
+  }
+
+  // Kahan 2-FMA form of det = p0 * q1 - p1 * q0.
+  const double w = p1 * q0;
+  const double e = std::fma(-p1, q0, w);
+  const double det = std::fma(p0, q1, -w) + e;
+
+  int32_t s = 0;
+  if (det > 0.0) {
+    s = 1;
+  } else if (det < 0.0) {
+    s = -1;
+  } else {
+    // Tie-break with (eps, eps^2): det + (p1 - q1)*eps + (q0 - p0)*eps^2.
+    // Since P < Q in sorted order, p1 == q1 implies q0 > p0.
+    s = (p1 != q1) ? ((p1 > q1) ? 1 : -1) : 1;
+  }
+  return swapped ? EdgeOrientResult{.area2 = -det, .sign = -s}
+                 : EdgeOrientResult{.area2 = det, .sign = s};
+}
+
+template <int Axis, int DirSign, typename ScalarType>
+inline bool axisRayHitsTriangleSoS(
+    const Eigen::Vector3<ScalarType>& origin,
+    const Eigen::Vector3<ScalarType>& v0,
+    const Eigen::Vector3<ScalarType>& v1,
+    const Eigen::Vector3<ScalarType>& v2) {
+  constexpr int U = (Axis + 1) % 3;
+  constexpr int W = (Axis + 2) % 3;
+
+  // Promote to double so float meshes get exact products and wide dynamic range.
+  const double a0 = static_cast<double>(v0[U]) - static_cast<double>(origin[U]);
+  const double a1 = static_cast<double>(v0[W]) - static_cast<double>(origin[W]);
+  const double b0 = static_cast<double>(v1[U]) - static_cast<double>(origin[U]);
+  const double b1 = static_cast<double>(v1[W]) - static_cast<double>(origin[W]);
+  const double c0 = static_cast<double>(v2[U]) - static_cast<double>(origin[U]);
+  const double c1 = static_cast<double>(v2[W]) - static_cast<double>(origin[W]);
+
+  const auto e0 = edgeOrientSoS(b0, b1, c0, c1);
+  const auto e1 = edgeOrientSoS(c0, c1, a0, a1);
+  const auto e2 = edgeOrientSoS(a0, a1, b0, b1);
+
+  const bool allPositive = e0.sign > 0 && e1.sign > 0 && e2.sign > 0;
+  const bool allNegative = e0.sign < 0 && e1.sign < 0 && e2.sign < 0;
+  if (!allPositive && !allNegative) {
+    return false;
+  }
+
+  const double denom = e0.area2 + e1.area2 + e2.area2;
+  if (denom == 0.0) {
+    return false;
+  }
+
+  const double az = static_cast<double>(v0[Axis]) - static_cast<double>(origin[Axis]);
+  const double bz = static_cast<double>(v1[Axis]) - static_cast<double>(origin[Axis]);
+  const double cz = static_cast<double>(v2[Axis]) - static_cast<double>(origin[Axis]);
+  const double numer = e0.area2 * az + e1.area2 * bz + e2.area2 * cz;
+
+  // All e_i.area2 have the same sign as e0.sign (and denom), so
+  // t = DirSign * (numer / denom) > 0  <=>  DirSign * e0.sign * numer > 0.
+  return static_cast<double>(DirSign * e0.sign) * numer > 0.0;
+}
+
+template <int Axis, int DirSign, typename ScalarType>
+int32_t countAxisRayHitsSoS(
+    const Eigen::Vector3<ScalarType>& origin,
+    const Bvh<ScalarType>& bvh,
+    std::span<const Eigen::Vector3<ScalarType>> vertices,
+    std::span<const Eigen::Vector3i> triangles) {
+  Eigen::Vector3<ScalarType> direction = Eigen::Vector3<ScalarType>::Zero();
+  direction[Axis] = static_cast<ScalarType>(DirSign);
+
+  return bvh.template rayQueryClosestHit<int32_t>(
+      origin,
+      direction,
+      ScalarType{0},
+      std::numeric_limits<ScalarType>::max(),
+      [&](const Index primIdx, int32_t& hits, ScalarType& /*maxT*/) {
+        const auto& tri = triangles[primIdx];
+        if (axisRayHitsTriangleSoS<Axis, DirSign>(
+                origin, vertices[tri.x()], vertices[tri.y()], vertices[tri.z()])) {
+          ++hits;
+        }
+      });
+}
+
 template <typename ScalarType>
 bool isPointInsideByRayCasting(
     const Eigen::Vector3<ScalarType>& point,
-    const TriBvh<ScalarType>& bvh) {
-  // Use fixed ray directions to avoid randomness in parallel execution
-  const std::array<Eigen::Vector3<ScalarType>, 6> directions = {
-      {Eigen::Vector3<ScalarType>(1, 0, 0),
-       Eigen::Vector3<ScalarType>(-1, 0, 0),
-       Eigen::Vector3<ScalarType>(0, 1, 0),
-       Eigen::Vector3<ScalarType>(0, -1, 0),
-       Eigen::Vector3<ScalarType>(0, 0, 1),
-       Eigen::Vector3<ScalarType>(0, 0, -1)}};
-
-  int insideCount = 0;
-
-  for (int i = 0; i < directions.size(); ++i) {
-    const Ray3<ScalarType> ray(point, directions[i]);
-    auto hits = bvh.allHits(ray);
-    const ScalarType minDelta = 0.01;
-    auto lastHit = minDelta;
-    int nHits = 0;
-
-    // Sort hits by distance since allHits returns them in BVH traversal order
-    std::sort(hits.begin(), hits.end(), [](const auto& a, const auto& b) {
-      return a.hitDistance < b.hitDistance;
-    });
-
-    // A relatively common case is to hit right on the
-    // edge between two triangles, in which case we end
-    // up with both triangles having the same hit distance.
-    // To avoid this, we add a small delta to the hit distance
-    // to ensure that we don't count the same hit twice
-    for (const auto& hit : hits) {
-      if (hit.hitDistance > lastHit) {
-        lastHit = hit.hitDistance + minDelta;
-        ++nHits;
-      }
-    }
-
-    // Odd number of intersections means inside
-    if ((nHits % 2) == 1) {
-      insideCount++;
-    }
-  }
-
-  // Use majority vote
-  return insideCount > (directions.size() / 2);
+    const Bvh<ScalarType>& bvh,
+    std::span<const Eigen::Vector3<ScalarType>> vertices,
+    std::span<const Eigen::Vector3i> triangles) {
+  int32_t insideCount = 0;
+  insideCount += (countAxisRayHitsSoS<0, 1>(point, bvh, vertices, triangles) & 1);
+  insideCount += (countAxisRayHitsSoS<0, -1>(point, bvh, vertices, triangles) & 1);
+  insideCount += (countAxisRayHitsSoS<1, 1>(point, bvh, vertices, triangles) & 1);
+  insideCount += (countAxisRayHitsSoS<1, -1>(point, bvh, vertices, triangles) & 1);
+  insideCount += (countAxisRayHitsSoS<2, 1>(point, bvh, vertices, triangles) & 1);
+  insideCount += (countAxisRayHitsSoS<2, -1>(point, bvh, vertices, triangles) & 1);
+  return insideCount > 3;
 }
+
+} // namespace
 
 /**
  * Compute the solid angle subtended by a triangle as seen from a point.
@@ -755,22 +811,36 @@ void applySignsToDistanceField(
     std::span<const Eigen::Vector3<ScalarType>> vertices,
     std::span<const Eigen::Vector3i> triangles,
     SignMethod signMethod) {
+  if (triangles.empty()) {
+    return;
+  }
+
   const auto& resolution = sdf.resolution();
 
   // Build BVH (only needed for RayCasting)
-  std::unique_ptr<TriBvh<ScalarType>> bvh;
+  std::unique_ptr<Bvh<ScalarType>> bvh;
   if (signMethod == SignMethod::RayCasting) {
-    Eigen::MatrixX3<ScalarType> vertexMatrix(vertices.size(), 3);
-    for (size_t i = 0; i < vertices.size(); ++i) {
-      vertexMatrix.row(i) = vertices[i];
-    }
-
-    Eigen::MatrixX3i triangleMatrix(triangles.size(), 3);
+    std::vector<BoundingBox<ScalarType>> boundingBoxes;
+    boundingBoxes.reserve(triangles.size());
+    const auto vertexCount = static_cast<int>(vertices.size());
     for (size_t i = 0; i < triangles.size(); ++i) {
-      triangleMatrix.row(i) = triangles[i];
+      const auto& tri = triangles[i];
+      XR_CHECK(
+          tri.x() >= 0 && tri.x() < vertexCount && tri.y() >= 0 && tri.y() < vertexCount &&
+              tri.z() >= 0 && tri.z() < vertexCount,
+          "Triangle {} index out of bounds! It has vertices {}, {}, {}, but the last vertex is at {}.",
+          i,
+          tri.x(),
+          tri.y(),
+          tri.z(),
+          vertexCount - 1);
+      const auto& v0 = vertices[tri.x()];
+      const auto& v1 = vertices[tri.y()];
+      const auto& v2 = vertices[tri.z()];
+      boundingBoxes.emplace_back(
+          v0.cwiseMin(v1).cwiseMin(v2), v0.cwiseMax(v1).cwiseMax(v2), static_cast<Index>(i));
     }
-
-    bvh = std::make_unique<TriBvh<ScalarType>>(std::move(vertexMatrix), std::move(triangleMatrix));
+    bvh = std::make_unique<Bvh<ScalarType>>(boundingBoxes);
   }
 
   // Process each voxel
@@ -782,7 +852,7 @@ void applySignsToDistanceField(
     bool isInside = false;
     switch (signMethod) {
       case SignMethod::RayCasting:
-        isInside = isPointInsideByRayCasting(worldPos, *bvh);
+        isInside = isPointInsideByRayCasting(worldPos, *bvh, vertices, triangles);
         break;
       case SignMethod::WindingNumber:
         isInside = computeWindingNumber(worldPos, vertices, triangles) > ScalarType{0.5};
